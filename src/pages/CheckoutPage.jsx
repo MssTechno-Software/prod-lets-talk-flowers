@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, CheckCircle2, CreditCard, Loader2, Lock, MapPin, ShieldCheck, ShoppingBag, Truck } from 'lucide-react';
+import { AlertCircle, ArrowLeft, CheckCircle2, CreditCard, Info, Loader2, Lock, MapPin, ShieldCheck, ShoppingBag, Truck } from 'lucide-react';
 import * as bc from '../api/bigcommerce.js';
 import { PageTitle } from '../components/Common.jsx';
 import { Dropdown } from '../components/common/Dropdown.jsx';
@@ -74,6 +74,39 @@ function readTokenReply(data) {
   if (reply?.dataKey && codes.length > 0 && codes.every((c) => c === '001')) return { dataKey: String(reply.dataKey) };
   const bad = codes.find((c) => c !== '001');
   return { error: TOKEN_ERRORS[bad] || 'We couldn’t read your card details. Please check them and try again.' };
+}
+
+// Card brands shown on the payment step. Moneris has no API that reports which brands a merchant account
+// accepts, so this list matches the card brands the site footer already advertises (Visa, Mastercard,
+// American Express). Interac and Apple Pay are left out on purpose: the Moneris Hosted Tokenization form
+// takes credit card numbers only. If the Moneris account doesn't accept a brand, remove it here.
+function CardBrands() {
+  return (
+    <ul className="co-brands" aria-label="Accepted cards: Visa, Mastercard, American Express">
+      <li title="Visa">
+        <svg viewBox="0 0 40 26" aria-hidden="true">
+          <text x="20" y="17.6" textAnchor="middle" fontFamily="Arial, Helvetica, sans-serif" fontSize="11.5" fontWeight="900" fontStyle="italic" fill="#1A1F71" letterSpacing="0.4">
+            VISA
+          </text>
+        </svg>
+      </li>
+      <li title="Mastercard">
+        <svg viewBox="0 0 40 26" aria-hidden="true">
+          <circle cx="16" cy="13" r="7" fill="#EB001B" />
+          <circle cx="24" cy="13" r="7" fill="#F79E1B" />
+          <path d="M20 7.26a7 7 0 0 1 0 11.48a7 7 0 0 1 0-11.48z" fill="#FF5F00" />
+        </svg>
+      </li>
+      <li title="American Express" className="is-amex">
+        <svg viewBox="0 0 40 26" aria-hidden="true">
+          <rect width="40" height="26" fill="#006FCF" />
+          <text x="20" y="16.8" textAnchor="middle" fontFamily="Arial, Helvetica, sans-serif" fontSize="9" fontWeight="900" fill="#ffffff" letterSpacing="0.6">
+            AMEX
+          </text>
+        </svg>
+      </li>
+    </ul>
+  );
 }
 
 const amount = (v) => formatPrice(Number(v) || 0);
@@ -429,6 +462,7 @@ export default function CheckoutPage() {
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState(null);
   const [frameLoaded, setFrameLoaded] = useState(false);
+  const [cvvHelpOpen, setCvvHelpOpen] = useState(false);
   const [billingErrors, setBillingErrors] = useState({});
   const [countries, setCountries] = useState([]);
   // Which Details card is open for editing.
@@ -870,19 +904,25 @@ export default function CheckoutPage() {
         <div className="co-main">
           {stage === 'payment' && payment ? (
             // ---------------------------------------------------------- Step 3: Payment
-            <section className="co-card co-step-panel" aria-labelledby="co-payment">
-              <div className="dlv-head">
-                <Lock size={20} className="is-olive" />
-                <h2 id="co-payment" className="dlv-title">
-                  Secure payment
-                </h2>
-              </div>
+            <section className="co-card co-step-panel co-paycard" aria-labelledby="co-payment">
+              <header className="co-paycard-head">
+                <div className="co-paycard-heading">
+                  <span className="co-paycard-icon" aria-hidden="true">
+                    <Lock size={18} />
+                  </span>
+                  <div>
+                    <h2 id="co-payment" className="co-paycard-title">
+                      Secure payment
+                    </h2>
+                    <p className="co-paycard-sub">Pay by credit card, processed by Moneris.</p>
+                  </div>
+                </div>
+                <CardBrands />
+              </header>
               <dl className="co-pay-facts">
                 <div>
-                  <dt>Amount to pay</dt>
-                  <dd className="co-pay-total">
-                    {amount(payment.amount)} <span>{payment.currencyCode}</span>
-                  </dd>
+                  <dt>Order</dt>
+                  <dd>#{payment.orderId}</dd>
                 </div>
                 {delivery.selected && (
                   <div>
@@ -894,9 +934,11 @@ export default function CheckoutPage() {
                     </dd>
                   </div>
                 )}
-                <div>
-                  <dt>Order</dt>
-                  <dd>#{payment.orderId}</dd>
+                <div className="co-pay-due">
+                  <dt>Amount to pay</dt>
+                  <dd className="co-pay-total">
+                    {amount(payment.amount)} <span>{payment.currencyCode}</span>
+                  </dd>
                 </div>
               </dl>
               <div className="co-moneris-frame co-ht">
@@ -916,15 +958,39 @@ export default function CheckoutPage() {
                   </p>
                 )}
               </div>
+              <div className="co-cvv-help">
+                <button
+                  type="button"
+                  className="co-cvv-toggle"
+                  aria-expanded={cvvHelpOpen}
+                  aria-controls="co-cvv-help"
+                  onClick={() => setCvvHelpOpen((open) => !open)}
+                >
+                  <Info size={14} aria-hidden="true" /> What&rsquo;s the security code?
+                </button>
+                {cvvHelpOpen && (
+                  <p id="co-cvv-help" className="co-cvv-text">
+                    The security code (CVV) is the 3-digit number on the back of your card, next to the signature strip.
+                    On American Express cards it&rsquo;s the 4-digit number on the front.
+                  </p>
+                )}
+              </div>
               {payError && <FieldError>{payError}</FieldError>}
               <button type="button" className="co-btn co-pay co-ht-pay" onClick={payNow} disabled={paying || !frameLoaded}>
-                {paying ? <Loader2 size={15} className="co-spin" aria-hidden="true" /> : <Lock size={15} aria-hidden="true" />}
+                {paying ? <Loader2 size={17} className="co-spin" aria-hidden="true" /> : <Lock size={17} aria-hidden="true" />}
                 {paying ? 'Processing…' : `Pay ${payment.currencyCode} ${amount(payment.amount)}`}
               </button>
-              <p className="dlv-muted co-secure-note">
-                <ShieldCheck size={14} className="is-olive" aria-hidden="true" /> Card details are entered in Moneris&rsquo;
-                secure form and never reach our website. Your card is charged only once, for the amount shown.
-              </p>
+              <div className="co-secure-info">
+                <ShieldCheck size={18} className="is-olive" aria-hidden="true" />
+                <div>
+                  <p className="co-secure-title">Secured by Moneris</p>
+                  <p className="co-secure-text">
+                    Your card details are entered directly into Moneris&rsquo; secure payment form and never reach our
+                    website. Your payment information is securely processed by Moneris. Your card is charged only once, for
+                    the amount shown.
+                  </p>
+                </div>
+              </div>
               <button type="button" className="dlv-link co-edit" onClick={backToDetails} disabled={paying}>
                 ← Back to details
               </button>

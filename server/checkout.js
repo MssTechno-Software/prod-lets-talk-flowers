@@ -85,7 +85,16 @@ export function readConfig(env) {
   return config;
 }
 
-/** Where the browser loads the Moneris card form (the profile ID is not a secret). */
+/**
+ * Where the browser loads the Moneris card form (the profile ID is not a secret).
+ *
+ * Look only: the form is styled through Moneris's own Hosted Tokenization parameters (display_labels,
+ * *_label, css_*). Its markup is a flat list — label, input, label, input, label, input — directly in
+ * <body>, so css_body makes <body> a two-column grid: the card number spans both columns, and expiry +
+ * security code sit side by side on row 4 (their labels auto-place on row 3). The page sets the iframe
+ * height to match (.co-ht-frame in checkout.css). display_labels=1 shows visible labels; Moneris has no
+ * option for labels and placeholders together, so the expected format is part of the label text.
+ */
 export function tokenizationForm(config) {
   const origin = TOKENIZATION_ORIGIN;
   const params = new URLSearchParams({
@@ -93,18 +102,25 @@ export function tokenizationForm(config) {
     pmmsg: 'true', // only accept the "tokenize" message
     enable_exp: '1',
     enable_cvd: '1',
-    display_labels: '2',
+    display_labels: '1',
     pan_label: 'Card number',
-    exp_label: 'Expiry date (MMYY)',
+    exp_label: 'Expiry (MM/YY)',
     cvd_label: 'Security code (CVV)',
     enable_exp_formatting: '1',
     enable_cc_formatting: '1',
-    css_body: 'font-family:Arial,Helvetica,sans-serif;margin:0;padding:0;background:transparent;',
-    css_input_label: 'display:block;font-size:13px;font-weight:600;color:#3d3d3d;margin:12px 0 6px;',
+    css_body:
+      'font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif;margin:0;padding:2px 2px 4px;' +
+      'background:transparent;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px;',
+    css_input_label:
+      'display:block;margin:0 0 7px;font-size:12.5px;line-height:16px;font-weight:600;color:#3c423e;' +
+      'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;',
     css_textbox:
-      'box-sizing:border-box;width:100%;height:44px;padding:0 12px;font-size:15px;border:1px solid #d9d2c3;border-radius:8px;background:#fff;color:#222;',
-    css_textbox_exp: 'width:48%;',
-    css_textbox_cvd: 'width:48%;',
+      'box-sizing:border-box;width:100%;height:50px;padding:0 14px;font-size:16px;letter-spacing:0.02em;' +
+      'border:1px solid #d9d2c3;border-radius:12px;background:#fff;color:#1f2421;' +
+      'outline-color:#5a6216;caret-color:#5a6216;box-shadow:0 1px 2px rgba(31,36,33,0.04);',
+    css_textbox_pan: 'grid-column:1/-1;margin-bottom:18px;',
+    css_textbox_exp: 'grid-column:1;grid-row:4;',
+    css_textbox_cvd: 'grid-column:2;grid-row:4;',
   });
   return { src: `${origin}/HPPtoken/index.php?${params}`, origin };
 }
