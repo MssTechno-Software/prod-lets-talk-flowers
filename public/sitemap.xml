@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Main pages and collections. Product pages are discovered through these collection pages. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://letstalkflowers.ca/</loc></url>
+  <url><loc>https://letstalkflowers.ca/about-us</loc></url>
+  <url><loc>https://letstalkflowers.ca/anniversary</loc></url>
+  <url><loc>https://letstalkflowers.ca/birthday</loc></url>
+  <url><loc>https://letstalkflowers.ca/christmas-holidays</loc></url>
+  <url><loc>https://letstalkflowers.ca/congratulations</loc></url>
+  <url><loc>https://letstalkflowers.ca/contact-us</loc></url>
+  <url><loc>https://letstalkflowers.ca/corporate</loc></url>
+  <url><loc>https://letstalkflowers.ca/delivery-areas</loc></url>
+  <url><loc>https://letstalkflowers.ca/diwali-flowers</loc></url>
+  <url><loc>https://letstalkflowers.ca/easter</loc></url>
+  <url><loc>https://letstalkflowers.ca/eid-flowers</loc></url>
+  <url><loc>https://letstalkflowers.ca/events</loc></url>
+  <url><loc>https://letstalkflowers.ca/flower-gallery</loc></url>
+  <url><loc>https://letstalkflowers.ca/gift-cards</loc></url>
+  <url><loc>https://letstalkflowers.ca/new-baby</loc></url>
+  <url><loc>https://letstalkflowers.ca/occasions</loc></url>
+  <url><loc>https://letstalkflowers.ca/shop-all</loc></url>
+  <url><loc>https://letstalkflowers.ca/sympathy-funerals</loc></url>
+  <url><loc>https://letstalkflowers.ca/thanksgiving</loc></url>
+  <url><loc>https://letstalkflowers.ca/valentines</loc></url>
+  <url><loc>https://letstalkflowers.ca/weddings</loc></url>
+</urlset>

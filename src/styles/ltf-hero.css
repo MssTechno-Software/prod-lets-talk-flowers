@@ -1,0 +1,164 @@
+/* =====================================================================
+   Home hero carousel — 1:1 translation of the original HeroCarousel classes.
+   The snow / lights / Santa keyframes live in the component's own <style> block (unchanged).
+   ===================================================================== */
+.ltf-no-pointer { pointer-events: none; }
+
+.ltf-hero {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: #f8f5ef;
+  padding-top: 16px;
+  padding-bottom: 20px;
+}
+.ltf-hero-stage { position: relative; width: 100%; overflow: hidden; }
+.ltf-hero-track { display: flex; align-items: stretch; }
+
+.ltf-hero-slide {
+  position: relative;
+  isolation: isolate;
+  flex-shrink: 0;
+  height: 280px;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid #e7d9c7;
+  background: #f8f5ef;
+  box-shadow: 0 7px 22px rgba(65, 52, 35, 0.09);
+}
+.ltf-hero-slide picture { position: absolute; inset: 0; }
+.ltf .ltf-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center;
+  user-select: none;
+}
+.ltf-hero-fade { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+
+.ltf-hero-snow { position: absolute; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; }
+.ltf-hero-lights { position: absolute; top: 0; left: 2.5%; right: 2.5%; z-index: 6; height: 30px; pointer-events: none; }
+.ltf-hero-lights-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ltf-hero-sleigh-svg { width: 100%; height: auto; overflow: visible; }
+
+.ltf-hero-content { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; }
+.ltf-hero-content-inner { width: 100%; max-width: 1380px; margin: 0 auto; padding: 0 20px; }
+.ltf-hero-copy { max-width: 512px; }
+
+.ltf-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #9e1b24;
+  margin-bottom: 10px;
+}
+.ltf-hero-eyebrow svg { flex-shrink: 0; }
+.ltf-hero-h1 {
+  font-family: var(--ltf-font-script);
+  letter-spacing: 0;
+  font-size: 2rem;
+  font-weight: 400;
+  color: #4b5210;
+  line-height: 1.04;
+}
+.ltf-hero-desc {
+  margin-top: 12px;
+  font-size: 12px;
+  color: #282d2a;
+  line-height: 1.625;
+  max-width: 420px;
+}
+.ltf-hero-cta-wrap { margin-top: 16px; }
+.ltf-hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: #5a6216;
+  color: #ffffff;
+  font-size: 14px;
+  line-height: calc(1.25 / 0.875);
+  font-weight: 600;
+  border-radius: 9999px;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(90, 98, 22, 0.22);
+  transition: all 300ms var(--ltf-ease);
+}
+.ltf-hero-cta:hover { background: #484f11; transform: scale(1.02); }
+.ltf-hero-note {
+  margin-top: 12px;
+  font-size: 10px;
+  font-weight: 500;
+  color: #5a6216;
+  letter-spacing: 0.025em;
+}
+
+.ltf-hero-arrow {
+  position: absolute;
+  z-index: 30;
+  top: 50%;
+  translate: 0 -50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 1px solid #eae0d5;
+  color: #292b23;
+  box-shadow: 0 3px 12px rgba(55, 45, 30, 0.13);
+  transition: all 300ms var(--ltf-ease);
+}
+.ltf-hero-arrow.is-prev { left: 5px; }
+.ltf-hero-arrow.is-next { right: 5px; }
+.ltf-hero-arrow:hover { background: #f8f2ec; color: #5a6216; }
+.ltf-hero-arrow-icon { width: 20px; height: 20px; }
+
+.ltf-hero-dots { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; }
+.ltf-hero-dot {
+  height: 4px;
+  width: 24px;
+  border-radius: 9999px;
+  background: #d8d5cc;
+  transition: all 300ms var(--ltf-ease);
+}
+.ltf-hero-dot:hover { background: #8a9434; }
+.ltf-hero-dot.is-active { width: 56px; background: #40552f; }
+
+@media (min-width: 640px) {
+  .ltf-hero { padding-top: 20px; padding-bottom: 24px; }
+  .ltf-hero-slide { height: 320px; border-radius: 22px; }
+  .ltf-hero-fade--mobile { display: none; }
+  .ltf-hero-content-inner { padding: 0 40px; }
+  .ltf-hero-eyebrow { font-size: 11px; }
+  .ltf-hero-h1 { font-size: 2.7rem; }
+  .ltf-hero-desc { margin-top: 16px; font-size: 14px; }
+  .ltf-hero-cta-wrap { margin-top: 20px; }
+  .ltf-hero-cta { padding: 12px 28px; font-size: 15px; }
+  .ltf-hero-note { margin-top: 16px; font-size: 12px; line-height: calc(1 / 0.75); }
+  .ltf-hero-arrow { width: 48px; height: 48px; }
+  .ltf-hero-arrow.is-prev { left: 15px; }
+  .ltf-hero-arrow.is-next { right: 15px; }
+  .ltf-hero-arrow-icon { width: 24px; height: 24px; }
+  .ltf-hero-dots { margin-top: 20px; }
+}
+@media (min-width: 1024px) {
+  .ltf-hero-slide { height: 360px; border-radius: 26px; }
+  .ltf-hero-content-inner { padding: 0 56px; }
+  .ltf-hero-copy { max-width: 510px; }
+  .ltf-hero-h1 { font-size: 3.2rem; }
+  .ltf-hero-desc { font-size: 15px; }
+}
+@media (min-width: 1280px) {
+  .ltf-hero-slide { height: 400px; }
+  .ltf-hero-content-inner { padding: 0 64px; }
+  .ltf-hero-h1 { font-size: 3.5rem; }
+}

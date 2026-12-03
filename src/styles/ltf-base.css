@@ -1,0 +1,225 @@
+/* =====================================================================
+   Let's Talk Flowers — base tokens, reset and shared animations.
+   Values are copied from the original site (src/index.css + Tailwind v4 defaults it relied on).
+   Components that follow the original design use the `ltf` root class.
+   ===================================================================== */
+
+:root {
+  --ltf-olive: #5a6216;
+  --ltf-olive-dark: #484f11;
+  --ltf-olive-deep: #4b5210;
+  --ltf-olive-forest: #363c0a;
+  --ltf-ivory: #f8f5f0;
+  --ltf-alabaster: #faf7f2;
+  --ltf-champagne: #efe7dc;
+  --ltf-sand-border: #eae4d8;
+  --ltf-warm-gold: #eae0b5;
+  --ltf-festive-red: #d62828;
+  --ltf-charcoal: #1f2421;
+  --ltf-muted: #646865;
+
+  --ltf-font-script: 'Great Vibes', 'Alex Brush', cursive;
+  --ltf-font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --ltf-font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Tailwind defaults used by the original markup */
+  --ltf-ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--ltf-font-sans);
+  color: var(--ltf-charcoal);
+  background-color: #ffffff;
+  overflow-x: clip;
+}
+
+body {
+  overflow-x: clip;
+}
+
+::selection {
+  background: #eae3c8;
+  color: #1f2421;
+}
+
+/* ---------- Scoped reset (mirrors Tailwind v4 preflight, only inside .ltf) ---------- */
+.ltf {
+  font-family: var(--ltf-font-sans);
+  line-height: 1.5;
+  color: var(--ltf-charcoal);
+  -webkit-font-smoothing: antialiased;
+}
+:where(.ltf, .ltf *, .ltf ::before, .ltf ::after) {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0 solid;
+}
+:where(.ltf) :where(h1, h2, h3, h4, h5, h6) {
+  font-size: inherit;
+  font-weight: inherit;
+}
+:where(.ltf) :where(h1, h2, h3) {
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+:where(.ltf) :where(a) {
+  color: inherit;
+  text-decoration: inherit;
+}
+:where(.ltf) :where(button, input, select, textarea) {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background-color: transparent;
+  border-radius: 0;
+  opacity: 1;
+}
+:where(.ltf) :where(button) {
+  cursor: pointer;
+}
+:where(.ltf) :where(input::placeholder) {
+  opacity: 1;
+}
+:where(.ltf) :where(ol, ul, menu) {
+  list-style: none;
+}
+:where(.ltf) :where(img, svg, video, picture) {
+  display: block;
+  vertical-align: middle;
+}
+:where(.ltf) :where(img, video) {
+  max-width: 100%;
+  height: auto;
+}
+.ltf :focus-visible {
+  outline: 2px solid var(--ltf-olive);
+  outline-offset: 2px;
+}
+
+.tabular-price {
+  font-variant-numeric: tabular-nums;
+}
+.is-olive { color: var(--ltf-olive); }
+.is-rose { color: #b8324a; }
+.is-gold { color: var(--ltf-warm-gold); }
+
+/* ---------- Shared animations (exact values from the original src/index.css) ---------- */
+@keyframes ltfShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #f5f4f1 25%, #eceae4 42%, #f5f4f1 65%);
+  background-size: 350% 100%;
+  animation: ltfShimmer 1.45s ease-in-out infinite;
+}
+
+@keyframes heartPop {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.42); }
+  55% { transform: scale(0.92); }
+  80% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+.animate-heart-pop { animation: heartPop 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+
+@keyframes iconTargetBump {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(90, 98, 22, 0.42); }
+  35% { transform: scale(1.26); box-shadow: 0 0 0 10px rgba(90, 98, 22, 0); }
+  65% { transform: scale(0.95); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(90, 98, 22, 0); }
+}
+.animate-icon-bump { animation: iconTargetBump 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+
+@keyframes wishlistTargetBump {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(214, 40, 40, 0.45); }
+  35% { transform: scale(1.28); box-shadow: 0 0 0 11px rgba(214, 40, 40, 0); }
+  65% { transform: scale(0.95); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(214, 40, 40, 0); }
+}
+.animate-wishlist-bump { animation: wishlistTargetBump 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+
+@keyframes fadeSlideUp {
+  0% { opacity: 0; transform: translateY(14px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-up { animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes petalRingBurst {
+  0% { transform: scale(0.5); opacity: 0.95; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+.animate-petal-ring { animation: petalRingBurst 0.55s ease-out forwards; }
+
+/* Mega menu (from the original MegaMenu.jsx) */
+@keyframes megaMenuReveal {
+  from { opacity: 0; transform: translateY(10px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes megaColumnReveal {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes megaFeaturedReveal {
+  from { opacity: 0; transform: translateX(14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.animate-mega-menu {
+  animation: megaMenuReveal 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: top center;
+}
+.animate-mega-column { animation: megaColumnReveal 420ms ease-out both; }
+.animate-mega-featured { animation: megaFeaturedReveal 450ms ease-out both; }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .skeleton-shimmer { animation: none; background: #f5f4f1; }
+  .animate-mega-menu, .animate-mega-column, .animate-mega-featured { animation: none; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- SafeImage ---------- */
+.ltf-safeimg { overflow: hidden; background: #faf7f2; }
+.ltf-safeimg picture { width: 100%; height: 100%; }
+.ltf-safeimg-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ltf-safeimg-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #faf7f2;
+  color: var(--ltf-olive);
+  padding: 24px;
+  text-align: center;
+}
+.ltf-safeimg-fallback span { font-size: 12px; line-height: calc(1 / 0.75); font-weight: 500; color: #646865; }
+.ltf-safeimg-icon { width: 32px; height: 32px; opacity: 0.6; margin-bottom: 8px; }
+
+/* ---------- Brand logo ---------- */
+.ltf-logo { display: inline-flex; flex-shrink: 0; align-items: center; }
+.ltf-logo picture { display: block; flex-shrink: 0; }
+.ltf-logo .ltf-logo-img {
+  display: block;
+  flex-shrink: 0;
+  object-fit: contain;
+  object-position: left;
+  max-width: none;
+  height: 68px;
+  width: 205px;
+}
+.ltf-logo .ltf-logo-img.is-compact { height: 54px; width: 150px; }
+@media (min-width: 640px) {
+  .ltf-logo .ltf-logo-img:not(.is-compact) { height: 76px; width: 225px; }
+}
+@media (min-width: 1024px) {
+  .ltf-logo .ltf-logo-img:not(.is-compact) { height: 82px; width: 245px; }
+}

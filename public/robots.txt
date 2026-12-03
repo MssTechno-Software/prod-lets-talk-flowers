@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /cart
+Disallow: /account
+Disallow: /wishlist
+Disallow: /search
+Disallow: /api/
+
+Sitemap: https://letstalkflowers.ca/sitemap.xml

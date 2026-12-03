@@ -1,0 +1,1635 @@
+/* =========================================================
+   LET'S TALK FLOWERS — CONTACT PAGE
+   Premium floral editorial design
+========================================================= */
+
+.contact-page {
+  --contact-pink: #c77d88;
+  --contact-rose: #b85f73;
+  --contact-blush: #fbf0ee;
+  --contact-olive: #68651c;
+  --contact-olive-dark: #4f4d15;
+  --contact-cream: #fbf7f1;
+  --contact-champagne: #eadbc8;
+  --contact-text: #403d35;
+  --contact-muted: #77736b;
+  --contact-border: #eee5db;
+  --contact-shadow: 0 14px 40px rgba(75, 54, 43, .09);
+  background: #fff;
+  color: var(--contact-text);
+  overflow-x: clip;
+}
+
+.contact-page-wrap {
+  width: min(1200px, calc(100% - 48px));
+  margin: 0 auto;
+}
+
+.contact-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.contact-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--contact-rose);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* =========================================================
+   REVEAL ANIMATION
+========================================================= */
+
+.contact-reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1);
+}
+
+.contact-reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Keep grid children stretching to equal height */
+.contact-info-grid > .contact-reveal,
+.contact-partners-grid > .contact-reveal,
+.contact-social-grid > .contact-reveal,
+.contact-delivery-grid > .contact-reveal {
+  display: flex;
+}
+
+.contact-info-grid > .contact-reveal > *,
+.contact-partners-grid > .contact-reveal > *,
+.contact-social-grid > .contact-reveal > * {
+  flex: 1;
+}
+
+/* =========================================================
+   BANNER + QUICK ACTION CARD
+   Width matches the home hero: 45px sides (18px on mobile)
+========================================================= */
+
+.contact-hero-block {
+  width: calc(100% - 90px);
+  margin: 18px auto 0;
+}
+
+.contact-banner-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--contact-border);
+  border-radius: 28px;
+  background: #fbe9e4;
+  box-shadow: var(--contact-shadow);
+  line-height: 0;
+}
+
+.contact-banner-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 170px;
+  object-fit: cover;
+  object-position: 28% center;
+  transition: transform 1.2s cubic-bezier(.2, .7, .2, 1);
+}
+
+.contact-banner-card:hover img {
+  transform: scale(1.025);
+}
+
+/* Directly BELOW the banner. No negative margin, so no overlap. */
+.contact-quick {
+  position: static;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  margin: 16px 0 0;
+  overflow: hidden;
+  border: 1px solid var(--contact-border);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: var(--contact-shadow);
+}
+
+.contact-quick-item {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 26px;
+  color: inherit;
+  text-decoration: none;
+  transition: background .25s ease;
+}
+
+.contact-quick-item + .contact-quick-item {
+  border-left: 1px solid var(--contact-border);
+}
+
+.contact-quick-item:hover {
+  background: var(--contact-blush);
+}
+
+.contact-quick-icon {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--contact-pink), var(--contact-rose));
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(184, 95, 115, .3);
+  transition: transform .3s ease;
+}
+
+.contact-quick-item:hover .contact-quick-icon {
+  transform: scale(1.1) rotate(-6deg);
+}
+
+.contact-quick-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.contact-quick-text small {
+  color: var(--contact-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.contact-quick-text strong {
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* =========================================================
+   BUTTONS
+========================================================= */
+
+.contact-primary-btn,
+.contact-secondary-btn {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 24px;
+  border: 1px solid transparent;
+  border-radius: 30px;
+  background: var(--contact-olive);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all .25s ease;
+}
+
+.contact-primary-btn {
+  margin-top: 18px;
+  box-shadow: 0 10px 24px rgba(104, 101, 28, .25);
+}
+
+.contact-primary-btn:hover,
+.contact-secondary-btn:hover {
+  background: var(--contact-olive-dark);
+  transform: translateY(-2px);
+}
+
+.contact-secondary-btn {
+  margin-top: 30px;
+  border-color: #d8d2b5;
+  background: transparent;
+  color: var(--contact-olive);
+}
+
+.contact-secondary-btn:hover {
+  color: #fff;
+}
+
+/* =========================================================
+   GENERAL SECTIONS
+========================================================= */
+
+.contact-section,
+.contact-partners-section,
+.contact-delivery-section,
+.contact-social-section {
+  padding: 78px 0;
+}
+
+.contact-section {
+  padding-top: 64px;
+}
+
+.contact-centered-heading h2,
+.contact-delivery-heading h2,
+.contact-location-copy h2,
+.contact-social-section h2,
+.contact-enquiry-copy h2 {
+  margin: 13px 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(29px, 3vw, 42px);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.contact-centered-heading p,
+.contact-delivery-heading p,
+.contact-location-copy > p,
+.contact-social-section > .contact-reveal > p,
+.contact-enquiry-copy > p {
+  color: var(--contact-muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* =========================================================
+   INFO CARDS
+========================================================= */
+
+.contact-info-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 35px;
+}
+
+.contact-info-card {
+  position: relative;
+  display: flex;
+  height: 100%;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 28px 24px;
+  overflow: hidden;
+  border: 1px solid var(--contact-border);
+  border-radius: 20px;
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+  transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+}
+
+.contact-info-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--contact-pink), var(--contact-rose));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .4s ease;
+}
+
+.contact-info-card:hover {
+  border-color: #f0d9d8;
+  box-shadow: var(--contact-shadow);
+  transform: translateY(-6px);
+}
+
+.contact-info-card:hover::before {
+  transform: scaleX(1);
+}
+
+.contact-info-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--contact-blush);
+  color: var(--contact-rose);
+  transition: all .3s ease;
+}
+
+.contact-info-card:hover .contact-info-icon {
+  background: var(--contact-rose);
+  color: #fff;
+}
+
+.contact-info-label {
+  color: var(--contact-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+
+.contact-info-card > strong {
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.contact-card-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  color: var(--contact-olive);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.contact-card-action svg {
+  transition: transform .25s ease;
+}
+
+.contact-info-card:hover .contact-card-action svg {
+  transform: translateX(4px);
+}
+
+.contact-hours {
+  width: 100%;
+}
+
+.contact-hours p {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 12px;
+  font-size: 12px;
+}
+
+.contact-hours p span {
+  color: var(--contact-muted);
+}
+
+/* =========================================================
+   DELIVERY PARTNERS
+========================================================= */
+
+.contact-partners-section {
+  padding: 75px 35px;
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 12% 10%, rgba(199, 125, 136, .12), transparent 38%),
+    radial-gradient(circle at 90% 90%, rgba(104, 101, 28, .09), transparent 40%),
+    var(--contact-cream);
+}
+
+.contact-centered-heading {
+  max-width: 650px;
+  margin: 0 auto 36px;
+  text-align: center;
+}
+
+/* ---------- Delivery scene ---------- */
+
+.delivery-stage {
+  --partner-color: var(--contact-olive);
+  --bike-w: 180px;
+  --bike-start: calc(3% + 105px);
+  --bike-end: calc(96% - 290px);
+  position: relative;
+  height: 250px;
+  max-width: 960px;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--contact-border);
+  border-radius: 26px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--partner-color) 14%, #fff) 0%,
+    #fff 62%
+  );
+  box-shadow: var(--contact-shadow);
+}
+
+/* clouds */
+.delivery-cloud {
+  position: absolute;
+  top: 62px;
+  left: -90px;
+  width: 70px;
+  height: 22px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, .95);
+  box-shadow: 22px -8px 0 -2px rgba(255, 255, 255, .95);
+  animation: cloud-drift 28s linear infinite;
+}
+
+.delivery-cloud.is-2 {
+  top: 104px;
+  transform: scale(.7);
+  animation-duration: 40s;
+  animation-delay: -16s;
+}
+
+@keyframes cloud-drift {
+  to {
+    left: 105%;
+  }
+}
+
+/* status pill */
+.delivery-status {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border: 1px solid color-mix(in srgb, var(--partner-color) 30%, white);
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--partner-color) 8%, white);
+  color: var(--contact-text);
+  font-size: 12px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.delivery-status strong {
+  color: var(--partner-color);
+}
+
+.delivery-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--partner-color);
+  animation: delivery-pulse 1.4s ease-out infinite;
+}
+
+@keyframes delivery-pulse {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--partner-color) 55%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+/* labels above the buildings */
+.delivery-label {
+  position: absolute;
+  top: 62px;
+  z-index: 1;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .85);
+  color: var(--contact-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.delivery-label.is-store {
+  left: calc(3% + 4px);
+}
+
+.delivery-label.is-home {
+  right: calc(4% + 22px);
+}
+
+/* ground + road */
+.delivery-ground {
+  position: absolute;
+  inset: auto 0 0;
+  height: 46px;
+  border-top: 2px solid var(--contact-champagne);
+  background: #f4ece2;
+}
+
+.delivery-road {
+  position: absolute;
+  right: 0;
+  bottom: 24px;
+  left: 0;
+  height: 3px;
+  background: repeating-linear-gradient(
+    90deg,
+    #d6c8b6 0 16px,
+    transparent 16px 32px
+  );
+  animation: delivery-road-move .6s linear infinite paused;
+}
+
+.delivery-stage.phase-2 .delivery-road {
+  animation-play-state: running;
+}
+
+@keyframes delivery-road-move {
+  to {
+    background-position: -32px 0;
+  }
+}
+
+/* store + house */
+.delivery-store,
+.delivery-house {
+  position: absolute;
+  bottom: 36px;
+  width: 130px;
+}
+
+.delivery-store {
+  left: 3%;
+}
+
+.delivery-house {
+  right: 4%;
+}
+
+.delivery-store svg,
+.delivery-house svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.delivery-order-bubble {
+  position: absolute;
+  top: -26px;
+  left: 50%;
+  padding: 5px 12px;
+  border-radius: 14px;
+  background: var(--partner-color);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-50%) scale(.5);
+  transition: all .4s cubic-bezier(.3, 1.6, .5, 1);
+}
+
+.delivery-stage.phase-0 .delivery-order-bubble {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+  animation: bubble-bounce 1s ease-in-out infinite alternate;
+}
+
+@keyframes bubble-bounce {
+  to {
+    margin-top: -5px;
+  }
+}
+
+.house-door {
+  fill: var(--contact-rose);
+  transition: fill .5s ease;
+}
+
+.delivery-stage.phase-3 .house-door {
+  fill: var(--partner-color);
+}
+
+.delivery-doorstep {
+  position: absolute;
+  bottom: 4px;
+  left: 62%;
+  width: 34px;
+  opacity: 0;
+  transform: translate(-50%, -34px) scale(.5);
+}
+
+.delivery-doorstep svg {
+  filter: drop-shadow(0 4px 4px rgba(75, 54, 43, .2));
+}
+
+.delivery-stage.phase-3 .delivery-doorstep {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+  transition: all .6s cubic-bezier(.3, 1.5, .5, 1) .5s;
+}
+
+.delivery-done {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--partner-color);
+  color: #fff;
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--partner-color) 40%, transparent);
+  transform: translateX(-50%) scale(0);
+}
+
+.delivery-stage.phase-3 .delivery-done {
+  transform: translateX(-50%) scale(1);
+  transition: transform .5s cubic-bezier(.3, 1.7, .5, 1) 1s;
+}
+
+/* ---------- The bike ---------- */
+
+.delivery-bike {
+  position: absolute;
+  bottom: 12px;
+  left: var(--bike-start);
+  z-index: 4;
+  width: var(--bike-w);
+  transition: left 4s cubic-bezier(.45, .05, .3, 1);
+}
+
+.delivery-stage.phase-2 .delivery-bike,
+.delivery-stage.phase-3 .delivery-bike {
+  left: var(--bike-end);
+}
+
+.delivery-bike-inner {
+  position: relative;
+}
+
+.delivery-stage.phase-2 .delivery-bike-inner {
+  animation: bike-bob .5s ease-in-out infinite alternate;
+}
+
+@keyframes bike-bob {
+  to {
+    transform: translateY(-3px);
+  }
+}
+
+.bike-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.bike-line,
+.bike-frame,
+.bike-seat {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bike-line {
+  stroke: #3a3347;
+  stroke-width: 3;
+}
+
+.bike-frame {
+  stroke: var(--partner-color);
+  stroke-width: 3.5;
+}
+
+.bike-seat {
+  stroke: #3a3347;
+  stroke-width: 5;
+}
+
+.bike-crank {
+  fill: #3a3347;
+}
+
+.bike-tire {
+  fill: none;
+  stroke: #2f2a3b;
+  stroke-width: 4;
+}
+
+.bike-spoke {
+  fill: none;
+  stroke: #b9afa3;
+  stroke-width: 1.2;
+}
+
+.bike-wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bike-spin .55s linear infinite paused;
+}
+
+.delivery-stage.phase-2 .bike-wheel {
+  animation-play-state: running;
+}
+
+@keyframes bike-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.bike-bag {
+  fill: var(--partner-color);
+}
+
+.bike-bag-lid {
+  fill: rgba(255, 255, 255, .28);
+}
+
+.bike-torso {
+  fill: none;
+  stroke: #3a3347;
+  stroke-width: 11;
+  stroke-linecap: round;
+}
+
+.bike-arm {
+  fill: none;
+  stroke: #3a3347;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bike-skin {
+  fill: #f3c9a5;
+}
+
+.bike-helmet {
+  fill: var(--partner-color);
+}
+
+.bike-leg-line {
+  fill: none;
+  stroke: #2f2a3b;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bike-shoe {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.bike-leg {
+  transform-box: view-box;
+  transform-origin: 52px 42px;
+  animation: bike-pedal .55s ease-in-out infinite alternate paused;
+}
+
+.bike-leg.is-back {
+  opacity: .7;
+  animation-direction: alternate-reverse;
+}
+
+.delivery-stage.phase-2 .bike-leg {
+  animation-play-state: running;
+}
+
+@keyframes bike-pedal {
+  from {
+    transform: rotate(-16deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
+}
+
+/* speed lines */
+.bike-speed {
+  fill: none;
+  stroke: var(--partner-color);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  opacity: 0;
+}
+
+.delivery-stage.phase-2 .bike-speed {
+  animation: bike-speed .5s linear infinite;
+}
+
+@keyframes bike-speed {
+  0% {
+    opacity: 0;
+    transform: translateX(6px);
+  }
+  50% {
+    opacity: .7;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+
+/* dust puffs behind the rear wheel */
+.bike-puff {
+  position: absolute;
+  bottom: 8px;
+  left: 4px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #e6dccf;
+  opacity: 0;
+}
+
+.delivery-stage.phase-2 .bike-puff {
+  animation: puff .9s ease-out infinite;
+}
+
+.delivery-stage.phase-2 .bike-puff.is-2 {
+  animation-delay: .45s;
+}
+
+@keyframes puff {
+  0% {
+    opacity: .8;
+    transform: translate(0, 0) scale(.4);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-32px, -8px) scale(1.6);
+  }
+}
+
+/* bouquet in the front basket */
+.bike-bouquet {
+  opacity: 0;
+  transform: translateY(8px) scale(.8);
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  transition: all .5s cubic-bezier(.3, 1.5, .5, 1);
+}
+
+.delivery-stage.phase-1 .bike-bouquet,
+.delivery-stage.phase-2 .bike-bouquet {
+  opacity: 1;
+  transform: none;
+}
+
+.delivery-stage.phase-3 .bike-bouquet {
+  opacity: 0;
+  transform: translateY(-10px) scale(.7);
+  transition-duration: .35s;
+}
+
+/* partner logo on the delivery bag */
+.bike-logo {
+  position: absolute;
+  top: 43%;
+  left: 15.3%;
+  display: grid;
+  width: 15%;
+  aspect-ratio: 1;
+  place-items: center;
+  box-sizing: border-box;
+  padding: 2px;
+  border-radius: 50%;
+  background: #fff;
+  transform: translate(-50%, -50%);
+}
+
+.bike-logo .contact-partner-logo {
+  width: 100%;
+  height: 100%;
+}
+
+.bike-logo .contact-partner-wordmark {
+  font-size: 6px;
+  line-height: 1;
+}
+
+/* ---------- Partner switch + order button ---------- */
+
+.delivery-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  margin: 24px 0 38px;
+}
+
+.delivery-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.delivery-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border: 1px solid var(--contact-border);
+  border-radius: 24px;
+  background: #fff;
+  color: var(--contact-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .25s ease;
+}
+
+.delivery-pill-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--partner-color);
+}
+
+.delivery-pill:hover {
+  border-color: var(--partner-color);
+  color: var(--partner-color);
+}
+
+.delivery-pill.is-active {
+  border-color: var(--partner-color);
+  background: var(--partner-color);
+  color: #fff;
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--partner-color) 35%, transparent);
+}
+
+.delivery-pill.is-active .delivery-pill-dot {
+  background: #fff;
+}
+
+.delivery-order-btn {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 28px;
+  border-radius: 30px;
+  background: var(--partner-color);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 12px 26px color-mix(in srgb, var(--partner-color) 35%, transparent);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.delivery-order-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px color-mix(in srgb, var(--partner-color) 45%, transparent);
+}
+
+/* ---------- Partner cards ---------- */
+
+.contact-partners-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.contact-partner-card {
+  --partner-color: var(--contact-olive);
+  position: relative;
+  display: flex;
+  height: 100%;
+  min-height: 235px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 30px 25px;
+  overflow: hidden;
+  border: 1px solid var(--contact-border);
+  border-radius: 20px;
+  background: #fff;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+  transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+}
+
+.contact-partner-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: var(--partner-color);
+}
+
+.contact-partner-card.is-live {
+  border-color: var(--partner-color);
+  box-shadow: 0 14px 36px rgba(75, 54, 43, .1);
+}
+
+.contact-partner-card:hover {
+  border-color: var(--partner-color);
+  box-shadow: 0 18px 45px rgba(75, 54, 43, .12);
+  transform: translateY(-8px);
+}
+
+.contact-partner-card.is-uber {
+  --partner-color: #06c167;
+}
+
+.contact-partner-card.is-skip {
+  --partner-color: #ff8000;
+}
+
+.contact-partner-card.is-doordash {
+  --partner-color: #ff3008;
+}
+
+.contact-partner-logo-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.contact-partner-logo {
+  display: block;
+  width: 62px;
+  height: 62px;
+  object-fit: contain;
+  transition: transform .35s ease;
+}
+
+.contact-partner-card:hover .contact-partner-logo {
+  transform: scale(1.12) rotate(-4deg);
+}
+
+.contact-partner-name,
+.contact-partner-wordmark {
+  color: var(--partner-color);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -.6px;
+}
+
+.contact-partner-description {
+  color: var(--contact-muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.contact-partner-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 4px;
+  padding: 9px 18px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--partner-color) 10%, white);
+  color: var(--partner-color);
+  font-size: 12px;
+  font-weight: 700;
+  transition: all .25s ease;
+}
+
+.contact-partner-card:hover .contact-partner-link {
+  background: var(--partner-color);
+  color: #fff;
+}
+
+.contact-partner-link svg {
+  transition: transform .25s ease;
+}
+
+.contact-partner-card:hover .contact-partner-link svg {
+  transform: translateX(4px);
+}
+
+/* =========================================================
+   DELIVERY COVERAGE
+========================================================= */
+
+.contact-delivery-section {
+  padding-bottom: 80px;
+}
+
+.contact-delivery-heading {
+  max-width: 650px;
+  margin-bottom: 30px;
+}
+
+.contact-delivery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.contact-delivery-item {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid #eee8df;
+  border-radius: 14px;
+  background: #fff;
+  transition: all .25s ease;
+}
+
+.contact-delivery-item:hover {
+  border-color: #d8d2b5;
+  box-shadow: 0 8px 22px rgba(75, 54, 43, .07);
+  transform: translateY(-3px);
+}
+
+.contact-delivery-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: #f4f2dc;
+  color: var(--contact-olive);
+}
+
+.contact-delivery-item div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.contact-delivery-item strong {
+  font-size: 13px;
+}
+
+.contact-delivery-item div span {
+  color: var(--contact-muted);
+  font-size: 11px;
+}
+
+/* =========================================================
+   STORE LOCATION
+========================================================= */
+
+.contact-location-section {
+  display: grid;
+  grid-template-columns: .85fr 1.15fr;
+  gap: 45px;
+  align-items: center;
+  padding: 55px;
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(199, 125, 136, .12), transparent 40%),
+    #faf6f0;
+}
+
+.contact-location-copy > p {
+  max-width: 440px;
+}
+
+.contact-location-address {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 24px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.contact-location-address svg {
+  flex-shrink: 0;
+  color: var(--contact-rose);
+}
+
+.contact-map-frame {
+  min-height: 360px;
+  overflow: hidden;
+  border: 6px solid #fff;
+  border-radius: 22px;
+  background: #e9e5df;
+  box-shadow: 0 18px 45px rgba(75, 54, 43, .14);
+}
+
+.contact-map-frame iframe {
+  display: block;
+  width: 100%;
+  height: 350px;
+  border: 0;
+}
+
+/* =========================================================
+   SOCIAL MEDIA (original brand icons)
+========================================================= */
+
+.contact-social-section {
+  text-align: center;
+}
+
+.contact-social-section > .contact-reveal > p {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.contact-social-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 36px;
+}
+
+.contact-social-card {
+  --brand: var(--contact-rose);
+  position: relative;
+  display: flex;
+  height: 100%;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 24px;
+  overflow: hidden;
+  border: 1px solid var(--contact-border);
+  border-radius: 18px;
+  background: #fff;
+  color: var(--contact-text);
+  text-align: left;
+  text-decoration: none;
+  transition: all .3s ease;
+}
+
+.contact-social-card:hover {
+  border-color: transparent;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .14);
+  transform: translateY(-6px);
+}
+
+.contact-social-icon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 16px;
+  background: var(--brand-bg, var(--brand));
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .18);
+  transition: transform .3s ease;
+}
+
+.contact-social-card:hover .contact-social-icon {
+  transform: scale(1.1) rotate(-6deg);
+}
+
+.contact-social-card.is-instagram {
+  --brand: #dc2743;
+  --brand-bg: linear-gradient(
+    45deg,
+    #f09433 0%,
+    #e6683c 25%,
+    #dc2743 50%,
+    #cc2366 75%,
+    #bc1888 100%
+  );
+}
+
+.contact-social-card.is-facebook {
+  --brand: #1877f2;
+}
+
+.contact-social-card.is-tiktok {
+  --brand: #111;
+}
+
+.contact-social-card.is-tiktok .contact-social-icon {
+  box-shadow: -2px -2px 0 #25f4ee, 2px 2px 0 #fe2c55;
+}
+
+.contact-social-card div {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.contact-social-card strong {
+  font-size: 14px;
+}
+
+.contact-social-card div span {
+  color: var(--contact-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.contact-social-card em {
+  margin-top: 2px;
+  color: var(--brand);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.contact-social-arrow {
+  flex-shrink: 0;
+  color: var(--contact-muted);
+  transition: all .25s ease;
+}
+
+.contact-social-card:hover .contact-social-arrow {
+  color: var(--brand);
+  transform: translateX(5px);
+}
+
+/* =========================================================
+   ENQUIRY
+========================================================= */
+
+.contact-enquiry-section {
+  display: grid;
+  grid-template-columns: .8fr 1.2fr;
+  gap: 40px;
+  align-items: start;
+  margin: 25px 0 85px;
+  padding: 48px;
+  border: 1px solid var(--contact-border);
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(199, 125, 136, .1), transparent 40%),
+    #fff;
+  box-shadow: var(--contact-shadow);
+  scroll-margin-top: 90px;
+}
+
+.contact-enquiry-points {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 27px;
+}
+
+.contact-enquiry-points span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--contact-muted);
+  font-size: 13px;
+}
+
+.contact-enquiry-points svg {
+  box-sizing: content-box;
+  padding: 8px;
+  border-radius: 50%;
+  background: var(--contact-blush);
+  color: var(--contact-rose);
+}
+
+.contact-enquiry-form {
+  min-width: 0;
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1000px) {
+  .contact-quick {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .contact-quick-item:nth-child(3) {
+    border-left: 0;
+  }
+
+  .contact-quick-item:nth-child(n + 3) {
+    border-top: 1px solid var(--contact-border);
+  }
+
+  .contact-info-grid,
+  .contact-delivery-grid,
+  .contact-partners-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .contact-location-section {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-social-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .contact-page-wrap {
+    width: min(100% - 30px, 540px);
+  }
+
+  /* hero uses an 18px side inset on small screens */
+  .contact-hero-block {
+    width: calc(100% - 36px);
+    margin-top: 12px;
+  }
+
+  .contact-banner-card {
+    border-radius: 20px;
+  }
+
+  .contact-banner-card img {
+    min-height: 175px;
+    object-position: 28% center;
+  }
+
+  .contact-quick {
+    margin-top: 12px;
+    border-radius: 18px;
+  }
+
+  .contact-quick-item {
+    gap: 10px;
+    padding: 14px 12px;
+  }
+
+  .contact-quick-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .contact-quick-text strong {
+    font-size: 12px;
+  }
+
+  .contact-section,
+  .contact-partners-section,
+  .contact-delivery-section,
+  .contact-social-section {
+    padding: 48px 0;
+  }
+
+  .contact-section {
+    padding-top: 40px;
+  }
+
+  .contact-info-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .contact-info-card {
+    padding: 22px 20px;
+  }
+
+  .contact-partners-section {
+    padding: 42px 16px;
+    border-radius: 20px;
+  }
+
+  /* delivery scene, small screens */
+  .delivery-stage {
+    --bike-w: 120px;
+    --bike-start: 70px;
+    --bike-end: calc(100% - 198px);
+    height: 215px;
+    border-radius: 18px;
+  }
+
+  .delivery-label,
+  .delivery-cloud.is-2 {
+    display: none;
+  }
+
+  .delivery-status {
+    top: 12px;
+    padding: 6px 12px;
+    font-size: 10.5px;
+  }
+
+  .delivery-store,
+  .delivery-house {
+    width: 84px;
+  }
+
+  .delivery-store {
+    left: 6px;
+  }
+
+  .delivery-house {
+    right: 6px;
+  }
+
+  .delivery-road {
+    bottom: 25px;
+  }
+
+  .delivery-bike {
+    bottom: 16px;
+  }
+
+  .delivery-order-bubble {
+    top: -22px;
+    font-size: 9px;
+  }
+
+  .delivery-doorstep {
+    width: 26px;
+  }
+
+  .delivery-done {
+    width: 28px;
+    height: 28px;
+  }
+
+  .contact-partners-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .contact-partner-card {
+    min-height: 200px;
+  }
+
+  .contact-delivery-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-location-section {
+    gap: 25px;
+    padding: 26px 18px;
+    border-radius: 20px;
+  }
+
+  .contact-map-frame,
+  .contact-map-frame iframe {
+    min-height: 290px;
+    height: 290px;
+  }
+
+  .contact-enquiry-section {
+    grid-template-columns: 1fr;
+    gap: 25px;
+    margin: 15px 0 50px;
+    padding: 26px 18px;
+    border-radius: 20px;
+  }
+
+  .contact-social-card {
+    padding: 18px;
+  }
+}
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  .contact-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .contact-page *,
+  .contact-page *::before,
+  .contact-page *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+/* =========================================================
+   SOCIAL — 4-card variant (homepage "Follow the Flowers", adds YouTube).
+   Only applies to .contact-social-grid.is-four; the Contact page keeps its 3 cards.
+========================================================= */
+
+.contact-social-card.is-youtube {
+  --brand: #ff0000;
+}
+
+.contact-social-grid.is-four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.contact-social-grid.is-four .contact-social-card {
+  gap: 14px;
+  padding: 20px 18px;
+}
+
+@media (max-width: 1100px) {
+  .contact-social-grid.is-four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .contact-social-grid.is-four .contact-social-card {
+    padding: 22px 24px;
+  }
+}
+
+@media (max-width: 650px) {
+  .contact-social-grid.is-four {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .contact-social-grid.is-four .contact-social-card {
+    padding: 18px;
+  }
+}

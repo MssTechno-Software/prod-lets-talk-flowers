@@ -1,0 +1,120 @@
+/* Delivery address step on the shopping bag page (DeliveryCheck.jsx).
+   Uses the same palette, radii and type scale as the cart (ltf-pages.css) and modal (ltf-layout.css). */
+
+.dlv-card {
+  background: #ffffff;
+  border: 1px solid #eae4d8;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 6px 18px rgba(90, 98, 22, 0.04);
+}
+.dlv-card > * + * { margin-top: 16px; }
+.dlv-head { display: flex; align-items: center; gap: 8px; }
+.dlv-title { font-size: 18px; line-height: calc(1.75 / 1.125); font-weight: 700; color: #1f2421; }
+.dlv-muted { font-size: 13px; color: #7c807b; }
+
+.dlv-form > * + * { margin-top: 14px; }
+.dlv-gps {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  border: 1px solid #5a6216;
+  color: #5a6216;
+  font-size: 13px;
+  font-weight: 600;
+  background: #ffffff;
+  transition: background-color 150ms var(--ltf-ease);
+}
+.dlv-gps:hover:not(:disabled) { background: #f6f7ee; }
+.dlv-gps:disabled { opacity: 0.6; cursor: progress; }
+
+.dlv-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.dlv-field > * + * { margin-top: 6px; }
+.dlv-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #7c807b;
+}
+.ltf .dlv-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid #dcd8cf;
+  background: #ffffff;
+  font-size: 14px;
+  color: #1f2421;
+  transition: border-color 150ms var(--ltf-ease), background-color 150ms var(--ltf-ease);
+}
+.ltf .dlv-input:focus { border-color: #5a6216; outline: none; }
+.ltf .dlv-input.is-error { border-color: #d62839; background: #fff5f6; }
+.ltf .dlv-input.is-postal { text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+
+.dlv-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 12px; }
+.dlv-actions .ltf-modal-submit:disabled { opacity: 0.7; cursor: progress; }
+.dlv-link { font-size: 13px; font-weight: 700; color: #5a6216; }
+.dlv-link:hover:not(:disabled) { text-decoration: underline; }
+.dlv-link:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.dlv-address {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #faf7f2;
+  border: 1px solid #eae4d8;
+}
+.dlv-address-line { font-size: 14px; font-weight: 700; color: #1f2421; }
+
+.dlv-unavailable {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #f3c5cb;
+  background: #fff5f6;
+  color: #d62839;
+  font-size: 14px;
+  font-weight: 600;
+}
+.dlv-unavailable svg { flex-shrink: 0; margin-top: 1px; }
+
+.dlv-options { border: 0; padding: 0; margin-left: 0; margin-right: 0; min-width: 0; }
+.dlv-options > * + * { margin-top: 8px; }
+.dlv-options legend { margin-bottom: 8px; }
+.dlv-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid #eae4d8;
+  background: #ffffff;
+  cursor: pointer;
+  transition: border-color 150ms var(--ltf-ease), background-color 150ms var(--ltf-ease);
+}
+.dlv-option:hover { border-color: #c8c2b4; }
+.dlv-option.is-selected { border-color: #5a6216; background: #f6f7ee; }
+.dlv-option input { accent-color: #5a6216; flex-shrink: 0; }
+.dlv-option-body { flex: 1 1 0%; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dlv-option-name { font-size: 14px; font-weight: 600; color: #1f2421; }
+.dlv-option-cost { font-size: 14px; font-weight: 700; color: #5a6216; flex-shrink: 0; }
+
+/* Checkout button while delivery isn't confirmed (the cart's own :disabled style shows a "busy" cursor). */
+.cart-checkout.is-blocked:disabled { cursor: not-allowed; opacity: 0.55; }
+.dlv-gate-msg { font-size: 12px; color: #646865; text-align: center; }
+.dlv-gate-msg.is-error { color: #d62839; font-weight: 600; }
+
+@media (min-width: 640px) {
+  .dlv-card { padding: 24px; }
+  .dlv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

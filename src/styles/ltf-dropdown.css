@@ -1,0 +1,146 @@
+/* =====================================================================
+   Custom dropdown (components/common/Dropdown.jsx)
+   The trigger keeps each form's own input class (qf-input / dlv-input / po-input) for
+   size, border and background; these rules only add the dropdown behaviour and the menu.
+   ===================================================================== */
+
+/* ---------- Trigger ---------- */
+.ltf .ltf-dd-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 200ms var(--ltf-ease), box-shadow 200ms var(--ltf-ease), background-color 200ms var(--ltf-ease);
+}
+.ltf .ltf-dd-trigger:hover:not(:disabled) { border-color: #c9bfa9; }
+.ltf .ltf-dd-trigger:focus { outline: none; }
+.ltf .ltf-dd-trigger:focus-visible,
+.ltf .ltf-dd-trigger.is-open {
+  border-color: #5a6216;
+  box-shadow: 0 0 0 3px rgba(90, 98, 22, 0.12);
+}
+.ltf .ltf-dd-trigger:disabled { cursor: not-allowed; opacity: 0.6; }
+
+.ltf-dd-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ltf-dd-value.is-placeholder { color: #7c807b; }
+
+.ltf-dd-arrow {
+  flex-shrink: 0;
+  color: #5a6216;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ltf-dd-trigger.is-open .ltf-dd-arrow { transform: rotate(180deg); }
+
+/* Hidden native select (autofill only) */
+.ltf-dd-native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Menu (portalled to <body>) ---------- */
+.ltf-dd-menu {
+  position: fixed;
+  z-index: 1000;
+  min-width: 180px;
+  padding: 6px;
+  border: 1px solid #eadfd2;
+  border-radius: 16px;
+  background:
+    radial-gradient(120% 60% at 100% 0%, rgba(244, 214, 214, 0.25) 0%, rgba(244, 214, 214, 0) 60%),
+    linear-gradient(180deg, #fffdf9 0%, #fbf6ee 100%);
+  box-shadow: 0 18px 44px rgba(60, 45, 30, 0.16), 0 2px 6px rgba(60, 45, 30, 0.06);
+  font-family: var(--ltf-font-sans);
+  transform-origin: top center;
+  animation: ltfDdIn 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.ltf-dd-menu.is-up { transform-origin: bottom center; animation-name: ltfDdInUp; }
+.ltf-dd-menu.is-closing { animation: ltfDdOut 150ms ease forwards; pointer-events: none; }
+
+@keyframes ltfDdIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes ltfDdInUp {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes ltfDdOut {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: scale(0.98); }
+}
+
+.ltf-dd-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #d9cdb8 transparent;
+}
+.ltf-dd-list::-webkit-scrollbar { width: 8px; }
+.ltf-dd-list::-webkit-scrollbar-thumb { background: #d9cdb8; border-radius: 9999px; border: 2px solid #fdf9f3; }
+
+.ltf-dd-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 42px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #1f2421;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.ltf-dd-option + .ltf-dd-option { margin-top: 2px; }
+.ltf-dd-option.is-active { background: #f5eee3; }
+.ltf-dd-option.is-selected { background: #f1f3e4; color: #4b5210; font-weight: 600; }
+.ltf-dd-option.is-selected.is-active { background: #e9eccf; }
+.ltf-dd-option-label { min-width: 0; overflow-wrap: anywhere; }
+.ltf-dd-check {
+  flex-shrink: 0;
+  color: #5a6216;
+  animation: ltfDdCheck 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes ltfDdCheck {
+  from { opacity: 0; transform: scale(0.6); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Larger touch targets on phones */
+@media (max-width: 640px) {
+  .ltf-dd-option { min-height: 46px; font-size: 15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ltf-dd-menu,
+  .ltf-dd-menu.is-up,
+  .ltf-dd-menu.is-closing,
+  .ltf-dd-check { animation: none; }
+  .ltf-dd-menu.is-closing { opacity: 0; }
+  .ltf-dd-arrow,
+  .ltf .ltf-dd-trigger,
+  .ltf-dd-option { transition: none; }
+}
