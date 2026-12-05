@@ -38,12 +38,15 @@ function useInitialBoot() {
   const [booting, setBooting] = useState(true);
   useEffect(() => {
     let cancelled = false;
+    const MIN_LOADER_MS = 4000;
+    const minDelay = new Promise((resolve) => setTimeout(resolve, MIN_LOADER_MS));
     (async () => {
       try {
         if (document.readyState !== 'complete') {
           await new Promise((resolve) => window.addEventListener('load', resolve, { once: true }));
         }
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        await minDelay;
       } finally {
         if (!cancelled) setBooting(false);
       }
