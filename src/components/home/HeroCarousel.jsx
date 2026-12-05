@@ -30,7 +30,7 @@ import {
 // CAROUSEL SETTINGS
 // =====================================================
 
-const AUTOPLAY_INTERVAL = 3800;
+const AUTOPLAY_INTERVAL = 6000;
 const TRANSITION_DURATION = 1000;
 
 const SLIDE_EASING =
