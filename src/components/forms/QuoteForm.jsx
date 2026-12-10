@@ -4,6 +4,7 @@ import { submitQuoteRequest } from '../../api/bigcommerce.js';
 import { BUSINESS_INFO } from '../../data/site.js';
 import { isEmail } from '../../utils/format.js';
 import { Dropdown } from '../common/Dropdown.jsx';
+import { PrivacyConsent } from '../common/PrivacyConsent.jsx';
 
 // Same options, order and values as the original <select>s (value = option text).
 const toOptions = (labels) => labels.map((label) => ({ value: label, label }));
@@ -172,10 +173,13 @@ export function QuoteForm({ compact = false }) {
       )}
 
       <div className="qf-foot">
-        <p className="qf-note">
-          <Info size={16} className="is-olive qf-note-icon" />
-          <span>Complimentary consultations available at 803 Danforth Ave, Toronto.</span>
-        </p>
+        <div className="qf-foot-notes">
+          <p className="qf-note">
+            <Info size={16} className="is-olive qf-note-icon" />
+            <span>Complimentary consultations available at 803 Danforth Ave, Toronto.</span>
+          </p>
+          <PrivacyConsent action="sending this request" />
+        </div>
         <button type="submit" className="qf-submit" disabled={status === 'sending'} aria-busy={status === 'sending'}>
           {status === 'sending' ? <Loader2 size={16} className="qf-spin" /> : <Sparkles size={16} />}
           <span>{status === 'sending' ? 'Sending Request…' : 'Request Custom Quote'}</span>

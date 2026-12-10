@@ -4,6 +4,7 @@ import { AlertCircle, ArrowLeft, CheckCircle2, CreditCard, Info, Loader2, Lock, 
 import * as bc from '../api/bigcommerce.js';
 import { PageTitle } from '../components/Common.jsx';
 import { Dropdown } from '../components/common/Dropdown.jsx';
+import { PrivacyConsent } from '../components/common/PrivacyConsent.jsx';
 import { SafeImage } from '../components/common/SafeImage.jsx';
 import { Breadcrumbs, EmptyState } from '../components/common/StateFeedback.jsx';
 import { CheckoutSteps } from '../components/shop/CheckoutSteps.jsx';
@@ -991,6 +992,7 @@ export default function CheckoutPage() {
                   </p>
                 </div>
               </div>
+              <PrivacyConsent action="placing your order" className="co-privacy" />
               <button type="button" className="dlv-link co-edit" onClick={backToDetails} disabled={paying}>
                 ← Back to details
               </button>

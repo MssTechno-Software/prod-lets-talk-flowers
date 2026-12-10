@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PageTitle } from '../components/Common.jsx';
+import { Seo } from '../seo/Seo.jsx';
+import { staticPageMeta } from '../seo/core.js';
 import { Breadcrumbs } from '../components/common/StateFeedback.jsx';
 import { BackToTop } from '../components/flower-gallery/BackToTop.jsx';
 import { CategoryNav } from '../components/flower-gallery/CategoryNav.jsx';
@@ -87,6 +89,7 @@ export default function FlowerGalleryPage() {
   return (
     <div ref={pageRef} className="ltf fg-page">
       <PageTitle title="Flower Gallery" />
+      <Seo meta={staticPageMeta('/flower-gallery')} />
       <div className="fg-crumbs">
         <Breadcrumbs items={[{ label: 'Flower Gallery' }]} />
       </div>

@@ -1,0 +1,421 @@
+// Tests for search metadata, structured data, per-URL HTML and the sitemap (src/seo/core.js,
+// server/seoPage.js, server/sitemap.js). Run with `npm test`. Never calls BigCommerce: fetch is stubbed.
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+import {
+  DELIVERY_H1,
+  SITE_URL,
+  breadcrumbJsonLd,
+  canonicalPath,
+  categoryMeta,
+  cleanDescription,
+  headTags,
+  homeMeta,
+  injectIntoTemplate,
+  isPrivatePath,
+  jsonLdText,
+  parseAddress,
+  parseOpeningHours,
+  policyMeta,
+  productJsonLd,
+  productMeta,
+} from '../src/seo/core.js';
+import { handleSeoPage, resetTemplateCache, resolvePage } from '../server/seoPage.js';
+import { handleSitemap } from '../server/sitemap.js';
+
+const ENV = { BIGCOMMERCE_STORE_HASH: 'abc123', BIGCOMMERCE_CHANNEL_ID: '1', BIGCOMMERCE_STOREFRONT_TOKEN: 'test-token' };
+
+const TEMPLATE = readFileSync('index.html', 'utf8');
+
+const PRODUCT_NODE = {
+  __typename: 'Product',
+  entityId: 122,
+  name: 'ORCHIDS AND PEARLS',
+  path: '/orchids-and-pearls/',
+  sku: '',
+  description: '<p>White orchids &amp; pearls.</p>',
+  fullText: 'White orchids & pearls.',
+  plainTextDescription: 'White orchids & pearls.',
+  seo: { metaDescription: '' },
+  prices: { price: { value: 200, currencyCode: 'CAD' }, salePrice: null, basePrice: { value: 200 }, retailPrice: null },
+  defaultImage: { url: 'https://cdn11.bigcommerce.com/x/1200w/122.png', altText: '' },
+  images: { edges: [{ node: { url: 'https://cdn11.bigcommerce.com/x/1200w/122.png', altText: '', isDefault: true } }] },
+  categories: { edges: [{ node: { entityId: 30, name: 'Anniversary', path: '/anniversary/' } }] },
+  reviewSummary: { numberOfReviews: 0, summationOfRatings: 0 },
+  inventory: { isInStock: true },
+  requiredCheck: { edges: [] },
+  productOptions: { edges: [] },
+};
+
+/** fetch stub answering BigCommerce route lookups from a { '/path/': node } map. */
+function bigcommerce(routes, calls = []) {
+  return async (url, init) => {
+    calls.push({ url: String(url), init });
+    const { variables } = JSON.parse(init.body);
+    return new Response(JSON.stringify({ data: { site: { route: { node: routes[variables.path] ?? null } } } }), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    });
+  };
+}
+
+const page = (path, fetchImpl, method = 'GET') =>
+  handleSeoPage(new Request(`https://www.letstalkflowers.ca/api/page?__seo_path=${encodeURIComponent(path.replace(/^\//, ''))}`, { method }), ENV, {
+    fetchImpl,
+    loadTemplate: async () => TEMPLATE,
+  });
+
+const canonicalOf = (html) => /<link data-seo="canonical" rel="canonical" href="([^"]+)"/.exec(html)?.[1] ?? null;
+const titleOf = (html) => /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? null;
+const jsonLdOf = (html) => JSON.parse(/<script data-seo="jsonld" type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)[1]);
+
+// ---------------------------------------------------------------------------------------------
+// core
+
+test('canonical paths: one form per page, on the www host', () => {
+  assert.equal(canonicalPath('/birthday/'), '/birthday');
+  assert.equal(canonicalPath('/birthday?sort=newest#x'), '/birthday');
+  assert.equal(canonicalPath('//evil.example/x'), '/evil.example/x');
+  assert.equal(canonicalPath(`/${String.fromCharCode(92)}evil.example/`), '/evil.example');
+  assert.equal(canonicalPath('/'), '/');
+  assert.equal(SITE_URL, 'https://www.letstalkflowers.ca');
+});
+
+test('business details are read from src/data/site.js without guessing', () => {
+  assert.deepEqual(parseAddress(), {
+    '@type': 'PostalAddress',
+    streetAddress: '803 Danforth Ave',
+    addressLocality: 'Toronto',
+    addressRegion: 'ON',
+    postalCode: 'M4J 1L2',
+    addressCountry: 'CA',
+  });
+  assert.deepEqual(parseOpeningHours(), [
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '09:30', closes: '19:00' },
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Sunday'], opens: '10:00', closes: '17:00' },
+  ]);
+  assert.deepEqual(parseOpeningHours([{ days: 'Weekdays', time: 'by appointment' }]), [], 'unreadable rows are skipped');
+  assert.equal(parseAddress('somewhere'), null);
+});
+
+test('product JSON-LD uses only real values: no offer without a price, never ratings', () => {
+  const product = { name: 'Rose', slug: 'rose', price: 80, currency: 'CAD', inStock: false, image: 'https://x/1.jpg', images: [], description: 'Red', sku: 'R-1', categories: [], reviews: 3, rating: 5 };
+  const ld = productJsonLd(product, `${SITE_URL}/product/rose`);
+  assert.equal(ld.offers.price, '80.00');
+  assert.equal(ld.offers.priceCurrency, 'CAD');
+  assert.equal(ld.offers.availability, 'https://schema.org/OutOfStock');
+  assert.equal(ld.sku, 'R-1');
+  assert.equal(ld.aggregateRating, undefined, 'ratings are not shown on the page, so not marked up');
+  assert.equal(ld.review, undefined);
+  assert.equal(productJsonLd({ ...product, price: 0 }, 'u').offers, undefined);
+  assert.equal(productJsonLd({ ...product, sku: '' }, 'u').sku, undefined);
+});
+
+test('availability follows BigCommerce status and stock', () => {
+  const base = { name: 'Rose', slug: 'rose', price: 80, currency: 'CAD', inStock: true, images: [], categories: [] };
+  const avail = (p) => productJsonLd({ ...base, ...p }, 'u').offers.availability;
+  assert.equal(avail({ availability: 'Available' }), 'https://schema.org/InStock');
+  assert.equal(avail({ availability: 'Preorder' }), 'https://schema.org/PreOrder');
+  assert.equal(avail({ availability: 'Unavailable' }), 'https://schema.org/OutOfStock');
+  assert.equal(avail({ availability: 'Available', inStock: false }), 'https://schema.org/OutOfStock');
+});
+
+test('the home page has exactly one h1 (hero slide headings are h2)', () => {
+  const home = readFileSync('src/pages/HomePage.jsx', 'utf8');
+  const hero = readFileSync('src/components/home/HeroCarousel.jsx', 'utf8');
+  assert.equal((home.match(/<h1[ >]/g) ?? []).length, 1);
+  assert.equal((hero.match(/<h1[ >]/g) ?? []).length, 0);
+});
+
+test('the delivery areas page has exactly one, visually hidden h1', () => {
+  const src = readFileSync('src/pages/InfoPages.jsx', 'utf8');
+  const start = src.indexOf('export function DeliveryPage');
+  assert.ok(start >= 0);
+  const next = src.indexOf('export function', start + 1);
+  const page = src.slice(start, next === -1 ? undefined : next);
+  const h1s = page.match(/<h1[ >][^]*?<\/h1>/g) ?? [];
+  assert.equal(h1s.length, 1);
+  assert.match(h1s[0], /className="ltf-sr-only"/);
+  assert.match(h1s[0], /DELIVERY_H1/);
+  assert.ok(DELIVERY_H1.length > 10);
+});
+
+test('footer links point at pages that exist', () => {
+  const nav = readFileSync('src/data/navigation.js', 'utf8');
+  assert.ok(!nav.includes('wedding-cermonies'), 'the old /weddings/*-wedding-cermonies links resolved to Page Not Found');
+});
+
+test('breadcrumbs need two items; the last may omit its URL', () => {
+  assert.equal(breadcrumbJsonLd([]), null);
+  const ld = breadcrumbJsonLd([{ name: 'Birthday', path: '/birthday' }, { name: 'Rose' }]);
+  assert.deepEqual(ld.itemListElement.map((i) => [i.position, i.name, i.item]), [
+    [1, 'Home', `${SITE_URL}/`],
+    [2, 'Birthday', `${SITE_URL}/birthday`],
+    [3, 'Rose', undefined],
+  ]);
+});
+
+test('noindex pages have no canonical; indexable pages have exactly one absolute canonical', () => {
+  for (const p of ['/cart', '/checkout', '/account/orders/5', '/search', '/wishlist', '/order-tracking']) assert.ok(isPrivatePath(p), p);
+  assert.ok(!isPrivatePath('/cartier'));
+  const home = headTags(homeMeta());
+  assert.equal(home.filter((t) => t.key === 'canonical').length, 1);
+  assert.equal(home.find((t) => t.key === 'canonical').attrs.href, `${SITE_URL}/`);
+  assert.ok(!home.some((t) => t.key === 'robots'));
+});
+
+test('descriptions are trimmed to snippet length at a word boundary', () => {
+  const d = cleanDescription('word '.repeat(80));
+  assert.ok(d.length <= 160);
+  assert.ok(d.endsWith('…'));
+  assert.equal(cleanDescription('  a\n b  '), 'a b');
+});
+
+test('JSON-LD text cannot close its script element', () => {
+  const text = jsonLdText({ name: '</script><script>alert(1)</script>' });
+  assert.ok(!text.includes('</script'));
+  assert.equal(JSON.parse(text).name, '</script><script>alert(1)</script>');
+});
+
+test('titles match the pages’ own PageTitle; unknown policy slugs point at the page they show', () => {
+  assert.equal(categoryMeta('birthday', { name: 'Birthday' }).title, "Birthday | Let's Talk Flowers");
+  assert.equal(policyMeta('faqs').path, '/policies/faqs');
+  assert.equal(policyMeta('nope').path, '/policies/delivery-information');
+  const meta = productMeta({ name: 'MI AMOR', slug: 'mi-amor', price: 80, currency: 'CAD', inStock: true, image: null, images: [], description: '', categories: [] });
+  assert.equal(meta.title, "MI AMOR | Let's Talk Flowers");
+  assert.match(meta.description, /MI AMOR/);
+  const placeholder = productMeta({ name: 'WEEKEND TREAT', slug: 'w', price: 80, currency: 'CAD', inStock: true, image: null, images: [], description: 'test', categories: [] });
+  assert.match(placeholder.description, /WEEKEND TREAT, handcrafted by/, 'placeholder descriptions are not used as the snippet');
+});
+
+test('the template injection replaces only the marked blocks, and does so repeatably', () => {
+  const once = injectIntoTemplate(TEMPLATE, homeMeta());
+  const twice = injectIntoTemplate(once, categoryMeta('birthday', { name: 'Birthday' }));
+  assert.equal((twice.match(/<title>/g) ?? []).length, 1);
+  assert.equal((twice.match(/rel="canonical"/g) ?? []).length, 1);
+  assert.equal((twice.match(/<noscript>/g) ?? []).length, 1);
+  assert.equal(canonicalOf(twice), `${SITE_URL}/birthday`);
+  // Everything outside the markers is untouched.
+  const strip = (html) => html.replace(/<!-- seo:head:start -->[\s\S]*?<!-- seo:head:end -->/, '').replace(/<!-- seo:body:start -->[\s\S]*?<!-- seo:body:end -->/, '');
+  assert.equal(strip(twice), strip(TEMPLATE));
+  assert.equal(injectIntoTemplate('<html></html>', homeMeta()), null);
+});
+
+// ---------------------------------------------------------------------------------------------
+// server/seoPage.js
+
+test('product URLs get the product’s own tags, JSON-LD and a 200', async () => {
+  const calls = [];
+  const res = await page('/product/orchids-and-pearls', bigcommerce({ '/orchids-and-pearls/': PRODUCT_NODE }, calls));
+  assert.equal(res.status, 200);
+  const html = await res.text();
+  assert.equal(titleOf(html), 'ORCHIDS AND PEARLS | Let&#39;s Talk Flowers');
+  assert.equal(canonicalOf(html), `${SITE_URL}/product/orchids-and-pearls`);
+  const graph = jsonLdOf(html)['@graph'];
+  const product = graph.find((n) => n['@type'] === 'Product');
+  assert.equal(product.offers.price, '200.00');
+  assert.equal(product.offers.priceCurrency, 'CAD');
+  assert.ok(graph.some((n) => n['@type'] === 'Florist'));
+  assert.deepEqual(graph.find((n) => n['@type'] === 'BreadcrumbList').itemListElement.map((i) => i.name), ['Home', 'Anniversary', 'ORCHIDS AND PEARLS']);
+  assert.match(html, /<noscript><h1>ORCHIDS AND PEARLS<\/h1>/);
+  assert.ok(html.includes('<div id="root"></div>'), 'the app shell is unchanged');
+  // Token stays server-side, sent only to BigCommerce.
+  assert.equal(calls[0].url, 'https://store-abc123-1.mybigcommerce.com/graphql');
+  assert.equal(calls[0].init.headers.Authorization, 'Bearer test-token');
+  assert.ok(!html.includes('test-token'));
+});
+
+test('missing products and unknown paths answer 404 with noindex (no soft 404s)', async () => {
+  for (const path of ['/product/does-not-exist', '/totally-fake-page', '/a/b/c', '/assets-old/x.js']) {
+    const res = await page(path, bigcommerce({}));
+    assert.equal(res.status, 404, path);
+    const html = await res.text();
+    assert.match(html, /<meta data-seo="robots" name="robots" content="noindex, follow" \/>/, path);
+    assert.equal(canonicalOf(html), null, path);
+  }
+});
+
+test('BigCommerce errors never turn a real page into a 404', async () => {
+  const down = async () => new Response('oops', { status: 502 });
+  const product = await page('/product/orchids-and-pearls', down);
+  assert.equal(product.status, 200);
+  assert.equal(product.headers.get('cache-control'), 'public, max-age=0, must-revalidate');
+  const productHtml = await product.text();
+  assert.equal(canonicalOf(productHtml), null, 'an unconfirmed page asserts no canonical');
+  assert.ok(!productHtml.includes('noindex'), 'and is never noindexed because of an outage');
+  assert.equal(titleOf(productHtml), 'Let&#39;s Talk Flowers');
+  const known = await page('/birthday', down);
+  assert.equal(known.status, 200);
+  assert.equal(canonicalOf(await known.text()), `${SITE_URL}/birthday`);
+  const timeout = await handleSeoPage(new Request('https://www.letstalkflowers.ca/api/page?__seo_path=product/x'), ENV, {
+    fetchImpl: (url, init) => new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(new Error('aborted')))),
+    loadTemplate: async () => TEMPLATE,
+    timeoutMs: 20,
+  });
+  assert.equal(timeout.status, 200);
+});
+
+test('categories: live BigCommerce categories, app group pages, and product links in noscript', async () => {
+  const birthday = { __typename: 'Category', entityId: 5, name: 'Birthday', path: '/birthday/', description: '', products: { edges: [{ node: { name: 'MI AMOR', path: '/mi-amor/' } }] } };
+  const res = await page('/birthday', bigcommerce({ '/birthday/': birthday }));
+  assert.equal(res.status, 200);
+  const html = await res.text();
+  assert.equal(titleOf(html), 'Birthday | Let&#39;s Talk Flowers');
+  assert.match(html, /<a href="\/product\/mi-amor">MI AMOR<\/a>/);
+  for (const group of ['/occasions', '/holidays', '/sympathy-funerals', '/shop-all']) {
+    assert.equal((await page(group, bigcommerce({}))).status, 200, group);
+  }
+  const sub = await page('/funerals/baskets', bigcommerce({ '/funerals/baskets/': { ...birthday, name: 'Baskets', path: '/funerals/baskets/' } }));
+  assert.equal(sub.status, 200);
+});
+
+test('redirects: trailing slashes and old BigCommerce product URLs (query kept, no open redirect)', async () => {
+  const slash = await page('/birthday/', bigcommerce({}));
+  assert.equal(slash.status, 301);
+  assert.equal(slash.headers.get('location'), '/birthday');
+  const legacy = await handleSeoPage(new Request('https://www.letstalkflowers.ca/api/page?__seo_path=orchids-and-pearls&utm_source=x'), ENV, {
+    fetchImpl: bigcommerce({ '/orchids-and-pearls/': { __typename: 'Product' } }),
+    loadTemplate: async () => TEMPLATE,
+  });
+  assert.equal(legacy.status, 301);
+  assert.equal(legacy.headers.get('location'), '/product/orchids-and-pearls?utm_source=x');
+  // Old URLs usually end in "/": still one hop to the product page.
+  const legacySlash = await page('/orchids-and-pearls/', bigcommerce({ '/orchids-and-pearls/': { __typename: 'Product' } }));
+  assert.equal(legacySlash.status, 301);
+  assert.equal(legacySlash.headers.get('location'), '/product/orchids-and-pearls');
+  const sneaky = await page(`/${String.fromCharCode(92)}evil.example/`, bigcommerce({}));
+  assert.ok(!sneaky.headers.get('location')?.startsWith('//'));
+});
+
+test('private pages are served normally but marked noindex', async () => {
+  for (const path of ['/cart', '/checkout', '/account', '/search', '/wishlist']) {
+    const res = await page(path, bigcommerce({}));
+    assert.equal(res.status, 200, path);
+    assert.match(await res.text(), /content="noindex, follow"/, path);
+  }
+});
+
+test('static and policy pages need no BigCommerce call', async () => {
+  const calls = [];
+  for (const path of ['/about-us', '/contact-us', '/delivery-areas', '/events', '/gift-cards', '/flower-gallery', '/policies/faqs']) {
+    const res = await page(path, bigcommerce({}, calls));
+    assert.equal(res.status, 200, path);
+    assert.equal(canonicalOf(await res.text()), `${SITE_URL}${path}`, path);
+  }
+  assert.equal(calls.length, 0);
+});
+
+test('HEAD gets headers only; other methods are refused; missing template → 503, not a blank page', async () => {
+  const head = await page('/about-us', bigcommerce({}), 'HEAD');
+  assert.equal(head.status, 200);
+  assert.equal(await head.text(), '');
+  const post = await handleSeoPage(new Request('https://www.letstalkflowers.ca/api/page', { method: 'POST' }), ENV, {});
+  assert.equal(post.status, 405);
+  resetTemplateCache();
+  const broken = await handleSeoPage(new Request('https://www.letstalkflowers.ca/api/page?__seo_path=about-us'), ENV, {
+    loadTemplate: async () => {
+      throw new Error('gone');
+    },
+  });
+  assert.equal(broken.status, 503);
+  resetTemplateCache();
+});
+
+test('resolvePage mirrors the app routes', async () => {
+  const none = bigcommerce({});
+  assert.equal((await resolvePage('/', ENV, { fetchImpl: none })).status, 200);
+  assert.equal((await resolvePage('/product', ENV, { fetchImpl: none })).status, 404);
+  assert.equal((await resolvePage('/policies/unknown', ENV, { fetchImpl: none })).meta.path, '/policies/delivery-information');
+});
+
+// ---------------------------------------------------------------------------------------------
+// server/sitemap.js
+
+test('sitemap lists canonical www URLs of pages, non-empty categories and products', async () => {
+  const fetchImpl = async (url, init) => {
+    const { query, variables } = JSON.parse(init.body);
+    const data = query.includes('categoryTree')
+      ? { site: { categoryTree: [
+          { path: '/birthday/', productCount: 13, children: [] },
+          { path: '/easter/', productCount: 0, children: [] },
+          { path: '/funerals/', productCount: 6, children: [{ path: '/funerals/baskets/', productCount: 2, children: [] }] },
+        ] } }
+      : variables.after
+        ? { site: { products: { pageInfo: { hasNextPage: false, endCursor: null }, edges: [{ node: { path: '/with-love/' } }] } } }
+        : { site: { products: { pageInfo: { hasNextPage: true, endCursor: 'c1' }, edges: [{ node: { path: '/mi-amor/' } }] } } };
+    return new Response(JSON.stringify({ data }), { status: 200 });
+  };
+  const res = await handleSitemap(new Request('https://www.letstalkflowers.ca/sitemap.xml'), ENV, { fetchImpl });
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get('content-type'), /application\/xml/);
+  const xml = await res.text();
+  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.ok(locs.every((u) => u.startsWith('https://www.letstalkflowers.ca/')), 'all on the primary host');
+  assert.equal(new Set(locs).size, locs.length, 'no duplicates');
+  for (const u of ['/', '/about-us', '/birthday', '/funerals/baskets', '/product/mi-amor', '/product/with-love', '/policies/faqs']) {
+    assert.ok(locs.includes(u === '/' ? `${SITE_URL}/` : `${SITE_URL}${u}`), u);
+  }
+  assert.ok(!locs.includes(`${SITE_URL}/easter`), 'empty categories are left out');
+  assert.ok(!locs.some((u) => /\/(cart|checkout|account|search|wishlist)/.test(u)), 'no private pages');
+  assert.ok(!xml.includes('<lastmod>') && !xml.includes('<priority>'));
+});
+
+test('sitemap falls back to the fixed pages when the catalog is too slow', async () => {
+  const hang = (url, init) => new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(new Error('aborted'))));
+  const res = await handleSitemap(new Request('https://www.letstalkflowers.ca/sitemap.xml'), ENV, { fetchImpl: hang, deadlineMs: 30 });
+  assert.equal(res.status, 200);
+  assert.match(await res.text(), /<loc>https:\/\/www\.letstalkflowers\.ca\/about-us<\/loc>/);
+});
+
+test('sitemap still lists the fixed pages when BigCommerce is down', async () => {
+  const res = await handleSitemap(new Request('https://www.letstalkflowers.ca/sitemap.xml'), ENV, { fetchImpl: async () => new Response('', { status: 500 }) });
+  assert.equal(res.status, 200);
+  const xml = await res.text();
+  assert.match(xml, /<loc>https:\/\/www\.letstalkflowers\.ca\/about-us<\/loc>/);
+  assert.equal(res.headers.get('cache-control'), 'public, max-age=0, must-revalidate');
+});
+
+// Split robots.txt into { agent -> [rule lines] } groups (comments and blank lines ignored).
+function robotsGroups(text) {
+  const groups = new Map();
+  let current = null;
+  for (const raw of text.split('\n')) {
+    const line = raw.split('#')[0].trim();
+    if (!line) continue;
+    const [field, ...rest] = line.split(':');
+    const value = rest.join(':').trim();
+    if (field.toLowerCase() === 'user-agent') {
+      current = [];
+      groups.set(value.toLowerCase(), current);
+    } else if (field.toLowerCase() !== 'sitemap' && current) {
+      current.push(field.toLowerCase() + ': ' + value);
+    }
+  }
+  return groups;
+}
+
+test('robots.txt allows crawlers, blocks only private pages, and names the www sitemap', () => {
+  const robots = readFileSync('public/robots.txt', 'utf8');
+  const groups = robotsGroups(robots);
+  const all = groups.get('*');
+  assert.ok(all, 'a * group exists');
+  assert.ok(all.includes('allow: /'));
+  assert.ok(!all.includes('disallow: /'), 'the site is not blocked for other crawlers');
+  for (const path of ['/cart', '/checkout', '/account', '/wishlist', '/order-tracking', '/search', '/api/']) {
+    assert.ok(all.includes('disallow: ' + path), path);
+  }
+  assert.match(robots, /^Sitemap: https:\/\/www\.letstalkflowers\.ca\/sitemap\.xml$/m);
+  // Search and user-triggered crawlers fall under the * group (no group of their own).
+  for (const bot of ['oai-searchbot', 'chatgpt-user', 'googlebot', 'bingbot']) {
+    assert.ok(!groups.has(bot), bot + ' has no separate group');
+  }
+});
+
+test('robots.txt blocks GPTBot (AI training) from the whole site but keeps OAI-SearchBot allowed', () => {
+  const groups = robotsGroups(readFileSync('public/robots.txt', 'utf8'));
+  assert.deepEqual(groups.get('gptbot'), ['disallow: /']);
+  assert.ok(!groups.has('oai-searchbot'));
+  assert.ok(groups.get('*').includes('allow: /'));
+});

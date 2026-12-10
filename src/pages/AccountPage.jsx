@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Heart, LogOut, Package, ShoppingBag, User } from 'lucide-react';
 import { getCustomerOrders } from '../api/bigcommerce.js';
 import { PageTitle } from '../components/Common.jsx';
+import { PrivacyConsent } from '../components/common/PrivacyConsent.jsx';
 import { SkeletonBox } from '../components/common/SkeletonLoader.jsx';
 import { Breadcrumbs, ErrorState } from '../components/common/StateFeedback.jsx';
 import { useStore } from '../store/StoreContext.jsx';
@@ -97,6 +98,7 @@ function SignInForm({ onSignedIn }) {
         <button type="submit" disabled={busy} className="acc-submit">
           {busy ? 'Please wait…' : mode === 'login' ? 'Sign In' : 'Create Account'}
         </button>
+        {mode === 'register' && <PrivacyConsent action="creating an account" className="acc-privacy" />}
       </form>
     </>
   );

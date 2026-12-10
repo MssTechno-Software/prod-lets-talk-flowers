@@ -4,6 +4,7 @@ import { subscribeNewsletter } from '../../api/bigcommerce.js';
 import { MEDIA } from '../../data/media.js';
 import { isEmail } from '../../utils/format.js';
 import { isNewsletterSubscribed, markNewsletterSubscribed } from '../../utils/newsletter.js';
+import { PrivacyConsent } from '../common/PrivacyConsent.jsx';
 import { SafeImage } from '../common/SafeImage.jsx';
 import { MESSAGES } from './NewsletterSection.jsx';
 
@@ -243,7 +244,10 @@ export function NewsletterPopup() {
               Continue browsing
             </button>
           ) : (
-            <p className="nl-note">A little floral inspiration, delivered occasionally. Unsubscribe anytime.</p>
+            <>
+              <p className="nl-note">A little floral inspiration, delivered occasionally. Unsubscribe anytime.</p>
+              <PrivacyConsent action="subscribing" className="nl-privacy" />
+            </>
           )}
         </div>
       </div>

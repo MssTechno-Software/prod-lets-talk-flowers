@@ -1,9 +1,22 @@
+# Let's Talk Flowers — https://www.letstalkflowers.ca
+#
+# This group applies to every crawler, including search engines (Googlebot, Bingbot) and AI
+# search / assistant crawlers (e.g. OpenAI's OAI-SearchBot and ChatGPT-User). They may crawl
+# all shop, category, product and information pages. Only private shopping pages and internal
+# search results are excluded. (A crawler given its own User-agent group below ignores this one.)
 User-agent: *
 Allow: /
 Disallow: /cart
+Disallow: /checkout
 Disallow: /account
 Disallow: /wishlist
+Disallow: /order-tracking
 Disallow: /search
 Disallow: /api/
 
-Sitemap: https://letstalkflowers.ca/sitemap.xml
+# OpenAI's GPTBot collects content for AI model training: it may not crawl any page.
+# (This does not affect ChatGPT Search, which uses OAI-SearchBot under the group above.)
+User-agent: GPTBot
+Disallow: /
+
+Sitemap: https://www.letstalkflowers.ca/sitemap.xml

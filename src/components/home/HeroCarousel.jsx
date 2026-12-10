@@ -1031,9 +1031,10 @@ export function HeroCarousel() {
                         </span>
                       )}
 
-                      <h1 className="ltf-hero-h1">
+                      {/* h2: the home page has one h1 (HomePage.jsx); this renders identically (.ltf resets h1/h2 alike). */}
+                      <h2 className="ltf-hero-h1">
                         {slide.heading}
-                      </h1>
+                      </h2>
 
                       <p className="ltf-hero-desc">
                         {slide.description}

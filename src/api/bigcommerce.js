@@ -2,6 +2,8 @@
 // The browser calls /api/graphql; the dev/preview server proxy (vite.config.js) forwards the
 // request to BigCommerce and adds the secret storefront token, so the token never reaches the browser.
 
+import { excerptFromSummary, prepareArticle } from '../blog/content.js';
+
 const ENDPOINT = '/api/graphql';
 const CUSTOMER_TOKEN_KEY = 'ltf-customer-token';
 
@@ -51,11 +53,14 @@ const PRODUCT_CARD_FIELDS = `
   requiredCheck: productOptions(first: 10) { edges { node { isRequired } } }
 `;
 
-const PRODUCT_DETAIL_FIELDS = `
+// Exported for server/seoPage.js, which builds product metadata from the same fields and mapProduct().
+export const PRODUCT_DETAIL_FIELDS = `
   ${PRODUCT_CARD_FIELDS}
   sku
   description
   fullText: plainTextDescription(characterLimit: 2000)
+  seo { metaDescription }
+  availabilityV2 { status }
   images(first: 8) { edges { node { url(width: 1200) altText isDefault } } }
   categories(first: 5) { edges { node { entityId name path } } }
   productOptions(first: 20) {
@@ -130,11 +135,15 @@ export function mapProduct(p) {
     imageAlt: p.defaultImage?.altText || p.name,
     images,
     inStock: p.inventory?.isInStock ?? true,
+    /** BigCommerce availability status: 'Available' | 'Preorder' | 'Unavailable' (product detail only). */
+    availability: p.availabilityV2?.status ?? null,
     rating: numberOfReviews > 0 ? summationOfRatings / numberOfReviews : null,
     reviews: numberOfReviews,
     sku: p.sku,
     description: p.fullText ?? p.plainTextDescription ?? '',
     descriptionHtml: p.description ?? '',
+    /** Meta description set in BigCommerce Admin (product › SEO); empty when not set. */
+    metaDescription: p.seo?.metaDescription ?? '',
     categories: edges(p.categories).map((c) => ({ id: c.entityId, name: c.name, slug: pathToSlug(c.path) })),
     options,
     /** Needs choices (e.g. delivery date) on the product page before it can go in the cart. */
@@ -286,6 +295,113 @@ export async function getCategoryCoverImages(ids) {
   );
   return out;
 }
+
+// ---------------------------------------------------------------------------
+// Blog (BigCommerce Admin › Storefront › Blog)
+//
+// The Storefront API returns only published posts, newest first — drafts are never sent to the
+// site. These queries and mapBlogPost() are also used by the server (server/seoPage.js,
+// server/sitemap.js), so the article page, its search metadata and the sitemap read the same data.
+
+export const BLOG_POST_CARD_FIELDS = `
+  entityId name path author tags
+  publishedDate { utc }
+  thumbnailImage { urlTemplate(lossy: true) urlOriginal altText }
+  seo { pageTitle metaDescription }
+  plainTextSummary(characterLimit: 320)
+`;
+export const BLOG_POST_FIELDS = `${BLOG_POST_CARD_FIELDS} htmlBody`;
+
+export const BLOG_POSTS_QUERY = `query BlogPosts($first: Int, $after: String) {
+  site { content { blog {
+    name path
+    posts(first: $first, after: $after, sort: NEWEST) {
+      pageInfo { hasNextPage endCursor }
+      collectionInfo { totalItems }
+      edges { node { ${BLOG_POST_CARD_FIELDS} } }
+    }
+  } } }
+}`;
+export const BLOG_POST_QUERY = `query BlogPostByPath($path: String!) {
+  site { route(path: $path) { node { __typename ... on BlogPost { ${BLOG_POST_FIELDS} } } } }
+}`;
+const BLOG_POST_BY_ID_QUERY = `query BlogPostById($id: Int!) {
+  site { content { blog { post(entityId: $id) { ${BLOG_POST_FIELDS} } } } }
+}`;
+
+/** BigCommerce path → this site's article slug (its last segment): "/blog/seasonal-blooms/" → "seasonal-blooms". */
+export const blogSlug = (path) => pathToSlug(String(path ?? '')).split('/').pop();
+
+/**
+ * A BigCommerce BlogPost as the site uses it. With `htmlBody` (article queries) the body is
+ * sanitized and prepared for display (src/blog/content.js).
+ */
+export function mapBlogPost(p) {
+  const slug = blogSlug(p.path);
+  const image = p.thumbnailImage
+    ? { template: p.thumbnailImage.urlTemplate, url: p.thumbnailImage.urlOriginal, alt: p.thumbnailImage.altText || p.name }
+    : null;
+  const post = {
+    id: p.entityId,
+    name: p.name,
+    slug,
+    path: `/blog/${slug}`,
+    author: p.author?.trim() || null,
+    tags: p.tags ?? [],
+    publishedAt: p.publishedDate?.utc ?? null,
+    image,
+    seoTitle: p.seo?.pageTitle?.trim() || '',
+    seoDescription: p.seo?.metaDescription?.trim() || '',
+    excerpt: excerptFromSummary(p.plainTextSummary),
+  };
+  if (typeof p.htmlBody === 'string') post.article = prepareArticle(p.htmlBody, p.name);
+  return post;
+}
+
+/**
+ * One page of published posts, newest first. `run(query, variables)` sends a storefront query
+ * (the browser proxy below, or the server's own client) and resolves its `data`.
+ */
+export async function loadBlogPosts(run, { first = 12, after = null } = {}) {
+  const data = await run(BLOG_POSTS_QUERY, { first, after });
+  const conn = data?.site?.content?.blog?.posts;
+  return {
+    posts: edges(conn).map(mapBlogPost),
+    hasNextPage: Boolean(conn?.pageInfo?.hasNextPage),
+    endCursor: conn?.pageInfo?.endCursor ?? null,
+    total: conn?.collectionInfo?.totalItems ?? null,
+  };
+}
+
+/**
+ * The published post at /blog/:slug, or null if there is none. Posts whose BigCommerce URL isn't
+ * under /blog/ are found by their slug in the post list.
+ */
+export async function loadBlogPost(run, slug) {
+  if (!/^[a-z0-9][a-z0-9._~-]*$/i.test(slug ?? '')) return null;
+  const data = await run(BLOG_POST_QUERY, { path: `/blog/${slug}/` });
+  const node = data?.site?.route?.node;
+  if (node?.__typename === 'BlogPost') return mapBlogPost(node);
+  let after = null;
+  for (let page = 0; page < 10; page += 1) {
+    // eslint-disable-next-line no-await-in-loop
+    const list = await loadBlogPosts(run, { first: 50, after });
+    const match = list.posts.find((p) => p.slug === slug);
+    if (match) {
+      const byId = await run(BLOG_POST_BY_ID_QUERY, { id: match.id });
+      const post = byId?.site?.content?.blog?.post;
+      return post ? mapBlogPost(post) : null;
+    }
+    if (!list.hasNextPage) return null;
+    after = list.endCursor;
+  }
+  return null;
+}
+
+const guestQuery = (query, variables) => gql(query, variables, { customer: false });
+
+export const getBlogPosts = (options) => loadBlogPosts(guestQuery, options);
+export const getBlogPostBySlug = (slug) => loadBlogPost(guestQuery, slug);
 
 // ---------------------------------------------------------------------------
 // Cart & checkout

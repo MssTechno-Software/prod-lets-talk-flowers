@@ -265,6 +265,8 @@ export const MAIN_NAV_ITEMS = [
   ],
 },
   { id: 'sympathy', label: 'Sympathy', to: '/sympathy-funerals', hasDropdown: false },
+  // Blog posts are published in BigCommerce Admin (Storefront › Blog) and listed live on /blog.
+  { id: 'blog', label: 'Blogs', to: '/blog', hasDropdown: false },
   { id: 'gallery', label: 'Flower Gallery', to: '/flower-gallery', hasDropdown: false },
   {
     id: 'about',
@@ -308,8 +310,9 @@ export const FOOTER_COLUMNS = [
     heading: 'Events & Sympathy',
     links: [
       { label: 'Weddings & Events', to: '/weddings' },
-      { label: 'Hindu Wedding Florals', to: '/weddings/hindu-wedding-cermonies' },
-      { label: 'Muslim Wedding Florals', to: '/weddings/muslim-wedding-cermonies' },
+      // Hindu & Muslim wedding florals are services on the Events page (no BigCommerce category exists for them).
+      { label: 'Hindu Wedding Florals', to: '/events' },
+      { label: 'Muslim Wedding Florals', to: '/events' },
       { label: 'Sympathy & Funerals', to: '/sympathy-funerals' },
       { label: 'Personalized Quote', to: '/events' },
     ],

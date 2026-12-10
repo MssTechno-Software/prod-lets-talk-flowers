@@ -14,6 +14,8 @@ import '../styles/contact.css';
 import contactBanner from '../assets/images/hero/Contact_Banner.png';
 import contactBannerWebp from '../assets/images/hero/Contact_Banner.webp';
 import { PageTitle } from '../components/Common.jsx';
+import { Seo } from '../seo/Seo.jsx';
+import { staticPageMeta } from '../seo/core.js';
 import { Breadcrumbs, SectionHeading } from '../components/common/StateFeedback.jsx';
 import { DeliveryPartners, Reveal, SocialConnect } from '../components/contact/DeliveryShowcase.jsx';
 import { QuoteForm } from '../components/forms/QuoteForm.jsx';
@@ -310,6 +312,7 @@ export default function ContactPage() {
   return (
     <div className="ltf contact-page animate-fade-up">
       <PageTitle title="Contact Let's Talk Flowers" />
+      <Seo meta={staticPageMeta('/contact-us')} />
 
       {/* Same side spacing as the home hero (45px desktop / 18px mobile) */}
       <div className="contact-hero-block">

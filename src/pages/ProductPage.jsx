@@ -4,6 +4,8 @@ import { ChevronDown, Flower2, Heart, Share2, ShieldCheck, ShoppingBag, Truck, Z
 import { getProductBySlug, getProductsByIds } from '../api/bigcommerce.js';
 import { getAllProducts } from '../api/catalog.js';
 import { PageTitle } from '../components/Common.jsx';
+import { Seo } from '../seo/Seo.jsx';
+import { notFoundMeta, productMeta } from '../seo/core.js';
 import { SafeImage } from '../components/common/SafeImage.jsx';
 import { ProductDetailsSkeleton, ProductGridSkeleton } from '../components/common/SkeletonLoader.jsx';
 import { Breadcrumbs, EmptyState, ErrorState } from '../components/common/StateFeedback.jsx';
@@ -39,6 +41,7 @@ export default function ProductPage() {
   if (!state.data) {
     return (
       <div className="pg-wrap">
+        <Seo meta={notFoundMeta(`/product/${slug}`)} />
         <EmptyState
           title="Arrangement Not Found"
           description="This floral arrangement is currently unavailable. Explore our fresh Danforth Ave collections."
@@ -141,6 +144,7 @@ function ProductDetail({ product }) {
   return (
     <div className="ltf pg-white animate-fade-up">
       <PageTitle title={product.name} />
+      <Seo meta={productMeta(product)} />
       <div className="pg-wrap is-pdp">
         <Breadcrumbs
           items={[

@@ -10,6 +10,8 @@ import {
   listProducts,
 } from '../api/catalog.js';
 import { PageTitle } from '../components/Common.jsx';
+import { Seo } from '../seo/Seo.jsx';
+import { HOME_H1, homeMeta } from '../seo/core.js';
 import { ChristmasBackdrop } from '../components/common/ChristmasBackdrop.jsx';
 import { DeliveryPartners, SocialConnect } from '../components/contact/DeliveryShowcase.jsx';
 import { SafeImage } from '../components/common/SafeImage.jsx';
@@ -458,6 +460,7 @@ function HomePageContent() {
     `,
       }}
     >
+      <Seo meta={homeMeta()} />
       <PageTitle
         title={
           isChristmasTheme
@@ -465,6 +468,8 @@ function HomePageContent() {
             : "Let's Talk Flowers | Fresh Flowers & Bouquets in Toronto, Canada"
         }
       />
+      {/* The page's single h1 for search engines and screen readers (visually hidden; the hero slides use h2). */}
+      <h1 className="ltf-sr-only">{HOME_H1}</h1>
       {/* 1. HERO */}
       <HeroCarousel />
 

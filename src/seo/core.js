@@ -1,0 +1,756 @@
+// Search metadata (titles, descriptions, canonical URLs, Open Graph / X cards, robots directives)
+// and Schema.org structured data (JSON-LD) for every page.
+//
+// Pure functions with no browser, React or Node APIs, so the same code runs in three places:
+//   - the browser (src/seo/Seo.jsx) keeps <head> correct while shoppers navigate the app;
+//   - the server (server/seoPage.js) puts the same tags in the HTML each URL is first served with,
+//     for crawlers that do not run JavaScript;
+//   - the build (vite.config.js) writes the home page's tags into dist/index.html.
+//
+// Facts come only from existing sources: business details from src/data/site.js, page copy from
+// src/data/*.js, and products / categories from BigCommerce. Nothing here invents prices, stock,
+// ratings or reviews; a value the source does not have is left out.
+//
+// References: Google Search Central (title links, snippets, canonicalization, JavaScript SEO,
+// structured data: Product, LocalBusiness, Organization, BreadcrumbList) and https://schema.org.
+
+import { BUSINESS_INFO } from '../data/site.js';
+import { CATEGORIES, DELIVERY_LOCATIONS, getCategory } from '../data/navigation.js';
+import { POLICIES } from '../data/policies.js';
+
+// The site's primary host: https://letstalkflowers.ca permanently redirects (308) here.
+// Canonical URLs, sitemap entries and social-preview URLs must all use this exact origin.
+export const SITE_URL = 'https://www.letstalkflowers.ca';
+export const SITE_NAME = BUSINESS_INFO.brandName;
+export const DEFAULT_LOCALE = 'en_CA';
+
+export const DEFAULT_IMAGE = {
+  url: `${SITE_URL}/og-image.jpg`,
+  width: 1200,
+  height: 675,
+  type: 'image/jpeg',
+  alt: "Let's Talk Flowers — fresh flowers and bouquets, Toronto",
+};
+// 512×512 logo on a white background (Google: at least 112×112, crawlable, looks right on white).
+export const LOGO_URL = `${SITE_URL}/web-app-manifest-512x512.png`;
+
+// Official profiles linked from the site. (The Facebook link on the site is a share link, not a
+// profile URL, so it is not listed; add the page's canonical facebook.com URL here when known.)
+export const SAME_AS = ['https://www.instagram.com/letstalkflowers.ca/'];
+
+const HOME_TITLE = "Let's Talk Flowers | Fresh Flowers & Bouquets in Toronto, Canada";
+const HOME_DESCRIPTION =
+  "Discover beautiful handcrafted bouquets, fresh flowers and thoughtful floral gifts at Let's Talk Flowers. Flower delivery across Toronto, Canada and the GTA.";
+/** The home page's single <h1> (visually hidden; HomePage.jsx) and its no-JavaScript summary heading. */
+export const HOME_H1 = "Let's Talk Flowers — Fresh Flowers & Bouquets in Toronto";
+// The Delivery Areas page's single, visually hidden h1 (its visible heading is an h2).
+export const DELIVERY_H1 = 'Flower Delivery Areas & Times in Toronto & the GTA';
+const GENERIC_DESCRIPTION =
+  "Handcrafted fresh flowers from Let's Talk Flowers, 803 Danforth Ave, Toronto — delivered across Toronto & the GTA.";
+
+// ---------------------------------------------------------------------------------------------
+// Helpers
+
+/** Same format as PageTitle in src/components/Common.jsx, so server and browser titles agree. */
+export function formatTitle(title) {
+  if (!title) return SITE_NAME;
+  return title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
+}
+
+/** Collapses whitespace and shortens to about one snippet (Google truncates long descriptions). */
+export function cleanDescription(text, max = 160) {
+  const s = String(text ?? '').replace(/\s+/g, ' ').trim();
+  if (s.length <= max) return s;
+  const cut = s.slice(0, max - 1);
+  const atWord = cut.slice(0, cut.lastIndexOf(' ') > max * 0.6 ? cut.lastIndexOf(' ') : cut.length);
+  return `${atWord.replace(/[\s,;:.–—-]+$/, '')}…`;
+}
+
+/**
+ * The canonical form of a path: one leading slash, no trailing slash (except the home page),
+ * no query string or fragment. Query strings (sort, filters, tracking) never create a new page.
+ */
+export function canonicalPath(pathname = '/') {
+  // Backslashes count as slashes (as browsers treat them), so a path can never become "//host".
+  let p = (String(pathname).split(/[?#]/)[0] || '/').split(String.fromCharCode(92)).join('/');
+  if (!p.startsWith('/')) p = `/${p}`;
+  p = p.replace(/\/{2,}/g, '/');
+  if (p.length > 1) p = p.replace(/\/+$/, '');
+  return p || '/';
+}
+
+export const absoluteUrl = (path) => (/^https?:\/\//i.test(path) ? path : `${SITE_URL}${canonicalPath(path)}`);
+
+/** "funerals/baskets/" or "/funerals/baskets/" → "funerals/baskets" (BigCommerce path → app slug). */
+export const pathToSlug = (path) => String(path ?? '').replace(/^\/+|\/+$/g, '');
+
+// ---------------------------------------------------------------------------------------------
+// Structured data (JSON-LD)
+
+const BUSINESS_ID = `${SITE_URL}/#business`;
+const WEBSITE_ID = `${SITE_URL}/#website`;
+
+/** "803 Danforth Ave, Toronto, ON M4J 1L2, Canada" → PostalAddress (null if it can't be read). */
+export function parseAddress(address = BUSINESS_INFO.address) {
+  const m = /^\s*([^,]+),\s*([^,]+),\s*([A-Z]{2})\s+([A-Z]\d[A-Z]\s?\d[A-Z]\d)\s*,\s*Canada\s*$/i.exec(address);
+  if (!m) return null;
+  return {
+    '@type': 'PostalAddress',
+    streetAddress: m[1].trim(),
+    addressLocality: m[2].trim(),
+    addressRegion: m[3].toUpperCase(),
+    postalCode: m[4].toUpperCase(),
+    addressCountry: 'CA',
+  };
+}
+
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+const to24h = (t) => {
+  const m = /^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)$/i.exec(t.trim());
+  if (!m) return null;
+  let h = Number(m[1]) % 12;
+  if (m[3].toUpperCase() === 'PM') h += 12;
+  return `${String(h).padStart(2, '0')}:${m[2] ?? '00'}`;
+};
+
+/**
+ * BUSINESS_INFO.hours ("Monday – Saturday", "9:30 AM – 7:00 PM") → OpeningHoursSpecification[].
+ * Rows that can't be read are skipped rather than guessed.
+ */
+export function parseOpeningHours(hours = BUSINESS_INFO.hours) {
+  const out = [];
+  for (const row of hours ?? []) {
+    const [from, to] = row.days.split(/\s*[–-]\s*/);
+    const start = DAYS.indexOf(from?.trim());
+    const end = to ? DAYS.indexOf(to.trim()) : start;
+    const [opens, closes] = row.time.split(/\s*[–-]\s*/).map((t) => (t ? to24h(t) : null));
+    if (start < 0 || end < start || !opens || !closes) continue;
+    out.push({ '@type': 'OpeningHoursSpecification', dayOfWeek: DAYS.slice(start, end + 1), opens, closes });
+  }
+  return out;
+}
+
+/** "+1 (437) 247-2958" → "+1-437-247-2958" */
+const phoneE164ish = (phone) => {
+  const digits = String(phone).replace(/\D/g, '');
+  return digits.length === 11 ? `+${digits[0]}-${digits.slice(1, 4)}-${digits.slice(4, 7)}-${digits.slice(7)}` : phone;
+};
+
+/** The florist (a Schema.org LocalBusiness subtype) — on every page via @graph. */
+export function businessJsonLd() {
+  const address = parseAddress();
+  const hours = parseOpeningHours();
+  const areas = [...new Set(DELIVERY_LOCATIONS.map((l) => l.city.replace(/\s*\(.*\)\s*/, '').trim()))];
+  return {
+    '@type': 'Florist',
+    '@id': BUSINESS_ID,
+    name: SITE_NAME,
+    url: `${SITE_URL}/`,
+    logo: { '@type': 'ImageObject', url: LOGO_URL, width: 512, height: 512 },
+    image: DEFAULT_IMAGE.url,
+    telephone: phoneE164ish(BUSINESS_INFO.phone),
+    email: BUSINESS_INFO.email,
+    ...(address && { address }),
+    ...(hours.length && { openingHoursSpecification: hours }),
+    areaServed: areas.map((name) => ({ '@type': 'City', name })),
+    currenciesAccepted: 'CAD',
+    sameAs: SAME_AS,
+  };
+}
+
+export function websiteJsonLd() {
+  return {
+    '@type': 'WebSite',
+    '@id': WEBSITE_ID,
+    name: SITE_NAME,
+    url: `${SITE_URL}/`,
+    inLanguage: 'en-CA',
+    publisher: { '@id': BUSINESS_ID },
+  };
+}
+
+/** items: [{ name, path }] after Home. Needs at least two entries in total (Google). */
+export function breadcrumbJsonLd(items) {
+  const all = [{ name: 'Home', path: '/' }, ...items].filter((i) => i?.name);
+  if (all.length < 2) return null;
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: all.map((item, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: item.name,
+      ...(item.path && { item: absoluteUrl(item.path) }),
+    })),
+  };
+}
+
+/** The product's full-size gallery photos (1200px), or its card photo when it has no gallery. */
+const productImages = (product) => {
+  const gallery = (product.images ?? []).map((i) => i.url).filter(Boolean);
+  return [...new Set(gallery.length ? gallery : [product.image].filter(Boolean))];
+};
+
+/**
+ * A product as mapped by mapProduct() in src/api/bigcommerce.js (or the same fields from the
+ * server). Only real BigCommerce values are used: the offer is left out when there is no price, and
+ * no rating/review is added because the product pages do not show any (Google: mark up only
+ * content that is visible on the page).
+ */
+export function productJsonLd(product, url) {
+  const images = productImages(product);
+  const description = cleanDescription(product.description, 5000);
+  const price = Number(product.price);
+  return {
+    '@type': 'Product',
+    '@id': `${url}#product`,
+    name: product.name,
+    url,
+    ...(images.length && { image: images }),
+    ...(description && { description }),
+    ...(product.sku && { sku: product.sku }),
+    ...(product.categories?.[0]?.name && { category: product.categories[0].name }),
+    ...(price > 0 &&
+      product.currency && {
+        offers: {
+          '@type': 'Offer',
+          url,
+          price: price.toFixed(2),
+          priceCurrency: product.currency,
+          availability: availabilityUrl(product),
+          seller: { '@id': BUSINESS_ID },
+        },
+      }),
+  };
+}
+
+/**
+ * Schema.org availability from BigCommerce's own status (availabilityV2) and stock:
+ * Preorder → PreOrder; Unavailable (can't be bought) or out of stock → OutOfStock; else InStock.
+ */
+export function availabilityUrl(product) {
+  if (product.availability === 'Preorder') return 'https://schema.org/PreOrder';
+  if (product.availability === 'Unavailable' || product.inStock === false) return 'https://schema.org/OutOfStock';
+  return 'https://schema.org/InStock';
+}
+
+const graph = (...nodes) => ({ '@context': 'https://schema.org', '@graph': nodes.filter(Boolean) });
+
+// ---------------------------------------------------------------------------------------------
+// Page metadata
+
+/**
+ * @typedef {object} PageMeta
+ * @property {string} title        full <title> text
+ * @property {string} description  meta description
+ * @property {string} path         canonical path ('/birthday')
+ * @property {boolean} [noindex]   keep out of search results (still follow links)
+ * @property {'website'|'product'|'article'} [type]
+ * @property {string} [publishedTime]  articles: ISO publication date (article:published_time)
+ * @property {{url:string,width?:number,height?:number,type?:string,alt?:string}} [image]
+ * @property {object|null} [jsonLd]
+ * @property {{title:string,text?:string,html?:string,links?:{label:string,path:string}[]}} [fallback]
+ *   plain-text summary of the page for clients without JavaScript (server <noscript> only)
+ */
+
+const page = ({ title, description, path, noindex = false, type = 'website', image = DEFAULT_IMAGE, crumbs, extra = [], fallback }) => {
+  const canonical = canonicalPath(path);
+  return {
+    title: formatTitle(title),
+    description: cleanDescription(description || GENERIC_DESCRIPTION),
+    path: canonical,
+    noindex,
+    type,
+    image,
+    jsonLd: noindex
+      ? null
+      : graph(businessJsonLd(), websiteJsonLd(), crumbs ? breadcrumbJsonLd(crumbs) : null, ...extra),
+    fallback,
+  };
+};
+
+export const homeMeta = () =>
+  page({
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    path: '/',
+    fallback: {
+      title: HOME_H1,
+      text: HOME_DESCRIPTION,
+      links: [
+        { label: 'Shop all flowers', path: '/shop-all' },
+        { label: 'Shop by occasion', path: '/occasions' },
+        { label: 'Christmas holidays', path: '/christmas-holidays' },
+        { label: 'Weddings & events', path: '/events' },
+        { label: 'Sympathy & funerals', path: '/sympathy-funerals' },
+        { label: 'Delivery areas', path: '/delivery-areas' },
+        { label: 'About us', path: '/about-us' },
+        { label: 'Contact & visit us', path: '/contact-us' },
+      ],
+    },
+  });
+
+// Pages whose content is fixed in the app. Titles match each page’s PageTitle.
+// Descriptions summarize what the page itself says.
+export const STATIC_PAGES = {
+  '/about-us': {
+    title: "About Let's Talk Flowers",
+    description:
+      "Family-owned Toronto florist at 803 Danforth Ave. Hand-selected fresh blooms, designed in our studio and hand-delivered across Toronto, North York, Scarborough, Mississauga, Markham & Vaughan.",
+    crumb: "About Let's Talk Flowers",
+  },
+  '/contact-us': {
+    title: "Contact Let's Talk Flowers",
+    description: `Visit our flower studio at ${BUSINESS_INFO.address}, call ${BUSINESS_INFO.phone} or email ${BUSINESS_INFO.email}. Hours: ${BUSINESS_INFO.hours
+      .map((h) => `${h.days} ${h.time}`)
+      .join('; ')}.`,
+    crumb: 'Contact & Visit Us',
+  },
+  '/delivery-areas': {
+    title: 'Delivery Areas',
+    description:
+      "Flower delivery from our Danforth Ave studio across Toronto and the GTA, including North York, Scarborough, Etobicoke, Mississauga, Markham, Vaughan, Richmond Hill, Oakville and Brampton. Delivery fees are calculated at checkout.",
+    crumb: 'Delivery Price & Time',
+  },
+  '/events': {
+    title: 'Weddings & Cultural Events',
+    description:
+      'Bespoke wedding and event florals in Toronto: bridal and bridesmaids bouquets, ceremony and reception styling, Hindu mandaps and Muslim nikah stages. Request a custom quote.',
+    crumb: 'Weddings & Events',
+  },
+  '/gift-cards': {
+    title: 'Floral Gift Cards',
+    description: `Floral gift cards from Let's Talk Flowers, redeemable in-store at ${BUSINESS_INFO.street}, Toronto. Online gift cards aren't available yet — contact the studio by phone or email to arrange one.`,
+    crumb: 'Floral Gift Cards',
+  },
+  '/flower-gallery': {
+    title: 'Flower Gallery',
+    description:
+      'A guide to flowers and their meanings: roses, peonies, orchids, lilies, hydrangeas, dahlias, carnations and more — what each flower and colour symbolizes.',
+    crumb: 'Flower Gallery',
+  },
+};
+
+export function staticPageMeta(path) {
+  const p = STATIC_PAGES[canonicalPath(path)];
+  if (!p) return null;
+  return page({
+    title: p.title,
+    description: p.description,
+    path,
+    crumbs: [{ name: p.crumb }],
+    fallback: { title: p.title, text: p.description, links: [{ label: 'Home', path: '/' }, { label: 'Shop all flowers', path: '/shop-all' }] },
+  });
+}
+
+/** /policies/:slug — an unknown slug shows the delivery page, so its canonical is that page. */
+export function policyMeta(slug) {
+  const key = POLICIES[slug] ? slug : 'delivery-information';
+  const policy = POLICIES[key];
+  return page({
+    title: policy.title,
+    description: policy.intro || policy.sections.map((s) => `${s.heading}: ${s.body ?? ''}`).join(' '),
+    path: `/policies/${key}`,
+    crumbs: [{ name: policy.title }],
+    fallback: {
+      title: policy.title,
+      text: [
+        policy.intro,
+        ...policy.sections.map((s) => [`${s.heading}.`, s.body, ...(s.list ?? [])].filter(Boolean).join(' ')),
+        policy.closing && `${policy.closing.lead} ${policy.closing.text}`,
+      ]
+        .filter(Boolean)
+        .join(' '),
+      links: [{ label: 'Contact us', path: '/contact-us' }],
+    },
+  });
+}
+
+/** Pages that are personal, transactional or internal search results: never indexed. */
+const PRIVATE_PREFIXES = ['/cart', '/checkout', '/wishlist', '/account', '/order-tracking', '/search'];
+
+export function isPrivatePath(path) {
+  const p = canonicalPath(path);
+  return PRIVATE_PREFIXES.some((prefix) => p === prefix || p.startsWith(`${prefix}/`));
+}
+
+const PRIVATE_TITLES = {
+  '/cart': 'Shopping Bag',
+  '/checkout': 'Secure Checkout',
+  '/wishlist': 'Your Saved Wishlist',
+  '/account': 'Account',
+  '/order-tracking': 'Track Your Order',
+  '/search': 'Search Flowers',
+};
+
+export function privatePageMeta(path, title) {
+  const p = canonicalPath(path);
+  const prefix = PRIVATE_PREFIXES.find((x) => p === x || p.startsWith(`${x}/`));
+  return page({ title: title || PRIVATE_TITLES[prefix] || SITE_NAME, description: GENERIC_DESCRIPTION, path: p, noindex: true });
+}
+
+/**
+ * For a URL whose page couldn't be confirmed (BigCommerce slow or down): neutral site-level tags and
+ * no canonical, so nothing wrong is asserted about the page. The app sets the real tags once it
+ * loads the data (Google: a canonical may be set by JavaScript when the HTML has none).
+ */
+export const unverifiedMeta = (path) => ({
+  ...page({ title: '', description: GENERIC_DESCRIPTION, path }),
+  canonical: false,
+  jsonLd: graph(businessJsonLd(), websiteJsonLd()),
+});
+
+export const notFoundMeta = (path) =>
+  page({
+    title: 'Page Not Found',
+    description: 'The floral collection you are looking for has moved or is no longer available.',
+    path,
+    noindex: true,
+    fallback: {
+      title: 'Page Not Found',
+      text: 'The floral collection you are looking for has moved or is no longer available.',
+      links: [{ label: 'Back to home', path: '/' }, { label: 'Shop all flowers', path: '/shop-all' }],
+    },
+  });
+
+/**
+ * Category listing pages (/birthday, /occasions, /funerals/baskets …).
+ * @param {string} path  app path without slashes ('birthday', 'funerals/baskets')
+ * @param {{name?:string, description?:string, seo?:{pageTitle?:string, metaDescription?:string}}|null} [live]
+ *   the BigCommerce category, when known (its name and SEO fields win, as on the page itself)
+ * @param {{name:string, slug:string}[]} [products]  products listed on the page (for the fallback links)
+ */
+export function categoryMeta(path, live = null, products = []) {
+  const slug = pathToSlug(path);
+  if (slug === 'occasions') {
+    return page({
+      title: 'Shop By Occasion',
+      description:
+        'Flowers for every occasion from our Toronto studio: birthday, anniversary, congratulations, new baby, corporate, sympathy and holiday arrangements, delivered across Toronto & the GTA.',
+      path: '/occasions',
+      crumbs: [{ name: 'Occasions' }],
+      fallback: {
+        title: 'Flowers for Every Occasion',
+        links: ['birthday', 'anniversary', 'congratulations', 'new-baby', 'corporate', 'valentines', 'christmas-holidays', 'sympathy-funerals']
+          .map((p) => ({ label: getCategory(p)?.label ?? CATEGORIES[p]?.name ?? p, path: `/${p}` })),
+      },
+    });
+  }
+  const nav = getCategory(slug);
+  const name = live?.name || nav?.label || '';
+  const visibleDescription =
+    slug === 'sympathy-funerals'
+      ? 'Thoughtful floral tributes to honour memories and express heartfelt condolences.'
+      : nav?.description || '';
+  // The title is the one the page itself sets (PageTitle with the name), so server and browser agree.
+  // The meta description prefers the one set in BigCommerce Admin (Category › SEO).
+  const seoDescription = live?.seo?.metaDescription?.trim();
+  const liveDescription = cleanDescription(String(live?.description ?? '').replace(/<[^>]*>/g, ' '));
+  const title = name || SITE_NAME;
+  const description =
+    seoDescription ||
+    [
+      name && `${name} — fresh flower arrangements handcrafted at our ${BUSINESS_INFO.street} studio in Toronto and delivered across the GTA.`,
+      liveDescription || visibleDescription,
+    ]
+      .filter(Boolean)
+      .join(' ');
+  const crumbs = nav?.parent
+    ? [{ name: nav.parent.label, path: `/${nav.parent.path}` }, { name }]
+    : [{ name }];
+  return page({
+    title,
+    description,
+    path: `/${slug}`,
+    crumbs,
+    fallback: {
+      title: name || SITE_NAME,
+      text: visibleDescription || liveDescription || GENERIC_DESCRIPTION,
+      links: [
+        ...products.slice(0, 50).map((p) => ({ label: p.name, path: `/product/${p.slug}` })),
+        ...(nav?.children ?? []).map((c) => ({ label: c.label, path: `/${c.path}` })),
+      ],
+    },
+  });
+}
+
+/**
+ * Product detail pages. `product` is the mapProduct() shape from src/api/bigcommerce.js (its
+ * metaDescription is the one set in BigCommerce Admin, when there is one).
+ */
+export function productMeta(product) {
+  const path = `/product/${product.slug}`;
+  const url = absoluteUrl(path);
+  const category = product.categories?.[0];
+  // Same title the page sets (PageTitle with the product name); description prefers BigCommerce's SEO field.
+  const title = product.name;
+  // A BigCommerce description shorter than a sentence (e.g. placeholder text) isn't used as the snippet.
+  const summary = cleanDescription(product.description, 140);
+  const usableSummary = summary.length >= 50 ? summary : '';
+  const description =
+    product.metaDescription?.trim() ||
+    usableSummary ||
+    `${product.name}, handcrafted by Let's Talk Flowers in Toronto. Order online for delivery across Toronto & the GTA.`;
+  const [firstImage] = productImages(product);
+  const image = firstImage ? { url: firstImage, alt: product.imageAlt || product.name } : DEFAULT_IMAGE;
+  const crumbs = [
+    category ? { name: category.name, path: `/${category.slug}` } : { name: 'Shop All', path: '/shop-all' },
+    { name: product.name },
+  ];
+  const price = Number(product.price);
+  return page({
+    title,
+    description,
+    path,
+    type: 'product',
+    image,
+    crumbs,
+    extra: [productJsonLd(product, url)],
+    fallback: {
+      title: product.name,
+      text: [
+        price > 0 && product.currency ? `Price: ${price.toFixed(2)} ${product.currency}.` : '',
+        product.inStock === false ? 'Currently unavailable.' : '',
+        cleanDescription(product.description, 1000),
+      ]
+        .filter(Boolean)
+        .join(' '),
+      links: [crumbs[0].path && { label: crumbs[0].name, path: crumbs[0].path }].filter(Boolean),
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Blog (posts are published in BigCommerce Admin › Storefront › Blog; see mapBlogPost() in
+// src/api/bigcommerce.js for the post shape used here)
+
+const BLOG_ID = `${SITE_URL}/blog#blog`;
+
+/** The blog listing page. `h1` is its visible heading; `title` its <title> (PageTitle) text. */
+export const BLOG_PAGE = {
+  path: '/blog',
+  title: 'Blog — Floral Stories & Flower Care Tips',
+  h1: 'Stories That Bloom',
+  firstPageSize: 13, // the featured story + 12 cards
+  pageSize: 12, // "Load more stories"
+  relatedCount: 3,
+  intro:
+    'Notes from our Danforth Avenue studio: the flowers of each season, how to care for them, what they mean, and the ideas behind the arrangements we make for gifts, homes and celebrations.',
+  description:
+    "Floral stories, flower care advice and design inspiration from Let's Talk Flowers, a florist at 803 Danforth Ave in Toronto: seasonal blooms, flower meanings, wedding florals and styling ideas.",
+};
+
+const postUrl = (post) => absoluteUrl(post.path);
+
+/** BlogPosting summary (listing pages) or full entry (article pages). Only BigCommerce values are used. */
+export function blogPostingJsonLd(post, { full = false, description } = {}) {
+  const url = postUrl(post);
+  const article = post.article;
+  return {
+    '@type': 'BlogPosting',
+    '@id': `${url}#article`,
+    headline: post.name.length > 110 ? cleanDescription(post.name, 110) : post.name,
+    url,
+    ...(post.publishedAt && { datePublished: post.publishedAt }),
+    ...(post.image?.url && { image: [post.image.url] }),
+    ...(full && {
+      ...(article?.subtitle && { alternativeHeadline: article.subtitle }),
+      ...(description && { description }),
+      mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+      // A post with no author in BigCommerce is the studio's own writing (the page says "By Let's Talk Flowers").
+      author: post.author ? { '@type': 'Person', name: post.author } : { '@id': BUSINESS_ID },
+      publisher: { '@id': BUSINESS_ID },
+      isPartOf: { '@id': BLOG_ID },
+      inLanguage: 'en-CA',
+      ...(article?.wordCount && { wordCount: article.wordCount }),
+      ...(post.tags?.length && { keywords: post.tags.join(', ') }),
+    }),
+  };
+}
+
+/** The blog itself, listing the posts shown on the page. */
+export function blogJsonLd(posts = []) {
+  return {
+    '@type': 'Blog',
+    '@id': BLOG_ID,
+    name: `${SITE_NAME} Blog`,
+    url: absoluteUrl(BLOG_PAGE.path),
+    description: BLOG_PAGE.description,
+    inLanguage: 'en-CA',
+    publisher: { '@id': BUSINESS_ID },
+    ...(posts.length && { blogPost: posts.map((p) => blogPostingJsonLd(p)) }),
+  };
+}
+
+/** FAQPage data only for an article whose visible text contains real questions and answers. */
+export function faqJsonLd(faq = [], url) {
+  if (faq.length < 2) return null;
+  return {
+    '@type': 'FAQPage',
+    '@id': `${url}#faq`,
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })),
+  };
+}
+
+/** @param {object[]} posts  posts listed on the page (for structured data and the no-JavaScript summary) */
+export function blogIndexMeta(posts = []) {
+  return page({
+    title: BLOG_PAGE.title,
+    description: BLOG_PAGE.description,
+    path: BLOG_PAGE.path,
+    crumbs: [{ name: 'Blogs' }],
+    extra: [blogJsonLd(posts)],
+    fallback: {
+      title: BLOG_PAGE.h1,
+      text: BLOG_PAGE.intro,
+      links: posts.map((p) => ({ label: p.name, path: p.path })),
+    },
+  });
+}
+
+/** The meta description of a post: BigCommerce's SEO field, else the article's opening paragraphs. */
+export function blogPostDescription(post) {
+  return (
+    post.seoDescription ||
+    cleanDescription(post.article?.intro || post.excerpt, 160) ||
+    `${post.name} — from the Let's Talk Flowers blog, a florist on Danforth Ave in Toronto.`
+  );
+}
+
+/**
+ * An article page (/blog/:slug). `post` has `article` (mapBlogPost with htmlBody).
+ * @param {{ topics?: {label:string,path:string}[], related?: object[] }} [links]  shop pages and other
+ *   posts linked from the article (repeated in the no-JavaScript version)
+ */
+export function blogPostMeta(post, { topics = [], related = [] } = {}) {
+  const url = postUrl(post);
+  const description = blogPostDescription(post);
+  return {
+    ...page({
+      // BigCommerce's "page title" SEO field when set, else the post's title.
+      title: post.seoTitle || post.name,
+      description,
+      path: post.path,
+      type: 'article',
+      image: post.image?.url ? { url: post.image.url, alt: post.image.alt || post.name } : DEFAULT_IMAGE,
+      crumbs: [{ name: 'Blogs', path: BLOG_PAGE.path }, { name: post.name }],
+      extra: [blogPostingJsonLd(post, { full: true, description }), faqJsonLd(post.article?.faq, url)],
+      fallback: {
+        title: post.name,
+        text: [post.article?.subtitle, post.publishedAt && `Published ${post.publishedAt.slice(0, 10)}`, `By ${post.author || SITE_NAME}`]
+          .filter(Boolean)
+          .join(' · '),
+        html: post.article?.html,
+        links: [
+          ...topics,
+          ...related.map((p) => ({ label: p.name, path: p.path })),
+          { label: 'All stories on the blog', path: BLOG_PAGE.path },
+        ],
+      },
+    }),
+    publishedTime: post.publishedAt || undefined,
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Tags
+
+/**
+ * The <head> tags for a page as plain descriptors: { tag, attrs, text? }. `key` identifies the tag
+ * so the browser can update it in place. Rendered to HTML by renderHeadHtml() (server/build) and
+ * applied to the DOM by Seo.jsx (browser).
+ */
+export function headTags(meta) {
+  const url = absoluteUrl(meta.path);
+  const img = meta.image ?? DEFAULT_IMAGE;
+  const tags = [
+    { key: 'description', tag: 'meta', attrs: { name: 'description', content: meta.description } },
+    // A noindex page names no canonical (Google: don't mix the two signals).
+    !meta.noindex && meta.canonical !== false && { key: 'canonical', tag: 'link', attrs: { rel: 'canonical', href: url } },
+    meta.noindex && { key: 'robots', tag: 'meta', attrs: { name: 'robots', content: 'noindex, follow' } },
+    { key: 'og:type', tag: 'meta', attrs: { property: 'og:type', content: meta.type === 'product' || meta.type === 'article' ? meta.type : 'website' } },
+    meta.type === 'article' && meta.publishedTime && { key: 'article:published_time', tag: 'meta', attrs: { property: 'article:published_time', content: meta.publishedTime } },
+    { key: 'og:site_name', tag: 'meta', attrs: { property: 'og:site_name', content: SITE_NAME } },
+    { key: 'og:locale', tag: 'meta', attrs: { property: 'og:locale', content: DEFAULT_LOCALE } },
+    { key: 'og:title', tag: 'meta', attrs: { property: 'og:title', content: meta.title } },
+    { key: 'og:description', tag: 'meta', attrs: { property: 'og:description', content: meta.description } },
+    { key: 'og:url', tag: 'meta', attrs: { property: 'og:url', content: url } },
+    { key: 'og:image', tag: 'meta', attrs: { property: 'og:image', content: img.url } },
+    img.width && { key: 'og:image:width', tag: 'meta', attrs: { property: 'og:image:width', content: String(img.width) } },
+    img.height && { key: 'og:image:height', tag: 'meta', attrs: { property: 'og:image:height', content: String(img.height) } },
+    img.type && { key: 'og:image:type', tag: 'meta', attrs: { property: 'og:image:type', content: img.type } },
+    img.alt && { key: 'og:image:alt', tag: 'meta', attrs: { property: 'og:image:alt', content: img.alt } },
+    { key: 'twitter:card', tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
+    { key: 'twitter:title', tag: 'meta', attrs: { name: 'twitter:title', content: meta.title } },
+    { key: 'twitter:description', tag: 'meta', attrs: { name: 'twitter:description', content: meta.description } },
+    { key: 'twitter:image', tag: 'meta', attrs: { name: 'twitter:image', content: img.url } },
+    img.alt && { key: 'twitter:image:alt', tag: 'meta', attrs: { name: 'twitter:image:alt', content: img.alt } },
+    meta.jsonLd && { key: 'jsonld', tag: 'script', attrs: { type: 'application/ld+json' }, text: jsonLdText(meta.jsonLd) },
+  ];
+  return tags.filter(Boolean);
+}
+
+// "<" and the U+2028 / U+2029 separators become JSON unicode escapes (backslash-u + 4 hex digits),
+// so JSON-LD text can never close its <script> element. Built from char codes on purpose.
+const UNSAFE_IN_SCRIPT = new RegExp(`[<${String.fromCharCode(0x2028)}${String.fromCharCode(0x2029)}]`, 'g');
+const JSON_UNICODE_ESCAPE = `${String.fromCharCode(92)}u`;
+export const jsonLdText = (data) =>
+  JSON.stringify(data).replace(UNSAFE_IN_SCRIPT, (c) => JSON_UNICODE_ESCAPE + c.charCodeAt(0).toString(16).padStart(4, '0'));
+
+export const escapeHtml = (s) =>
+  String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+/** <title> + head tags as HTML. Every tag carries data-seo so Seo.jsx can find and update it. */
+export function renderHeadHtml(meta) {
+  const lines = [`<title>${escapeHtml(meta.title)}</title>`];
+  for (const t of headTags(meta)) {
+    const attrs = Object.entries({ 'data-seo': t.key, ...t.attrs })
+      .map(([k, v]) => `${k}="${escapeHtml(v)}"`)
+      .join(' ');
+    lines.push(t.tag === 'script' ? `<script ${attrs}>${t.text}</script>` : `<${t.tag} ${attrs} />`);
+  }
+  return lines.join('\n    ');
+}
+
+/**
+ * Plain-HTML summary of the page inside <noscript>: shown only when JavaScript is off, so the
+ * app's appearance never changes. Gives non-rendering crawlers and assistive tools the page's
+ * main facts and links.
+ */
+export function renderFallbackHtml(meta) {
+  const f = meta.fallback;
+  if (!f) return '';
+  const links = (f.links ?? [])
+    .map((l) => `<li><a href="${escapeHtml(canonicalPath(l.path))}">${escapeHtml(l.label)}</a></li>`)
+    .join('');
+  return [
+    '<noscript>',
+    `<h1>${escapeHtml(f.title)}</h1>`,
+    f.text ? `<p>${escapeHtml(f.text)}</p>` : '',
+    // Article body: already sanitized by prepareArticle() (src/blog/content.js); never raw input.
+    f.html ? `<article>${f.html}</article>` : '',
+    links ? `<ul>${links}</ul>` : '',
+    `<p>${escapeHtml(SITE_NAME)} · ${escapeHtml(BUSINESS_INFO.address)} · <a href="${escapeHtml(BUSINESS_INFO.phoneHref)}">${escapeHtml(BUSINESS_INFO.phone)}</a></p>`,
+    '</noscript>',
+  ].join('');
+}
+
+// Markers around the replaceable head block and the noscript block in index.html.
+export const HEAD_START = '<!-- seo:head:start -->';
+export const HEAD_END = '<!-- seo:head:end -->';
+export const BODY_START = '<!-- seo:body:start -->';
+export const BODY_END = '<!-- seo:body:end -->';
+
+const replaceBetween = (html, startMarker, endMarker, content) => {
+  const start = html.indexOf(startMarker);
+  const end = html.indexOf(endMarker, start + startMarker.length);
+  if (start < 0 || end < 0) return null;
+  return html.slice(0, start + startMarker.length) + content + html.slice(end);
+};
+
+/** Puts a page's tags into the HTML template (between the markers). Returns null if the markers are missing. */
+export function injectIntoTemplate(html, meta) {
+  const withHead = replaceBetween(html, HEAD_START, HEAD_END, `\n    ${renderHeadHtml(meta)}\n    `);
+  if (!withHead) return null;
+  return replaceBetween(withHead, BODY_START, BODY_END, renderFallbackHtml(meta)) ?? withHead;
+}

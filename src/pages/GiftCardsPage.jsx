@@ -1,5 +1,7 @@
 import { Gift, Mail, Phone } from 'lucide-react';
 import { PageTitle } from '../components/Common.jsx';
+import { Seo } from '../seo/Seo.jsx';
+import { staticPageMeta } from '../seo/core.js';
 import { BrandLogo } from '../components/common/BrandLogo.jsx';
 import { Breadcrumbs } from '../components/common/StateFeedback.jsx';
 import { BUSINESS_INFO } from '../data/site.js';
@@ -12,6 +14,7 @@ export default function GiftCardsPage() {
   return (
     <div className="ltf pg-wrap is-gift animate-fade-up">
       <PageTitle title="Floral Gift Cards" />
+      <Seo meta={staticPageMeta('/gift-cards')} />
       <Breadcrumbs items={[{ label: 'Floral Gift Cards' }]} />
 
       <div className="gc-grid">

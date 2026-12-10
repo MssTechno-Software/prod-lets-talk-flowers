@@ -935,11 +935,39 @@
 .pol-sec > * + * { margin-top: 6px; }
 .pol-h2 { font-size: 18px; line-height: calc(1.75 / 1.125); font-weight: 700; color: #5a6216; }
 .pol-sec p { font-size: 14px; color: #525654; line-height: 1.625; }
+/* Policy content blocks (Privacy Policy layout, in the site's olive / cream palette). */
+.pol-intro { font-size: 15px; line-height: 1.7; color: #3c423e; max-width: 68ch; }
+.pol-card > .pol-sec + .pol-sec { margin-top: 16px; }
+.pol-sec { background: #faf7f2; border: 1px solid #f0ebe1; border-left: 4px solid #5a6216; border-radius: 16px; padding: 18px 20px; }
+.pol-list { list-style: none; padding: 0; }
+.pol-list > li { position: relative; padding-left: 20px; font-size: 14px; color: #525654; line-height: 1.625; }
+.pol-list > li + li { margin-top: 6px; }
+.pol-list > li::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 0.62em;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #5a6216;
+}
+.pol-closing { background: #f4f0e8; border-radius: 16px; padding: 16px 20px; text-align: center; font-size: 14px; color: #525654; line-height: 1.6; }
+.pol-closing strong { color: #1f2421; }
 .pol-foot { padding-top: 16px; border-top: 1px solid #f4f0e8; font-size: 12px; color: #646865; }
 .pol-foot a { font-weight: 700; color: #5a6216; }
 .pol-foot a:hover { text-decoration: underline; }
 @media (min-width: 640px) {
   .pol-card { padding: 40px; }
+  .pol-sec { padding: 22px 26px; }
 }
+
+/* "By … you agree to our Privacy Policy" line under forms that collect personal information. */
+.privacy-consent { font-size: 12px; line-height: 1.6; color: #646865; }
+.privacy-consent a { font-weight: 700; color: #5a6216; text-decoration: underline; text-underline-offset: 2px; }
+.privacy-consent a:hover { color: #3f4510; }
+.qf-foot-notes > * + * { margin-top: 6px; }
+.nl-privacy { margin-top: 6px; }
+.co-privacy { margin-top: 12px; text-align: center; }
 
 /* ---------------- Generic product grid (old listing helpers) ---------------- */

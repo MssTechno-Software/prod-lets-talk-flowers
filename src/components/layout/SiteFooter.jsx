@@ -133,7 +133,7 @@ export function SiteFooter() {
               <h4 className="ltf-footer-h4">{col.heading}</h4>
               <ul className="ltf-footer-list">
                 {col.links.map((link) => (
-                  <li key={link.to}>
+                  <li key={link.label}>
                     <Link to={link.to}>{link.label}</Link>
                   </li>
                 ))}
@@ -173,6 +173,10 @@ export function SiteFooter() {
             <a href={BUSINESS_INFO.website} target="_blank" rel="noopener noreferrer" className="ltf-footer-site">
               {websiteLabel}
             </a>
+            {' · '}
+            <Link to="/policies/privacy-policy" className="ltf-footer-site">
+              Privacy Policy
+            </Link>
           </p>
           <ul className="ltf-footer-pay" aria-label="Accepted payment methods">
             {PAYMENT_METHODS.map(({ name, logo }) => (

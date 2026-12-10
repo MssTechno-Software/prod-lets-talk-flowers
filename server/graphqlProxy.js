@@ -20,7 +20,7 @@ const MAX_BODY_BYTES = 100_000;
 // name here too. Requests are forwarded unchanged — this only decides whether to forward.
 export const ALLOWED_OPERATIONS = new Set([
   // queries
-  'All', 'Cart', 'CategoryByPath', 'CategoryCovers', 'CheckoutShipping', 'ContactPage', 'Countries',
+  'All', 'BlogPostById', 'BlogPostByPath', 'BlogPosts', 'Cart', 'CategoryByPath', 'CategoryCovers', 'CheckoutShipping', 'ContactPage', 'Countries',
   'Home', 'Me', 'OrderDetails', 'Orders', 'OrdersTracking', 'ProductByPath', 'ProductsByIds', 'Search', 'Tree',
   'Wishlists',
   // mutations

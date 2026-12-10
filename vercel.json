@@ -1,5 +1,15 @@
 {
-  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }],
+  "redirects": [
+    { "source": "/privacy-policy", "destination": "/policies/privacy-policy", "permanent": true },
+    { "source": "/privacy-policy/", "destination": "/policies/privacy-policy", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/((?!api/|assets/).*)", "destination": "/api/page?__seo_path=$1" }
+  ],
+  "functions": {
+    "api/page.js": { "includeFiles": "dist/index.html" }
+  },
   "headers": [
     {
       "source": "/(.*)",

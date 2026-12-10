@@ -5,6 +5,7 @@ import { MEDIA } from '../../data/media.js';
 import { isEmail } from '../../utils/format.js';
 import { markNewsletterSubscribed } from '../../utils/newsletter.js';
 import { BrandLogo } from '../common/BrandLogo.jsx';
+import { PrivacyConsent } from '../common/PrivacyConsent.jsx';
 import { SafeImage } from '../common/SafeImage.jsx';
 
 // The site's only newsletter signup (homepage). Subscribes through BigCommerce's
@@ -155,6 +156,7 @@ export function NewsletterSection() {
           </div>
 
           <p className="nl-note">A little floral inspiration, delivered occasionally. Unsubscribe anytime.</p>
+          <PrivacyConsent action="subscribing" className="nl-privacy" />
         </div>
       </div>
     </section>
