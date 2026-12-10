@@ -9,6 +9,8 @@
 // It uses only standard Request / Response / fetch, so it runs on Node 18+, Vercel, Netlify
 // Functions and Cloudflare Workers. Hosts call it through a small adapter (see api/graphql.js).
 
+import { MARKETING_CONSENT_HEADER, NEWSLETTER_CONSENT_VALUE, subscriptionOutcome, syncNewsletterContact } from './omnisend.js';
+
 const MAX_BODY_BYTES = 100_000;
 
 // ---------------------------------------------------------------------------------------------
@@ -141,7 +143,7 @@ function reply(status, message, extraHeaders = {}) {
 /**
  * @param {Request} request
  * @param {Record<string, string | undefined>} env  BIGCOMMERCE_STORE_HASH, BIGCOMMERCE_CHANNEL_ID,
- *   BIGCOMMERCE_STOREFRONT_TOKEN
+ *   BIGCOMMERCE_STOREFRONT_TOKEN, and optionally OMNISEND_API_KEY (newsletter sync, server/omnisend.js)
  * @returns {Promise<Response>}
  */
 export async function handleGraphqlProxy(request, env) {
@@ -206,7 +208,29 @@ export async function handleGraphqlProxy(request, env) {
     return reply(502, 'Could not reach the store.');
   }
 
-  return new Response(await upstream.text(), {
+  const responseText = await upstream.text();
+
+  // Newsletter signup: once BigCommerce has accepted it, also send the subscriber to Omnisend
+  // (Welcome workflow). Awaited so serverless hosts don't stop it mid-request; it never throws and
+  // never changes the response, so the visitor gets BigCommerce's answer either way.
+  if (operationName === 'Subscribe' && upstream.ok) {
+    const outcome = subscriptionOutcome(responseText);
+    if (outcome) {
+      const ip = clientIp(request);
+      await syncNewsletterContact(
+        {
+          email: payload.variables?.input?.email,
+          outcome,
+          hasConsent: request.headers.get(MARKETING_CONSENT_HEADER) === NEWSLETTER_CONSENT_VALUE,
+          ip: ip === 'unknown' ? undefined : ip,
+          userAgent: request.headers.get('user-agent') || undefined,
+        },
+        env,
+      );
+    }
+  }
+
+  return new Response(responseText, {
     status: upstream.status,
     headers: {
       'Content-Type': upstream.headers.get('content-type') || 'application/json',

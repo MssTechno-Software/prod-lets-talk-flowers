@@ -13,8 +13,8 @@ export const getCustomerToken = () => localStorage.getItem(CUSTOMER_TOKEN_KEY);
 export const setCustomerToken = (token) =>
   token ? localStorage.setItem(CUSTOMER_TOKEN_KEY, token) : localStorage.removeItem(CUSTOMER_TOKEN_KEY);
 
-export async function gql(query, variables = {}, { customer = true } = {}) {
-  const headers = { 'Content-Type': 'application/json' };
+export async function gql(query, variables = {}, { customer = true, headers: extraHeaders = {} } = {}) {
+  const headers = { 'Content-Type': 'application/json', ...extraHeaders };
   const token = customer ? getCustomerToken() : null;
   if (token) headers['X-Bc-Customer-Access-Token'] = token;
 
@@ -748,14 +748,19 @@ export async function deleteWishlistItems(wishlistId, itemIds) {
 // ---------------------------------------------------------------------------
 // Newsletter
 
-/** Subscribes an email to the BigCommerce newsletter. Throws BigCommerceError with the store's message. */
+/**
+ * Subscribes an email to the BigCommerce newsletter. Throws BigCommerceError with the store's message.
+ * Called only when a visitor submits a newsletter signup form, so it sends the marketing-consent
+ * marker: after BigCommerce accepts the signup, the server (server/graphqlProxy.js →
+ * server/omnisend.js) also adds the subscriber to Omnisend. The marker is never sent to BigCommerce.
+ */
 export async function subscribeNewsletter(email) {
   const data = await gql(
     `mutation Subscribe($input: CreateSubscriberInput!) {
       newsletter { subscribe(input: $input) { errors { __typename ... on Error { message } } } }
     }`,
     { input: { email } },
-    { customer: false },
+    { customer: false, headers: { 'X-LTF-Marketing-Consent': 'newsletter-signup' } },
   );
   const errors = data.newsletter.subscribe.errors;
   if (errors.length) {

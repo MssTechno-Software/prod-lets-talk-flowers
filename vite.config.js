@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { handleCheckout } from './server/checkout.js';
+import { handleGraphqlProxy } from './server/graphqlProxy.js';
 import { readFile } from 'node:fs/promises';
 import { handleSeoPage } from './server/seoPage.js';
 import { handleSitemap } from './server/sitemap.js';
@@ -106,46 +107,54 @@ function checkoutApi(env) {
   return { name: 'ltf-checkout-api', configureServer: mount, configurePreviewServer: mount };
 }
 
-// The BigCommerce storefront token is a server-side secret. It is read here from .env.local
-// (no VITE_ prefix, so it is never bundled into the browser code) and attached by the dev /
-// preview server proxy: the browser calls /api/graphql, the proxy forwards it to BigCommerce.
-// In production, the hosting platform needs an equivalent proxy (see README).
-export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), ['BIGCOMMERCE_', 'MONERIS_']);
-  const storeHash = env.BIGCOMMERCE_STORE_HASH;
-  const channelId = env.BIGCOMMERCE_CHANNEL_ID || '1';
-  const token = env.BIGCOMMERCE_STOREFRONT_TOKEN;
+/**
+ * Serves /api/graphql in `vite` and `vite preview` with the same handler Vercel runs (api/graphql.js →
+ * server/graphqlProxy.js): operation allowlist, rate limits, the server-side storefront token and the
+ * newsletter → Omnisend sync all behave as in production. The BigCommerce storefront token and the
+ * Omnisend API key are read from .env.local (no VITE_ prefix), so they never reach the browser bundle.
+ */
+function graphqlApi(env) {
+  const mount = (server) => {
+    server.middlewares.use('/api/graphql', async (req, res) => {
+      try {
+        const chunks = [];
+        for await (const chunk of req) chunks.push(chunk);
+        const headers = new Headers();
+        for (const [k, v] of Object.entries(req.headers)) if (typeof v === 'string') headers.set(k, v);
+        if (!headers.has('x-forwarded-for') && req.socket?.remoteAddress) headers.set('x-forwarded-for', req.socket.remoteAddress);
+        const request = new Request('http://localhost/api/graphql', {
+          method: req.method,
+          headers,
+          body: req.method === 'GET' || req.method === 'HEAD' ? undefined : Buffer.concat(chunks),
+        });
+        const response = await handleGraphqlProxy(request, env);
+        res.statusCode = response.status;
+        response.headers.forEach((value, key) => res.setHeader(key, value));
+        res.end(await response.text());
+      } catch (e) {
+        console.error('[graphql] dev middleware error:', e?.message);
+        res.statusCode = 500;
+        res.setHeader('Content-Type', 'application/json');
+        res.end('{"errors":[{"message":"Something went wrong. Please try again."}]}');
+      }
+    });
+  };
+  return { name: 'ltf-graphql-api', configureServer: mount, configurePreviewServer: mount };
+}
 
-  if (!storeHash || !token) {
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), ['BIGCOMMERCE_', 'MONERIS_', 'OMNISEND_']);
+
+  if (!env.BIGCOMMERCE_STORE_HASH || !env.BIGCOMMERCE_STOREFRONT_TOKEN) {
     console.warn(
       '\n[bigcommerce] BIGCOMMERCE_STORE_HASH or BIGCOMMERCE_STOREFRONT_TOKEN is missing in .env.local — store data will not load.\n',
     );
   }
-
-  const proxy = {
-    '/api/graphql': {
-      target: `https://store-${storeHash}-${channelId}.mybigcommerce.com`,
-      changeOrigin: true,
-      rewrite: () => '/graphql',
-      headers: { Authorization: `Bearer ${token}` },
-      configure: (p) => {
-        // Make it a plain server-to-server request: the storefront token has no allowed CORS
-        // origins, so BigCommerce rejects requests that carry a browser Origin (403).
-        // Cookies aren't needed either — the cart is tracked by its id.
-        const keep = new Set(['host', 'content-type', 'content-length', 'accept', 'authorization', 'x-bc-customer-access-token']);
-        p.on('proxyReq', (req) => {
-          req.getHeaderNames().forEach((name) => {
-            if (!keep.has(name.toLowerCase())) req.removeHeader(name);
-          });
-          req.setHeader('User-Agent', 'letstalk-flowers-storefront-proxy');
-        });
-      },
-    },
-  };
+  if (!env.OMNISEND_API_KEY) {
+    console.warn('[omnisend] OMNISEND_API_KEY is missing in .env.local — newsletter signups will not be sent to Omnisend.');
+  }
 
   return {
-    plugins: [react(), checkoutApi(env), seoHomeHead(), seoServer(env)],
-    server: { proxy },
-    preview: { proxy },
+    plugins: [react(), graphqlApi(env), checkoutApi(env), seoHomeHead(), seoServer(env)],
   };
 });

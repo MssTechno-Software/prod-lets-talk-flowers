@@ -172,10 +172,11 @@ Product discovery is connected to BigCommerce search.
 
 ### 3.9 Newsletter
 
-Newsletter subscriptions are connected to BigCommerce.
+Newsletter subscriptions are connected to BigCommerce, then synced to Omnisend for the Welcome email.
 
 - Homepage newsletter subscription
 - Footer newsletter subscription
+- After BigCommerce accepts a signup, the server (`server/graphqlProxy.js` → `server/omnisend.js`) creates or updates the contact in Omnisend as an email subscriber, tagged `source: website-newsletter`, with the consent recorded. Only signups sent by the newsletter forms (which mark the visitor's consent) are synced, and a failed sync never blocks the signup. Requires `OMNISEND_API_KEY`.
 
 ---
 
@@ -357,6 +358,9 @@ BIGCOMMERCE_ACCESS_TOKEN=store_api_account_token   # Checkouts, Orders, Carts: m
 MONERIS_STORE_ID=your_moneris_store_id
 MONERIS_API_TOKEN=your_moneris_api_token
 MONERIS_PROFILE_ID=your_hosted_tokenization_profile_id  # production (www3.moneris.com) profile
+
+# Newsletter → Omnisend sync (server-side only — never prefix with VITE_)
+OMNISEND_API_KEY=your_omnisend_api_key   # Omnisend: Store settings → API keys (Contacts: write)
 ```
 
 Set the same variables in the Vercel project's Environment Variables.
