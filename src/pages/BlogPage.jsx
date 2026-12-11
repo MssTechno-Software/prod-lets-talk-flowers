@@ -43,7 +43,7 @@ export default function BlogPage() {
   };
 
   return (
-    <div className="ltf blog-page">
+    <div className="ltf blog-page is-listing">
       <PageTitle title={BLOG_PAGE.title} />
       <Seo meta={blogIndexMeta(posts)} />
 
@@ -72,7 +72,6 @@ export default function BlogPage() {
               <section className="blog-section" aria-labelledby="blog-more-title">
                 <div className="blog-section-head">
                   <p className="blog-eyebrow">
-                    <span className="blog-eyebrow-line" aria-hidden="true" />
                     The Journal
                   </p>
                   <h2 id="blog-more-title" className="blog-section-title">
@@ -85,7 +84,7 @@ export default function BlogPage() {
 
             {more.hasNextPage && (
               <div className="blog-more">
-                <button type="button" className="blog-btn is-outline" onClick={loadMore} disabled={more.loading} aria-busy={more.loading}>
+                <button type="button" className="blog-btn is-load-more" onClick={loadMore} disabled={more.loading} aria-busy={more.loading}>
                   {more.loading ? 'Loading stories…' : 'Load more stories'}
                 </button>
                 {more.error && (
@@ -110,7 +109,6 @@ function BlogHero({ total }) {
         <div className="blog-hero-text">
           <Breadcrumbs items={[{ label: 'Blogs' }]} />
           <p className="blog-eyebrow blog-rise">
-            <span className="blog-eyebrow-line" aria-hidden="true" />
             The Let’s Talk Flowers Journal
           </p>
           <h1 id="blog-hero-title" className="blog-hero-title blog-rise" style={{ '--d': '90ms' }}>
@@ -151,7 +149,6 @@ function FeaturedStory({ post }) {
       </Link>
       <div className="blog-featured-body">
         <p className="blog-eyebrow is-rose">
-          <span className="blog-eyebrow-line" aria-hidden="true" />
           Latest Story
         </p>
         <h2 id="blog-featured-title" className="blog-featured-title">

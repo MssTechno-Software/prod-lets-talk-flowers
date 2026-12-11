@@ -63,8 +63,10 @@ export function BlogCard({ post, headingLevel = 3, style }) {
       {/* The photo repeats the title link, so it is skipped by keyboard and screen readers. */}
       <Link to={post.path} className="blog-card-media" tabIndex={-1} aria-hidden="true">
         <BlogImage image={post.image} alt="" sizes="(min-width: 1280px) 400px, (min-width: 768px) 46vw, 92vw" />
+        <span className="blog-card-veil" />
       </Link>
       <div className="blog-card-body">
+        {post.tags?.[0] && <p className="blog-card-tag">{post.tags[0]}</p>}
         <PostMeta post={post} />
         <Heading className="blog-card-title">
           <Link to={post.path}>{post.name}</Link>
