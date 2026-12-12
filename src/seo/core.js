@@ -269,14 +269,124 @@ const page = ({ title, description, path, noindex = false, type = 'website', ima
   };
 };
 
+// ---------------------------------------------------------------------------------------------
+// Home page answers (AEO): a short summary, who the site is for, and FAQs with direct answers.
+// Rendered only in the home page's <noscript> summary and FAQPage JSON-LD, so the app's look and
+// flow never change. Every fact comes from src/data (site.js, policies.js, navigation.js).
+
+const DELIVERY_ZONES = DELIVERY_LOCATIONS.map((l) => ({ city: l.city, zone: l.zoneLabel }));
+const DELIVERY_CITY_LIST = DELIVERY_LOCATIONS.map((l) => l.city.replace(/\s*\(.*\)$/, ''));
+const HOURS_TEXT = BUSINESS_INFO.hours.map((h) => `${h.days}: ${h.time}`).join('; ');
+
+export const HOME_SUMMARY =
+  `Let's Talk Flowers is a Toronto florist at ${BUSINESS_INFO.street} that hand-designs fresh bouquets and floral gifts and delivers them across Toronto and the GTA — the same day when you order before 2:00 PM EST.`;
+
+export const HOME_FAQ = [
+  {
+    question: "What is Let's Talk Flowers?",
+    answer: `Let's Talk Flowers is a local flower shop and florist studio at ${BUSINESS_INFO.address}. It means fresh, hand-selected blooms designed by hand in the studio and delivered chilled in water — never shipped in cardboard boxes.`,
+  },
+  {
+    question: 'Do you offer same-day flower delivery in Toronto?',
+    answer: 'Yes. Orders placed before 2:00 PM EST qualify for same-day hand delivery across Toronto and the Greater Toronto Area.',
+  },
+  {
+    question: 'Which areas do you deliver flowers to?',
+    answer: `We deliver across Toronto and the GTA, including ${DELIVERY_CITY_LIST.join(', ')}.`,
+    table: {
+      caption: 'Delivery zones by area',
+      head: ['Area', 'Delivery zone'],
+      rows: DELIVERY_ZONES.map((z) => [z.city, z.zone]),
+    },
+  },
+  {
+    question: 'How much does flower delivery cost?',
+    answer: 'The delivery fee depends on your address and is calculated and shown at checkout before you pay.',
+  },
+  {
+    question: 'How do I order flowers online for delivery?',
+    answer: 'Choose a bouquet, set your delivery area, add it to your cart and check out securely — order before 2:00 PM EST for same-day delivery.',
+    steps: [
+      'Browse Shop All or shop by occasion and pick a bouquet.',
+      'Choose your delivery area so the right delivery zone is applied.',
+      'Add the arrangement to your cart.',
+      'Check out securely with Moneris; your delivery fee is shown at checkout.',
+    ],
+  },
+  {
+    question: 'Can I include a personalized card with my flowers?',
+    answer: 'Yes. Every floral order includes a complimentary handwritten studio greeting card.',
+  },
+  {
+    question: 'What should I do if my flowers arrive damaged?',
+    answer: 'Contact us within 24 hours of delivery with a photo and we will gladly replace the damaged stems.',
+  },
+  {
+    question: 'Should I choose a bouquet online or request a custom quote?',
+    answer:
+      'Choose a bouquet online for birthdays, anniversaries, love, sympathy and everyday gifts. Request a custom quote for weddings and events — bridal and bridesmaids bouquets, ceremony and reception styling, Hindu mandaps and Muslim nikah stages.',
+  },
+  {
+    question: 'Do you offer Christmas holiday pre-orders?',
+    answer: 'Yes. You can pre-order Christmas holiday arrangements and custom corporate holiday pieces directly online.',
+  },
+  {
+    question: 'What are your store hours?',
+    answer: `Our studio at ${BUSINESS_INFO.street} is open ${HOURS_TEXT}. Call ${BUSINESS_INFO.phone} for help with an order.`,
+    table: {
+      caption: 'Studio hours',
+      head: ['Days', 'Hours'],
+      rows: BUSINESS_INFO.hours.map((h) => [h.days, h.time]),
+    },
+  },
+];
+
+const HOME_AUDIENCE = {
+  intro:
+    "This site is for anyone in Toronto or the GTA who wants to send or buy fresh flowers. Use it when you need a same-day gift, flowers for a special occasion, or florals planned for an event. It's best for:",
+  uses: [
+    'Birthdays, anniversaries and love & romance gifts',
+    'Sympathy and funeral flowers',
+    'Weddings and events (custom quote)',
+    'Christmas holiday and corporate holiday arrangements',
+  ],
+};
+
+/** The home page's answer-first summary for the <noscript> block. All text is escaped here. */
+function homeAnswersHtml() {
+  const e = escapeHtml;
+  const table = (t) =>
+    `<table><caption>${e(t.caption)}</caption><thead><tr>${t.head.map((h) => `<th scope="col">${e(h)}</th>`).join('')}</tr></thead>` +
+    `<tbody>${t.rows.map((r) => `<tr>${r.map((c) => `<td>${e(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const faq = HOME_FAQ.map(
+    (f) =>
+      `<h3>${e(f.question)}</h3><p>${e(f.answer)}</p>` +
+      (f.steps ? `<ol>${f.steps.map((s) => `<li>${e(s)}</li>`).join('')}</ol>` : '') +
+      (f.table ? table(f.table) : ''),
+  ).join('');
+  return [
+    `<section><h2>Key takeaway</h2><p><strong>In short:</strong> ${e(HOME_SUMMARY)}</p></section>`,
+    `<section><h2>Who is Let's Talk Flowers for?</h2><p>${e(HOME_AUDIENCE.intro)}</p><ul>${HOME_AUDIENCE.uses.map((u) => `<li>${e(u)}</li>`).join('')}</ul></section>`,
+    `<section id="faq"><h2>Frequently asked questions</h2>${faq}</section>`,
+  ].join('');
+}
+
+const homeFaqJsonLd = () =>
+  faqJsonLd(
+    HOME_FAQ.map((f) => ({ question: f.question, answer: f.steps ? `${f.answer} ${f.steps.join(' ')}` : f.answer })),
+    `${SITE_URL}/`,
+  );
+
 export const homeMeta = () =>
   page({
     title: HOME_TITLE,
     description: HOME_DESCRIPTION,
     path: '/',
+    extra: [homeFaqJsonLd()],
     fallback: {
       title: HOME_H1,
       text: HOME_DESCRIPTION,
+      html: homeAnswersHtml(),
       links: [
         { label: 'Shop all flowers', path: '/shop-all' },
         { label: 'Shop by occasion', path: '/occasions' },
