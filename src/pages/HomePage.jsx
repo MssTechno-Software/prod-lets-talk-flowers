@@ -21,6 +21,11 @@ import { NewsletterSection } from '../components/forms/NewsletterSection.jsx';
 import { QuoteForm } from '../components/forms/QuoteForm.jsx';
 import ChristmasWorkshop from '../components/home/ChristmasWorkshop.jsx';
 import { HeroCarousel } from '../components/home/HeroCarousel.jsx';
+import { LoveReviewsSection } from '../components/home/LoveReviewsSection.jsx';
+import { DefaultBackdrop, ShopAllFlowersSection } from '../components/home/default/DefaultHome.jsx';
+import { Burst, NewYearBackdrop, NewYearIntro, NewYearSeal } from '../components/home/newyear/NewYearBackdrop.jsx';
+import NewYearStudio from '../components/home/newyear/NewYearStudio.jsx';
+import { AmbientBalloons } from '../components/home/newyear/AmbientBalloons.jsx';
 import { CategoryCard } from '../components/shop/CategoryCard.jsx';
 import { HorizontalProductCarousel } from '../components/shop/HorizontalProductCarousel.jsx';
 import { ProductCard } from '../components/shop/ProductCard.jsx';
@@ -264,6 +269,64 @@ const SYMPATHY_CSS = `
     }
   `;
 
+// Seasonal decoration + copy for the sympathy and quote sections.
+// Christmas values are the original content; New Year swaps lights, snow and wording only.
+const SYMPATHY_CHRISTMAS = {
+  wire: '#55644F',
+  bulbs: ['#E5484D', '#F5C451', '#3FA66B', '#FFE9B0'],
+  falling: ['✦', '✧', '❄', '✦', '✧', '❅'],
+  decoC: '❄',
+  noteIcon: '❄',
+  imageAlt: 'Elegant Christmas white and red floral arrangement',
+  pill: 'Christmas Floral Collection',
+  text:
+    'This Christmas season, let every thoughtful gesture bring comfort. Express heartfelt sympathy with graceful white lilies, elegant roses and beautifully handcrafted floral tributes, coordinated with Toronto & GTA funeral homes and places of worship.',
+  kicker: 'A Season Of Thoughtfulness',
+  h2Sub: 'Floral Tributes',
+  capKicker: 'Season of Love & Remembrance',
+  capTitle: ['Flowers That Speak', 'From The Heart'],
+  quoteLabel: 'Christmas Floral Experiences',
+  quoteLead: 'Make Christmas',
+  quoteText:
+    'From festive celebrations to unforgettable holiday gatherings, let our florists bring your Christmas vision to life with beautifully handcrafted floral arrangements.',
+};
+const SYMPATHY_NEW_YEAR = {
+  wire: '#C9A45A',
+  bulbs: ['#F6D47E', '#FFF3CF', '#E6BC62', '#FBE5B0'],
+  falling: ['✦', '✧', '·', '✦', '✧', '✦'],
+  decoC: '✧',
+  noteIcon: '✦',
+  imageAlt: 'Elegant white floral sympathy arrangement',
+  pill: 'Sympathy Floral Collection',
+  text:
+    'As the new year begins, we carry our loved ones forward with us. Honour every memory with graceful white lilies, ivory roses and softly glowing floral tributes, handcrafted with care and coordinated with Toronto & GTA funeral homes and places of worship.',
+  kicker: 'A New Year Of Thoughtfulness',
+  h2Sub: 'Tributes of Light',
+  capKicker: 'Remembrance Into The New Year',
+  capTitle: ['Flowers That Carry', 'Love Forward'],
+  quoteLabel: 'New Year Floral Experiences',
+  quoteLead: 'Make the New Year',
+  quoteText:
+    'From intimate midnight dinners to grand New Year celebrations, let our florists bring your vision to life with beautifully handcrafted floral arrangements.',
+};
+
+const SYMPATHY_DEFAULT = {
+  decoC: '✿',
+  noteIcon: '✿',
+  imageAlt: 'Elegant white floral sympathy arrangement',
+  pill: 'Sympathy Floral Collection',
+  text:
+    'Express heartfelt sympathy with graceful white lilies, elegant roses and beautifully handcrafted floral tributes, coordinated with Toronto & GTA funeral homes and places of worship.',
+  kicker: 'With Comfort & Care',
+  h2Sub: 'Floral Tributes',
+  capKicker: 'In Loving Memory',
+  capTitle: ['Flowers That Speak', 'From The Heart'],
+  quoteLabel: 'Bespoke Floral Experiences',
+  quoteLead: 'Make Every Moment',
+  quoteText:
+    'From intimate dinners and birthdays to weddings and corporate events, let our florists bring your vision to life with beautifully handcrafted floral arrangements.',
+};
+
 const SYMPATHY_WIRE = (() => {
   const swagY = (x) => 5 + 13 * Math.sin(Math.PI * ((x % 20) / 20));
   let path = `M0,${swagY(0)}`;
@@ -396,22 +459,32 @@ function SectionUnavailable({ what }) {
   );
 }
 
+function HomeHeading({ title = HOME_H1 }) {
+  return <h1 className="ltf-sr-only">{title}</h1>;
+}
+
 function HomePageContent() {
-  const { isChristmasTheme } = useHomeTheme();
+  const { isChristmasTheme, isNewYearTheme } = useHomeTheme();
   const [bestSellerTab, setBestSellerTab] = useState('all');
   const [tabSwitching, setTabSwitching] = useState(false);
 
   const categories = useAsync(() => getStoreCategories(), []);
   // The store's real Christmas category (never other products as a stand-in).
+  // Fetched only in Christmas mode (the only theme that shows it).
   const christmas = useAsync(async () => {
+    if (!isChristmasTheme) return null;
     const { category, products } = await getChristmasCollection();
     return { category, products: products.slice(0, 8) };
-  }, []);
+  }, [isChristmasTheme]);
   const bestsellers = useBestSellerTabs();
-  const regular = useAsync(async () => {
-    const home = await getHomeProducts(8);
-    return home.bestSelling.length ? home.bestSelling : (await getAllProducts()).slice(0, 8);
-  }, []);
+
+  // New Year Best Sellers: the live "Shop All Flowers" collection (the same source as /shop-all),
+  // first eight, matching the Christmas Best Sellers carousel. Fetched only in New Year mode.
+  const newYearBest = useAsync(async () => {
+    if (!isNewYearTheme) return null;
+    const { products, available } = await getCategoryProducts('shop-all');
+    return { available, products: products.slice(0, 8) };
+  }, [isNewYearTheme]);
 
   const visibleTabs = isChristmasTheme ? BESTSELLER_TABS : BESTSELLER_TABS.filter((t) => t.id !== 'christmas');
 
@@ -433,14 +506,34 @@ function HomePageContent() {
   }, [categories.data]);
 
   const activeTab = bestsellers.data?.[bestSellerTab];
-  const carouselProducts = isChristmasTheme ? (christmas.data?.products ?? []) : (regular.data ?? []);
-  const carouselLoading = isChristmasTheme ? christmas.loading && !christmas.data : regular.loading && !regular.data;
+  // Slot 3 carousel: Christmas Best Sellers · New Year Best Sellers. The Default theme shows the
+  // Shop All Flowers grid there instead (its best sellers already appear once, in section 4).
+  const carouselProducts = isNewYearTheme ? (newYearBest.data?.products ?? []) : (christmas.data?.products ?? []);
+  const carouselLoading = isNewYearTheme
+    ? newYearBest.loading && !newYearBest.data
+    : christmas.loading && !christmas.data;
+  const carouselSource = isNewYearTheme ? newYearBest : christmas;
+  const isDefaultTheme = !isChristmasTheme && !isNewYearTheme;
+
+  // Seasonal wrappers: the New Year theme swaps decorations only; section content is shared.
+  const SeasonBackdrop = isNewYearTheme ? NewYearBackdrop : isChristmasTheme ? ChristmasBackdrop : DefaultBackdrop;
+  // The Christmas Holidays card is seasonal; after Christmas the next existing occasion takes its slot.
+  const occasionCards = (
+    isChristmasTheme ? HOME_OCCASIONS : HOME_OCCASIONS.filter((o) => o.id !== 'christmas-holidays')
+  ).slice(0, 8);
+  const sym = isChristmasTheme ? SYMPATHY_CHRISTMAS : isNewYearTheme ? SYMPATHY_NEW_YEAR : SYMPATHY_DEFAULT;
 
   return (
     <div
-      className="ltf home-root"
+      className={`ltf home-root${isNewYearTheme ? ' is-newyear' : ''}${isDefaultTheme ? ' is-default' : ''}`}
       style={{
-        background: `
+        background: isNewYearTheme
+          ? `
+      radial-gradient(circle at 10% 10%, rgba(226, 186, 104, 0.14), transparent 30%),
+      radial-gradient(circle at 90% 40%, rgba(232, 180, 166, 0.08), transparent 32%),
+      linear-gradient(180deg, #FCF8EF 0%, #F8F1E4 50%, #FCF8EF 100%)
+    `
+          : `
       radial-gradient(
         circle at 8% 12%,
         rgba(214, 183, 121, 0.10),
@@ -465,19 +558,26 @@ function HomePageContent() {
         title={
           isChristmasTheme
             ? "Let's Talk Flowers | Christmas Flowers in Toronto, Canada"
-            : "Let's Talk Flowers | Fresh Flowers & Bouquets in Toronto, Canada"
+            : isNewYearTheme
+              ? "Let's Talk Flowers | New Year Flowers in Toronto, Canada"
+              : homeMeta().title
         }
       />
       {/* The page's single h1 for search engines and screen readers (visually hidden; the hero slides use h2). */}
-      <h1 className="ltf-sr-only">{HOME_H1}</h1>
+      <HomeHeading
+        title={isChristmasTheme ? 'Christmas Flowers in Toronto' : isNewYearTheme ? 'New Year Flowers in Toronto' : HOME_H1}
+      />
       {/* 1. HERO */}
       <HeroCarousel />
+      {/* New Year only: a rare balloon drifting through the page once the hero is out of view */}
+      {isNewYearTheme && <AmbientBalloons />}
 
-      {/* CHRISTMAS SANTA FLOWER WORKSHOP */}
+      {/* CHRISTMAS SANTA FLOWER WORKSHOP · NEW YEAR: THE MIDNIGHT BLOOM ATELIER (same position) */}
       {isChristmasTheme && <ChristmasWorkshop />}
+      {isNewYearTheme && <NewYearStudio />}
 
       {/* 2. SHOP BY OCCASION — RECTANGULAR CATEGORY CARD GRID */}
-      <ChristmasBackdrop>
+      <SeasonBackdrop>
         <div className="home-container">
           <div className="home-head">
             <div>
@@ -507,44 +607,65 @@ function HomePageContent() {
           `}</style>
 
           <div className="home-cat-grid home-occasion-grid">
-            {HOME_OCCASIONS.slice(0, 8).map((occasion) => (
+            {occasionCards.map((occasion) => (
               <CategoryCard
                 key={occasion.id}
                 item={occasion}
                 to={occasion.to}
+                festive={isNewYearTheme ? 'newyear' : isChristmasTheme ? undefined : 'plain'}
               />
             ))}
           </div>
         </div>
-      </ChristmasBackdrop>
+      </SeasonBackdrop>
 
-      {/* 3. FEATURED PRODUCTS: Christmas carousel ON, regular best sellers OFF */}
-      <HorizontalProductCarousel
-        theme={isChristmasTheme ? 'christmas' : 'default'}
-        title={isChristmasTheme ? 'Christmas Best Sellers' : 'Best Sellers'}
-        subtitle={
-          isChristmasTheme
-            ? 'Festive Canadian evergreens, ruby amaryllis, and poinsettias.'
-            : 'Discover our most-loved fresh flower arrangements, hand-crafted daily at 803 Danforth Ave.'
-        }
-        badgeText={isChristmasTheme ? 'HOLIDAY PRE-ORDER · LETSTALKFLOWERS.CA' : 'CUSTOMER FAVOURITES'}
-        viewAllLabel={isChristmasTheme ? 'Shop All Christmas' : 'Shop All Flowers'}
-        viewAllTo={isChristmasTheme ? '/christmas-holidays' : '/shop-all'}
-        products={carouselProducts}
-        isLoading={carouselLoading}
-        bgClass="hpc-bg-alabaster"
-        emptyContent={
-          (isChristmasTheme ? christmas.error : regular.error) ? (
-            <ErrorState onRetry={isChristmasTheme ? christmas.retry : regular.retry} />
-          ) : (
-            <SectionUnavailable what="Christmas arrangements" />
-          )
-        }
-      />
+      {/* 3. FEATURED PRODUCTS: Christmas carousel · New Year Best Sellers · Default: Shop All Flowers grid */}
+      {isNewYearTheme ? (
+        <HorizontalProductCarousel
+          theme="newyear"
+          title="New Year Best Sellers"
+          subtitle="Customer favourites from our Shop All Flowers collection, hand-tied fresh for the first celebrations of the year."
+          badgeText="NEW YEAR CELEBRATION · LETSTALKFLOWERS.CA"
+          viewAllLabel="Shop All Flowers"
+          viewAllTo="/shop-all"
+          products={carouselProducts}
+          isLoading={carouselLoading}
+          respectReducedMotion
+          emptyContent={
+            carouselSource.error ? (
+              <ErrorState onRetry={carouselSource.retry} />
+            ) : (
+              <SectionUnavailable what="New Year arrangements" />
+            )
+          }
+        />
+      ) : isChristmasTheme ? (
+        <HorizontalProductCarousel
+          theme="christmas"
+          title="Christmas Best Sellers"
+          subtitle="Festive Canadian evergreens, ruby amaryllis, and poinsettias."
+          badgeText="HOLIDAY PRE-ORDER · LETSTALKFLOWERS.CA"
+          viewAllLabel="Shop All Christmas"
+          viewAllTo="/christmas-holidays"
+          products={carouselProducts}
+          isLoading={carouselLoading}
+          bgClass="hpc-bg-alabaster"
+          emptyContent={
+            christmas.error ? (
+              <ErrorState onRetry={christmas.retry} />
+            ) : (
+              <SectionUnavailable what="Christmas arrangements" />
+            )
+          }
+        />
+      ) : (
+        <ShopAllFlowersSection />
+      )}
 
       {/* 4. BEST SELLERS & COLLECTION FILTERS */}
-      <ChristmasBackdrop>
+      <SeasonBackdrop>
         <div className="home-container">
+          {isNewYearTheme && <NewYearIntro text="A toast to the blooms Toronto loves" />}
           <div className="home-head is-stack">
             <div>
               <p className="home-kicker is-inline">
@@ -612,15 +733,34 @@ function HomePageContent() {
             </Link>
           </div>
         </div>
-      </ChristmasBackdrop>
+      </SeasonBackdrop>
 
       {/* 6. SYMPATHY & FUNERAL FLOWERS — CHRISTMAS LIGHTS + FALLING STARS */}
-      <section className="home-sym">
+      <section className={`home-sym${isNewYearTheme ? ' is-ny' : ''}`}>
         <style>{SYMPATHY_CSS}</style>
 
+        {isNewYearTheme ? (
+          <div className="nyb-glitter" aria-hidden="true">
+            {Array.from({ length: 18 }, (_, i) => (
+              <span
+                key={i}
+                className="nyb-glint"
+                style={{
+                  left: `${(i * 37 + 5) % 100}%`,
+                  width: 2 + (i % 3),
+                  height: 2 + (i % 3),
+                  animationDuration: `${16 + (i % 6) * 2.5}s`,
+                  animationDelay: `${-((i * 3.3) % 26)}s`,
+                  '--dx': `${(i % 2 ? 1 : -1) * (6 + (i % 4) * 6)}px`,
+                }}
+              />
+            ))}
+          </div>
+        ) : isChristmasTheme ? (
+        <>
         <div className="home-sym-lights">
           <svg className="home-sym-wire" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
-            <path d={SYMPATHY_WIRE} fill="none" stroke="#55644F" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
+            <path d={SYMPATHY_WIRE} fill="none" stroke={sym.wire} strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
           </svg>
 
           {Array.from({ length: 25 }, (_, i) => {
@@ -628,7 +768,7 @@ function HomePageContent() {
             const j = i % 5;
             const x = swag * 20 + (j + 0.5) * 4;
             const y = 5 + 13 * Math.sin(Math.PI * ((x % 20) / 20));
-            const colors = ['#E5484D', '#F5C451', '#3FA66B', '#FFE9B0'];
+            const colors = sym.bulbs;
             const color = colors[i % colors.length];
             const delay = (i % 4) * 0.55;
             return (
@@ -653,7 +793,7 @@ function HomePageContent() {
 
         <div className="sympathy-star-snow" aria-hidden="true">
           {Array.from({ length: 65 }, (_, i) => {
-            const symbols = ['✦', '✧', '❄', '✦', '✧', '❅'];
+            const symbols = sym.falling;
             const left = (i * 37.7) % 100;
             const duration = 7 + ((i * 13) % 10);
             const delay = -((i * 7) % 18);
@@ -675,13 +815,15 @@ function HomePageContent() {
             );
           })}
         </div>
+        </>
+        ) : null}
 
         <div className="home-sym-bg">
           <div className="home-sym-glow-a" />
           <div className="home-sym-glow-b" />
           <span className="home-sym-deco is-a">✳</span>
           <span className="home-sym-deco is-b">✧</span>
-          <span className="home-sym-deco is-c">❄</span>
+          <span className="home-sym-deco is-c">{sym.decoC}</span>
         </div>
 
         <div className="home-sym-grid">
@@ -691,23 +833,25 @@ function HomePageContent() {
               <SafeImage
                 src={MEDIA.bannerSympathyWhite.src}
                 webp={MEDIA.bannerSympathyWhite.webp}
-                alt="Elegant Christmas white and red floral arrangement"
+                alt={sym.imageAlt}
                 wrapperClassName="home-sym-img"
                 className="home-sym-img-el"
               />
               <div className="home-sym-shade" />
+              {isNewYearTheme && <div className="ny-sym-light" aria-hidden="true" />}
+              {isNewYearTheme && <NewYearSeal />}
               <div className="home-sym-pill-wrap">
                 <span className="home-sym-pill">
                   <span className="home-gold">✦</span>
-                  Christmas Floral Collection
+                  {sym.pill}
                 </span>
               </div>
               <div className="home-sym-caption">
-                <p className="home-sym-cap-kicker">Season of Love &amp; Remembrance</p>
+                <p className="home-sym-cap-kicker">{sym.capKicker}</p>
                 <h3 className="home-sym-cap-title">
-                  Flowers That Speak
+                  {sym.capTitle[0]}
                   <br />
-                  From The Heart
+                  {sym.capTitle[1]}
                 </h3>
                 <p className="home-sym-cap-text">Thoughtfully arranged floral tributes, delivered with care and compassion.</p>
               </div>
@@ -727,18 +871,14 @@ function HomePageContent() {
             <div>
               <div className="home-sym-kicker">
                 <span className="home-red">✳</span>
-                <p>A Season Of Thoughtfulness</p>
+                <p>{sym.kicker}</p>
                 <span className="home-gold">✧</span>
               </div>
               <h2 className="home-sym-h2">
                 Sympathy &amp; Funeral
-                <span className="home-sym-h2-sub">Floral Tributes</span>
+                <span className="home-sym-h2-sub">{sym.h2Sub}</span>
               </h2>
-              <p className="home-sym-text">
-                This Christmas season, let every thoughtful gesture bring comfort. Express heartfelt sympathy with
-                graceful white lilies, elegant roses and beautifully handcrafted floral tributes, coordinated with
-                Toronto &amp; GTA funeral homes and places of worship.
-              </p>
+              <p className="home-sym-text">{sym.text}</p>
             </div>
 
             <div className="home-sym-divider">
@@ -791,7 +931,7 @@ function HomePageContent() {
             </div>
 
             <div className="home-sym-note">
-              <span className="home-red home-sym-note-icon">❄</span>
+              <span className="home-red home-sym-note-icon">{sym.noteIcon}</span>
               <p>
                 <span className="home-sym-note-strong">With care in every arrangement.</span> Priority funeral home
                 delivery and compassionate assistance for every special request.
@@ -807,29 +947,41 @@ function HomePageContent() {
           <div className="home-quote-glow-a" />
           <div className="home-quote-glow-b" />
         </div>
-        <div className="home-quote-deco is-left quote-side-decoration">
-          <div style={{ transform: 'scaleX(-1)' }}>
-            <PineDecoration id="dl" />
-          </div>
-        </div>
-        <div className="home-quote-deco is-right quote-side-decoration">
-          <PineDecoration id="dr" />
-        </div>
+        {isNewYearTheme ? (
+          <>
+            <div className="home-quote-deco is-left ny-quote-deco" aria-hidden="true">
+              <Burst className="is-quote-a" />
+              <Burst className="is-quote-b" />
+            </div>
+            <div className="home-quote-deco is-right ny-quote-deco" aria-hidden="true">
+              <Burst className="is-quote-a" />
+              <Burst className="is-quote-b" />
+            </div>
+          </>
+        ) : isChristmasTheme ? (
+          <>
+            <div className="home-quote-deco is-left quote-side-decoration">
+              <div style={{ transform: 'scaleX(-1)' }}>
+                <PineDecoration id="dl" />
+              </div>
+            </div>
+            <div className="home-quote-deco is-right quote-side-decoration">
+              <PineDecoration id="dr" />
+            </div>
+          </>
+        ) : null}
 
         <div className="home-quote-inner">
           <div className="home-quote-head">
             <div className="home-quote-label">
               <span className="home-red-soft">✦</span>
-              <span className="home-quote-label-text">Christmas Floral Experiences</span>
+              <span className="home-quote-label-text">{sym.quoteLabel}</span>
               <span className="home-gold">✧</span>
             </div>
             <h2 className="quote-heading home-quote-h2">
-              Make Christmas <span className="home-quote-h2-em">Beautifully Personal</span>
+              {sym.quoteLead} <span className="home-quote-h2-em">Beautifully Personal</span>
             </h2>
-            <p className="home-quote-text">
-              From festive celebrations to unforgettable holiday gatherings, let our florists bring your Christmas
-              vision to life with beautifully handcrafted floral arrangements.
-            </p>
+            <p className="home-quote-text">{sym.quoteText}</p>
             <div className="home-quote-divider">
               <span className="home-quote-divider-line is-left" />
               <span className="home-red-soft">✦</span>
@@ -900,6 +1052,10 @@ function HomePageContent() {
 
       {/* NEWSLETTER */}
       <NewsletterSection />
+
+      {/* LOVE & REVIEWS — last section, just above the footer: invitation to review us on Google
+          (follows the active homepage theme) */}
+      <LoveReviewsSection />
     </div>
   );
 }

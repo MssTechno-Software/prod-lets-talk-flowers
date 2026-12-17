@@ -62,7 +62,7 @@ export default function EventsPage() {
         <SafeImage
           src={MEDIA.weddingEditorial.src}
           webp={MEDIA.weddingEditorial.webp}
-          alt="Weddings & Cultural Events"
+          alt="Wedding and cultural event florals by Let's Talk Flowers, Toronto"
           loading="eager"
           wrapperClassName="pg-hero-img"
         />

@@ -1,0 +1,370 @@
+/* =====================================================================
+   ANNIVERSARY & NEW BABY OCCASION THEMES
+   Loaded only with the redesigned occasion chunk (OccasionRedesign.jsx), and every selector is
+   scoped to `.ocx--anniversary` or `.ocx--newBaby`, so no other page (homepage, Birthday, Love,
+   Romance, Wedding, Sympathy, legacy category pages) is affected. Keyframes use their own
+   `ocxc*` names. Decorations are pseudo-elements / aria-hidden SVG with pointer-events: none:
+   they never cover a link, button, product image, name, price or wishlist icon, and never change
+   layout. Product cards are the shared ProductCard: only hover colours and shadow change here.
+
+     Anniversary : blush pink · champagne · rose · ivory — romantic, premium, drifting rose petals
+     New Baby    : pastel pink · baby blue · cream · ivory — soft, dreamy, floating stars
+   ===================================================================== */
+
+/* ---------------- palettes ---------------- */
+.ocx--anniversary {
+  --ocx-bg: #fffaf7;
+  --ocx-bg-alt: #fbefee;
+  --ocx-ink: #2d2024;
+  --ocx-muted: #6e5d61;
+  --ocx-accent: #b04f6a;
+  --ocx-accent-deep: #87344c;
+  --ocx-gold: #c8a165;
+  --ocx-line: #f0dcd8;
+  --ocx-champagne: #f6ead8;
+}
+.ocx--newBaby {
+  --ocx-bg: #fffcf8;
+  --ocx-bg-alt: #fbf4f2;
+  --ocx-ink: #2b2a33;
+  --ocx-muted: #63616e;
+  --ocx-accent: #b05a78;
+  --ocx-accent-deep: #8a3f5b;
+  --ocx-gold: #d7b46a;
+  --ocx-line: #ece4ea;
+  --ocx-blue: #4f79a8;
+  --ocx-blue-soft: #d6e7f7;
+  --ocx-pink-soft: #f8dbe2;
+}
+
+/* =====================================================================
+   ANNIVERSARY
+   ===================================================================== */
+
+/* Hero: blush wash, an elegant italic sub-line, a breathing candle-light glow and a gold hairline. */
+.ocx--anniversary .ocx-hero-wash { background: linear-gradient(90deg, rgba(253, 241, 240, 0.94) 0%, rgba(253, 241, 240, 0.8) 30%, rgba(253, 241, 240, 0.16) 52%, rgba(253, 241, 240, 0) 64%); }
+.ocx--anniversary .ocx-hero-title { font-weight: 500; }
+.ocx--anniversary .ocx-hero-line.is-1 { color: var(--ocx-accent); }
+.ocx--anniversary .ocx-hero-line.is-2 { margin-top: 6px; font-style: italic; font-size: 0.6em; letter-spacing: 0.01em; color: var(--ocx-accent-deep); }
+.ocx--anniversary .ocx-hero-rule { width: 96px; background: linear-gradient(90deg, var(--ocx-gold), #ecc9d1 60%, transparent); }
+.ocx--anniversary .ocx-hero.is-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(circle at 74% 42%, rgba(255, 226, 196, 0.32), transparent 38%);
+  animation: ocxcCandle 7s ease-in-out infinite;
+}
+.ocx--anniversary .ocx-hero.is-banner::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(200, 161, 101, 0.75) 30%, rgba(236, 201, 209, 0.9) 50%, rgba(200, 161, 101, 0.75) 70%, transparent);
+}
+.ocx--anniversary .ocx-btn.is-primary { background: linear-gradient(135deg, #bd5b76, var(--ocx-accent) 55%, #9c3f5a); }
+.ocx--anniversary .ocx-btn.is-primary:hover { background: var(--ocx-accent-deep); }
+.ocx--anniversary .ocx-btn.is-ghost:hover { border-color: var(--ocx-gold); color: var(--ocx-accent-deep); }
+.ocx--anniversary .ocx-hero-badges span { color: var(--ocx-gold); }
+
+/* Keepsake (OccasionHero.jsx): an arched champagne locket with linked rings. */
+.ocx-keepsake { position: absolute; left: min(548px, 43vw); bottom: 48px; width: 124px; height: 152px; filter: drop-shadow(0 14px 22px rgba(135, 52, 76, 0.18)); animation: ocxcSway 8s ease-in-out infinite; transform-origin: 50% 0; }
+.ocx-keepsake svg { width: 100%; height: 100%; overflow: visible; }
+.ocx-keepsake-arch { fill: #fffaf3; stroke: #d9b97a; stroke-width: 1.5; }
+.ocx-keepsake-inner { fill: none; stroke: #ecd3a6; stroke-width: 1; stroke-dasharray: 2 3; }
+.ocx-keepsake-sheen { animation: ocxcSheen 6.5s ease-in-out infinite; }
+.ocx-keepsake-heart { fill: #e8a0b1; animation: ocxcBeat 3.2s ease-in-out infinite; transform-origin: 70px 37px; transform-box: view-box; }
+.ocx-keepsake-top { text-anchor: middle; font: 400 24px var(--ltf-font-script); fill: #b04f6a; }
+.ocx-keepsake-bottom { text-anchor: middle; font: 600 9.5px var(--ltf-font-serif); letter-spacing: 0.2em; text-transform: uppercase; fill: #8a6a2e; }
+.ocx-keepsake-rule { stroke: #d9b97a; stroke-width: 1; }
+.ocx-keepsake-gem { fill: #d9b97a; }
+@media (max-width: 1023px) { .ocx-keepsake { display: none; } }
+
+/* Section headings: a small rose and a champagne glint, drifting. */
+.ocx--anniversary .ocx-head.is-center > div { position: relative; }
+.ocx--anniversary .ocx-head.is-center > div::before,
+.ocx--anniversary .ocx-head.is-center > div::after { position: absolute; top: 34%; line-height: 1; pointer-events: none; animation: ocxcDrift 6s ease-in-out infinite; }
+.ocx--anniversary .ocx-head.is-center > div::before { content: '❀'; left: -28px; font-size: 14px; color: #e8a0b1; }
+.ocx--anniversary .ocx-head.is-center > div::after { content: '✦'; right: -26px; top: 58%; font-size: 11px; color: var(--ocx-gold); animation-delay: -3s; }
+.ocx--anniversary .ocx-kicker-line { background: linear-gradient(90deg, transparent, var(--ocx-gold)); }
+.ocx--anniversary .ocx-kicker-line:last-child { background: linear-gradient(90deg, var(--ocx-gold), transparent); }
+
+/* Milestones: light champagne cards (the shared Moments block, re-coloured for this page only). */
+.ocx--anniversary .ocx-section.is-moments { background: linear-gradient(180deg, var(--ocx-bg) 0%, #fdf3f1 100%); }
+.ocx--anniversary .ocx-moment {
+  background: linear-gradient(165deg, #ffffff 0%, #fdf1f0 60%, var(--ocx-champagne) 100%);
+  color: var(--ocx-ink);
+  border: 1px solid var(--ocx-line);
+  box-shadow: 0 22px 40px -30px rgba(135, 52, 76, 0.45);
+  transition: translate 350ms var(--ltf-ease), box-shadow 450ms var(--ltf-ease), border-color 350ms var(--ltf-ease);
+}
+.ocx--anniversary .ocx-moment::before { background: radial-gradient(circle, rgba(232, 160, 177, 0.35), transparent 70%); }
+.ocx--anniversary .ocx-moment::after { content: ''; position: absolute; inset: 8px; border-radius: 20px; border: 1px solid rgba(200, 161, 101, 0.28); pointer-events: none; }
+.ocx--anniversary .ocx-moment-step { color: var(--ocx-gold); }
+.ocx--anniversary .ocx-moment h3 { color: var(--ocx-ink); }
+.ocx--anniversary .ocx-moment p { color: var(--ocx-muted); }
+.ocx--anniversary .ocx-moment-link { position: relative; z-index: 1; color: var(--ocx-accent); border-bottom-color: rgba(176, 79, 106, 0.4); }
+.ocx--anniversary .ocx-moment-link:hover { color: var(--ocx-accent-deep); border-color: var(--ocx-accent-deep); }
+@media (hover: hover) {
+  .ocx--anniversary .ocx-moment:hover { translate: 0 -5px; border-color: #e6c9a0; box-shadow: 0 28px 46px -28px rgba(135, 52, 76, 0.5); }
+}
+
+/* Inspiration cards: a deeper rose veil for legible white text. */
+.ocx--anniversary .ocx-inspire-card::after { background: linear-gradient(180deg, rgba(70, 28, 40, 0) 35%, rgba(70, 28, 40, 0.8) 100%); }
+
+/* =====================================================================
+   NEW BABY
+   ===================================================================== */
+
+/* Hero: cream wash with pastel pink & blue light, a scalloped edge like a baby blanket. */
+.ocx--newBaby .ocx-hero-wash {
+  background:
+    radial-gradient(circle at 8% 16%, rgba(196, 220, 244, 0.5), transparent 36%),
+    radial-gradient(circle at 34% 90%, rgba(247, 205, 216, 0.45), transparent 40%),
+    linear-gradient(90deg, rgba(255, 251, 246, 0.94) 0%, rgba(255, 251, 246, 0.8) 30%, rgba(255, 251, 246, 0.16) 52%, rgba(255, 251, 246, 0) 64%);
+}
+.ocx--newBaby .ocx-eyebrow { color: var(--ocx-blue); }
+.ocx--newBaby .ocx-hero-title { font-weight: 500; }
+.ocx--newBaby .ocx-hero-line.is-1 { color: var(--ocx-accent); }
+.ocx--newBaby .ocx-hero-line.is-2 { color: var(--ocx-blue); }
+.ocx--newBaby .ocx-hero-rule { width: 96px; height: 3px; background: linear-gradient(90deg, #f2b8c7, #b9d4ef 60%, transparent); }
+.ocx--newBaby .ocx-hero.is-banner::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  z-index: 2;
+  height: 14px;
+  pointer-events: none;
+  background: radial-gradient(circle at 13px 15px, var(--ocx-bg) 11.5px, transparent 12.5px) repeat-x;
+  background-size: 26px 15px;
+}
+.ocx--newBaby .ocx-btn.is-primary { background: linear-gradient(135deg, #c06d8a, var(--ocx-accent) 60%, #9d4a68); }
+.ocx--newBaby .ocx-btn.is-primary:hover { background: var(--ocx-accent-deep); }
+.ocx--newBaby .ocx-btn.is-ghost:hover { border-color: var(--ocx-blue); color: var(--ocx-blue); }
+.ocx--newBaby .ocx-hero-badges li:nth-child(odd) span { color: #e79ab0; }
+.ocx--newBaby .ocx-hero-badges li:nth-child(even) span { color: #7fa6cf; }
+
+/* Welcome moon (OccasionHero.jsx): rocks softly like a nursery mobile, stars twinkle. */
+.ocx-moon { position: absolute; left: min(540px, 42vw); bottom: 44px; width: 164px; height: 154px; filter: drop-shadow(0 14px 22px rgba(79, 121, 168, 0.16)); animation: ocxcBob 7s ease-in-out infinite; }
+.ocx-moon svg { width: 100%; height: 100%; overflow: visible; }
+.ocx-moon-crescent { transform-origin: 60px 0; transform-box: view-box; animation: ocxcRock 5s ease-in-out infinite; }
+.ocx-moon-thread { stroke: #c9d6e6; stroke-width: 1; }
+.ocx-moon-star { stroke-linejoin: round; stroke-width: 2; animation: ocxcTwinkle 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.ocx-moon-star.is-pink { fill: #f4bccb; stroke: #f4bccb; }
+.ocx-moon-star.is-blue { fill: #b9d4ef; stroke: #b9d4ef; animation-delay: -1s; }
+.ocx-moon-star.is-gold { fill: #f3d99b; stroke: #f3d99b; animation-delay: -1.8s; }
+.ocx-moon-star.is-late { animation-delay: -2.3s; }
+.ocx-moon-cloud { fill: #ffffff; }
+.ocx-moon-top { text-anchor: middle; font: 400 21px var(--ltf-font-script); fill: #b05a78; }
+.ocx-moon-bottom { text-anchor: middle; font: 600 8.5px var(--ltf-font-sans); letter-spacing: 0.24em; text-transform: uppercase; fill: #4f79a8; }
+@media (max-width: 1023px) { .ocx-moon { display: none; } }
+
+/* Section headings: a pastel star and a soft twinkle, drifting. */
+.ocx--newBaby .ocx-head.is-center > div { position: relative; }
+.ocx--newBaby .ocx-head.is-center > div::before,
+.ocx--newBaby .ocx-head.is-center > div::after { position: absolute; top: 34%; line-height: 1; pointer-events: none; animation: ocxcDrift 6s ease-in-out infinite; }
+.ocx--newBaby .ocx-head.is-center > div::before { content: '★'; left: -28px; font-size: 13px; color: #f2b8c7; }
+.ocx--newBaby .ocx-head.is-center > div::after { content: '✧'; right: -26px; top: 56%; font-size: 14px; color: #8fb3da; animation-delay: -3s; }
+.ocx--newBaby .ocx-kicker-line { background: linear-gradient(90deg, transparent, #9cbde0); }
+.ocx--newBaby .ocx-kicker-line:last-child { background: linear-gradient(90deg, #f2b8c7, transparent); }
+
+/* Colour tiles: rounder, softer; the shared StyleTiles block, re-coloured for this page only. */
+.ocx--newBaby .ocx-section.is-styles { background: linear-gradient(180deg, var(--ocx-bg) 0%, #f5f9fd 100%); }
+.ocx--newBaby .ocx-style { border-radius: 28px; }
+.ocx--newBaby .ocx-style:nth-child(4n + 1) .ocx-style-body { background: linear-gradient(180deg, #fff, #fdf0f3); }
+.ocx--newBaby .ocx-style:nth-child(4n + 2) .ocx-style-body { background: linear-gradient(180deg, #fff, #eef5fc); }
+.ocx--newBaby .ocx-style:nth-child(4n + 3) .ocx-style-body { background: linear-gradient(180deg, #fff, #fdf7ea); }
+.ocx--newBaby .ocx-style:nth-child(4n + 4) .ocx-style-body { background: linear-gradient(180deg, #fff, #f7f5f2); }
+.ocx--newBaby .ocx-style:nth-child(even) .ocx-style-cta { color: var(--ocx-blue); }
+@media (hover: hover) {
+  .ocx--newBaby .ocx-style:hover { box-shadow: 0 22px 40px -24px rgba(79, 121, 168, 0.4); }
+}
+
+/* Care cards: pastel blanket band, white cards with a pink/blue top line. */
+.ocx--newBaby .ocx-section.is-care { background: linear-gradient(180deg, #f4f8fd 0%, #fdf5f7 100%); }
+.ocx--newBaby .ocx-care-card { position: relative; overflow: hidden; border-radius: 26px; transition: translate 350ms var(--ltf-ease), box-shadow 450ms var(--ltf-ease); }
+.ocx--newBaby .ocx-care-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, #f4bccb, #b9d4ef); }
+.ocx--newBaby .ocx-care-mark { color: #8fb3da; }
+@media (hover: hover) {
+  .ocx--newBaby .ocx-care-card:hover { translate: 0 -4px; box-shadow: 0 22px 40px -28px rgba(79, 121, 168, 0.45); }
+}
+
+/* Inspiration cards: a soft twilight-blue veil for legible white text. */
+.ocx--newBaby .ocx-inspire-card { border-radius: 30px; }
+.ocx--newBaby .ocx-inspire-card::after { background: linear-gradient(180deg, rgba(36, 48, 74, 0) 35%, rgba(36, 48, 74, 0.78) 100%); }
+
+/* =====================================================================
+   BOTH: product cards, rails, gutter decorations, scroll reveal
+   ===================================================================== */
+
+.ocx--anniversary .pc-media,
+.ocx--newBaby .pc-media { transition: border-color 350ms var(--ltf-ease), box-shadow 450ms var(--ltf-ease); }
+.ocx--anniversary .pc-img,
+.ocx--newBaby .pc-img { transition: transform 700ms var(--ltf-ease); }
+.ocx--anniversary .pc-card:hover .pc-media { border-color: #efc4cf; box-shadow: 0 18px 34px -16px rgba(176, 79, 106, 0.32), 0 0 0 3px rgba(200, 161, 101, 0.18); }
+.ocx--newBaby .pc-card:hover .pc-media { border-color: #cfe0f3; box-shadow: 0 18px 34px -16px rgba(79, 121, 168, 0.28), 0 0 0 3px rgba(244, 188, 203, 0.28); }
+.ocx--anniversary .pc-card:hover .pc-title,
+.ocx--newBaby .pc-card:hover .pc-title { color: var(--ocx-accent-deep); }
+
+/* A tiny glyph at the top centre of the photo on hover (between the card's own corner buttons). */
+@media (hover: hover) {
+  .ocx--anniversary .pc-media::after,
+  .ocx--newBaby .pc-media::after {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    z-index: 2;
+    font-size: 14px;
+    line-height: 1;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.95), 0 1px 3px rgba(0, 0, 0, 0.12);
+    opacity: 0;
+    translate: -50% 4px;
+    scale: 0.5;
+    pointer-events: none;
+    transition: opacity 300ms var(--ltf-ease), translate 400ms var(--ltf-ease), scale 400ms var(--ltf-ease);
+  }
+  .ocx--anniversary .pc-media::after { content: '❀'; color: #d97c93; }
+  .ocx--newBaby .pc-media::after { content: '★'; color: #8fb3da; }
+  .ocx--anniversary .pc-card:hover .pc-media::after,
+  .ocx--newBaby .pc-card:hover .pc-media::after { opacity: 1; translate: -50% 0; scale: 1; animation: ocxcTwinkle 1.8s ease-in-out 400ms infinite; }
+
+  .ocx--anniversary .ocx-rail-item,
+  .ocx--newBaby .ocx-rail-item { transition: translate 300ms var(--ltf-ease); }
+  .ocx--anniversary .ocx-rail-item:hover,
+  .ocx--newBaby .ocx-rail-item:hover { translate: 0 -3px; }
+}
+
+/* Gutter decorations beside the product sections (same placement rules as the other occasions):
+   1500px+ in the empty side margins; 1024–1499px a smaller pair beside the favourites heading. */
+.ocx--anniversary .ocx-section.is-favourites::before,
+.ocx--anniversary .ocx-section.is-collection::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 210'%3E%3Cdefs%3E%3CradialGradient id='r' cx='.45' cy='.4' r='.7'%3E%3Cstop offset='0' stop-color='%23FDEEF1'/%3E%3Cstop offset='1' stop-color='%23D97C93'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M60 70C55 110 67 150 60 204' fill='none' stroke='%239DB08F' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M61 122C44 108 32 118 28 130C42 134 54 132 61 122Z' fill='%23B5C4A6'/%3E%3Cpath d='M60 158C76 146 88 152 92 164C78 170 66 168 60 158Z' fill='%23A3B693'/%3E%3Ccircle cx='60' cy='48' r='25' fill='url(%23r)'/%3E%3Cpath d='M37 52C36 32 84 30 83 52C82 66 38 67 37 52Z' fill='%23E8A0B1'/%3E%3Cpath d='M44 46C46 32 76 32 76 46C76 56 45 58 44 46Z' fill='%23F4C5CF'/%3E%3Cpath d='M60 44c5 0 7 5 3 8c-5 3-11-1-9-7c3-8 15-7 17 2' fill='none' stroke='%23FFF4F6' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath transform='translate(26 96) rotate(30)' fill='%23F4C5CF' d='M0-8C6-6 6 4 0 8C-6 4-6-6 0-8Z'/%3E%3Cpath transform='translate(96 112) rotate(-40)' fill='%23E8A0B1' d='M0-7C5-5 5 3 0 7C-5 3-5-5 0-7Z'/%3E%3Cpath transform='translate(34 186) rotate(70)' fill='%23F9DCE2' d='M0-7C5-5 5 3 0 7C-5 3-5-5 0-7Z'/%3E%3Cpath transform='translate(100 22) scale(0.7)' fill='%23D9B97A' d='M0-10C1-3 3-1 10 0C3 1 1 3 0 10C-1 3-3 1-10 0C-3-1-1-3 0-10Z'/%3E%3Cpath transform='translate(18 34) scale(0.5)' fill='%23D9B97A' opacity='.85' d='M0-10C1-3 3-1 10 0C3 1 1 3 0 10C-1 3-3 1-10 0C-3-1-1-3 0-10Z'/%3E%3C/svg%3E"); }
+.ocx--anniversary .ocx-section.is-favourites::after,
+.ocx--anniversary .ocx-section.is-collection::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 210'%3E%3Cdefs%3E%3CradialGradient id='f' cx='.5' cy='.6' r='.6'%3E%3Cstop offset='0' stop-color='%23FFF6DC'/%3E%3Cstop offset='.5' stop-color='%23F6CF7E'/%3E%3Cstop offset='1' stop-color='%23E89A5A' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='h' cx='.5' cy='.5' r='.5'%3E%3Cstop offset='0' stop-color='%23FFE2B8' stop-opacity='.7'/%3E%3Cstop offset='1' stop-color='%23FFE2B8' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23F6EAD8'/%3E%3Cstop offset='.5' stop-color='%23FFFFFF'/%3E%3Cstop offset='1' stop-color='%23EEDCC2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='60' cy='96' r='40' fill='url(%23h)'/%3E%3Cpath d='M60 84C54 94 55 104 60 108C65 104 66 94 60 84Z' fill='url(%23f)'/%3E%3Cpath d='M60 108v8' stroke='%235A4636' stroke-width='1.2'/%3E%3Crect x='42' y='114' width='36' height='60' rx='4' fill='%23FFFDF8' stroke='%23EEDCC2'/%3E%3Cpath d='M30 110h60l-4 76H34z' fill='url(%23g)' opacity='.55' stroke='%23D9B97A' stroke-width='1'/%3E%3Cpath d='M34 124h52M35 170h50' stroke='%23D9B97A' stroke-width='.8' opacity='.7'/%3E%3Cpath transform='translate(22 196) rotate(-20)' fill='%23E8A0B1' d='M0-7C5-5 5 3 0 7C-5 3-5-5 0-7Z'/%3E%3Cpath transform='translate(96 198) rotate(35)' fill='%23F4C5CF' d='M0-7C5-5 5 3 0 7C-5 3-5-5 0-7Z'/%3E%3Cpath transform='translate(60 40) scale(1.3)' fill='%23E8A0B1' d='M0 7C-11-1-10-12-4-12C-1.5-12 0-10 0-8.5C0-10 1.5-12 4-12C10-12 11-1 0 7Z'/%3E%3Cpath transform='translate(94 58) scale(0.6)' fill='%23D9B97A' d='M0-10C1-3 3-1 10 0C3 1 1 3 0 10C-1 3-3 1-10 0C-3-1-1-3 0-10Z'/%3E%3Cpath transform='translate(24 70) scale(0.45)' fill='%23D9B97A' opacity='.85' d='M0-10C1-3 3-1 10 0C3 1 1 3 0 10C-1 3-3 1-10 0C-3-1-1-3 0-10Z'/%3E%3C/svg%3E"); }
+.ocx--newBaby .ocx-section.is-favourites::before,
+.ocx--newBaby .ocx-section.is-collection::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 210'%3E%3Cdefs%3E%3CradialGradient id='m' cx='.35' cy='.35' r='.8'%3E%3Cstop offset='0' stop-color='%23FFFAF0'/%3E%3Cstop offset='1' stop-color='%23F3D99B'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M10 8H110' stroke='%23C9D6E6' stroke-width='1.5' stroke-linecap='round'/%3E%3Cg stroke='%23C9D6E6' stroke-width='1'%3E%3Cpath d='M30 8V60'/%3E%3Cpath d='M60 8V30'/%3E%3Cpath d='M90 8V96'/%3E%3C/g%3E%3Cpath d='M50 34a24 24 0 1 0 26 38a19 19 0 1 1 -26 -38z' fill='url(%23m)'/%3E%3Cpath transform='translate(30 70)' fill='%23F4BCCB' stroke='%23F4BCCB' stroke-width='2' stroke-linejoin='round' d='M0-10L2.9-4 9.5-3.1 4.8 1.5 5.9 8.1 0 5 -5.9 8.1 -4.8 1.5 -9.5-3.1 -2.9-4Z'/%3E%3Cpath transform='translate(90 106)' fill='%23B9D4EF' stroke='%23B9D4EF' stroke-width='2' stroke-linejoin='round' d='M0-10L2.9-4 9.5-3.1 4.8 1.5 5.9 8.1 0 5 -5.9 8.1 -4.8 1.5 -9.5-3.1 -2.9-4Z'/%3E%3Cg fill='%23FFFFFF' stroke='%23DCE6F2'%3E%3Ccircle cx='42' cy='172' r='16'/%3E%3Ccircle cx='64' cy='162' r='21'/%3E%3Ccircle cx='88' cy='174' r='15'/%3E%3Crect x='26' y='170' width='78' height='22' rx='11' stroke='none'/%3E%3C/g%3E%3Cpath transform='translate(16 128) scale(0.5)' fill='%23F3D99B' d='M0-10C1-3 3-1 10 0C3 1 1 3 0 10C-1 3-3 1-10 0C-3-1-1-3 0-10Z'/%3E%3Cpath transform='translate(106 140) scale(0.45)' fill='%23F4BCCB' d='M0-10C1-3 3-1 10 0C3 1 1 3 0 10C-1 3-3 1-10 0C-3-1-1-3 0-10Z'/%3E%3C/svg%3E"); }
+.ocx--newBaby .ocx-section.is-favourites::after,
+.ocx--newBaby .ocx-section.is-collection::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 210'%3E%3Cdefs%3E%3CradialGradient id='b' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23FFFFFF'/%3E%3Cstop offset='.3' stop-color='%23FBE3EA'/%3E%3Cstop offset='1' stop-color='%23F0AFC1'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x='55' y='92' width='10' height='76' rx='5' fill='%23B9D4EF' stroke='%239CBDE0'/%3E%3Ccircle cx='60' cy='180' r='14' fill='none' stroke='%239CBDE0' stroke-width='5'/%3E%3Ccircle cx='60' cy='62' r='32' fill='url(%23b)'/%3E%3Cpath d='M32 52C44 60 76 60 88 52M30 70C44 78 76 78 90 70' fill='none' stroke='%23FFFFFF' stroke-width='3' opacity='.8'/%3E%3Ccircle cx='60' cy='28' r='5' fill='%23F3D99B'/%3E%3Cpath d='M60 100C48 90 40 96 44 104C48 108 56 104 60 100Z' fill='%23F4BCCB'/%3E%3Cpath d='M60 100C72 90 80 96 76 104C72 108 64 104 60 100Z' fill='%23F4BCCB'/%3E%3Ccircle cx='60' cy='100' r='3.5' fill='%23E79AB0'/%3E%3Cpath transform='translate(20 30)' fill='%23B9D4EF' stroke='%23B9D4EF' stroke-width='2' stroke-linejoin='round' d='M0-7L2-2.8 6.6-2.2 3.4 1 4.1 5.7 0 3.5 -4.1 5.7 -3.4 1 -6.6-2.2 -2-2.8Z'/%3E%3Cpath transform='translate(100 120)' fill='%23F4BCCB' stroke='%23F4BCCB' stroke-width='2' stroke-linejoin='round' d='M0-7L2-2.8 6.6-2.2 3.4 1 4.1 5.7 0 3.5 -4.1 5.7 -3.4 1 -6.6-2.2 -2-2.8Z'/%3E%3Cpath transform='translate(102 30) scale(0.55)' fill='%23F3D99B' d='M0-10C1-3 3-1 10 0C3 1 1 3 0 10C-1 3-3 1-10 0C-3-1-1-3 0-10Z'/%3E%3Cpath transform='translate(18 150) scale(0.45)' fill='%23B9D4EF' d='M0-10C1-3 3-1 10 0C3 1 1 3 0 10C-1 3-3 1-10 0C-3-1-1-3 0-10Z'/%3E%3C/svg%3E"); }
+
+@media (min-width: 1500px) {
+  .ocx--anniversary .ocx-section.is-favourites, .ocx--anniversary .ocx-section.is-collection,
+  .ocx--newBaby .ocx-section.is-favourites, .ocx--newBaby .ocx-section.is-collection { position: relative; }
+  .ocx--anniversary .ocx-section.is-favourites::before, .ocx--anniversary .ocx-section.is-collection::before,
+  .ocx--anniversary .ocx-section.is-favourites::after, .ocx--anniversary .ocx-section.is-collection::after,
+  .ocx--newBaby .ocx-section.is-favourites::before, .ocx--newBaby .ocx-section.is-collection::before,
+  .ocx--newBaby .ocx-section.is-favourites::after, .ocx--newBaby .ocx-section.is-collection::after {
+    content: '';
+    position: absolute;
+    top: 220px;
+    z-index: 0;
+    width: clamp(64px, calc((100% - 1256px) / 2 - 34px), 132px);
+    aspect-ratio: 120 / 210;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    pointer-events: none;
+    opacity: 0.92;
+    animation: ocxcGutter 9s ease-in-out infinite;
+  }
+  .ocx--anniversary .ocx-section.is-favourites::before, .ocx--anniversary .ocx-section.is-collection::before,
+  .ocx--newBaby .ocx-section.is-favourites::before, .ocx--newBaby .ocx-section.is-collection::before { left: calc((100% - 1256px) / 4); translate: -50% 0; }
+  .ocx--anniversary .ocx-section.is-favourites::after, .ocx--anniversary .ocx-section.is-collection::after,
+  .ocx--newBaby .ocx-section.is-favourites::after, .ocx--newBaby .ocx-section.is-collection::after { right: calc((100% - 1256px) / 4); translate: 50% 0; top: 300px; animation-delay: -4.5s; }
+}
+@media (min-width: 1024px) and (max-width: 1499.98px) {
+  .ocx--anniversary .ocx-section.is-favourites, .ocx--newBaby .ocx-section.is-favourites { position: relative; }
+  .ocx--anniversary .ocx-section.is-favourites::before, .ocx--anniversary .ocx-section.is-favourites::after,
+  .ocx--newBaby .ocx-section.is-favourites::before, .ocx--newBaby .ocx-section.is-favourites::after {
+    content: '';
+    position: absolute;
+    top: 28px;
+    z-index: 0;
+    width: 82px;
+    aspect-ratio: 120 / 210;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    pointer-events: none;
+    opacity: 0.92;
+    animation: ocxcGutter 9s ease-in-out infinite;
+  }
+  .ocx--anniversary .ocx-section.is-favourites::before, .ocx--newBaby .ocx-section.is-favourites::before { left: max(24px, calc((100% - 1256px) / 2 + 24px)); }
+  .ocx--anniversary .ocx-section.is-favourites::after, .ocx--newBaby .ocx-section.is-favourites::after { right: max(24px, calc((100% - 1256px) / 2 + 24px)); animation-delay: -4.5s; }
+}
+
+/* Hero heading: each line fades up in turn. */
+.ocx--anniversary .ocx-hero-line,
+.ocx--newBaby .ocx-hero-line { animation: ocxcLineIn 1s var(--ltf-ease) both; }
+.ocx--anniversary .ocx-hero-line.is-1,
+.ocx--newBaby .ocx-hero-line.is-1 { animation-delay: 180ms; }
+.ocx--anniversary .ocx-hero-line.is-2,
+.ocx--newBaby .ocx-hero-line.is-2 { animation-delay: 360ms; }
+
+/* Scroll reveal: headings, cards and tiles fade up as they enter the viewport. Pure CSS
+   (scroll-driven animations); browsers without support simply show everything as normal, and
+   content already on screen at load is never hidden. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ocx--anniversary .ocx-head,
+    .ocx--anniversary .ocx-collection-bar,
+    .ocx--anniversary .ocx-grid > *,
+    .ocx--anniversary .ocx-moment,
+    .ocx--anniversary .ocx-inspire-card,
+    .ocx--newBaby .ocx-head,
+    .ocx--newBaby .ocx-collection-bar,
+    .ocx--newBaby .ocx-grid > *,
+    .ocx--newBaby .ocx-style,
+    .ocx--newBaby .ocx-care-card,
+    .ocx--newBaby .ocx-inspire-card {
+      animation: ocxcReveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+
+/* ---------------- keyframes ---------------- */
+@keyframes ocxcCandle { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes ocxcSway { 0%, 100% { transform: rotate(-1.5deg) translateY(0); } 50% { transform: rotate(1.5deg) translateY(-6px); } }
+@keyframes ocxcSheen { 0%, 55% { transform: skewX(-18deg) translateX(0); } 100% { transform: skewX(-18deg) translateX(240px); } }
+@keyframes ocxcBeat { 0%, 100% { transform: scale(1); } 14% { transform: scale(1.12); } 28% { transform: scale(1); } 42% { transform: scale(1.08); } }
+@keyframes ocxcBob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+@keyframes ocxcRock { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes ocxcTwinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.82); } }
+@keyframes ocxcDrift { 0%, 100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0 -7px; rotate: 10deg; } }
+@keyframes ocxcGutter { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-10px) rotate(1.5deg); } }
+@keyframes ocxcLineIn { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes ocxcReveal { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+
+/* ---------------- narrow screens: heading accents step back ---------------- */
+@media (max-width: 639px) {
+  .ocx--anniversary .ocx-head.is-center > div::before,
+  .ocx--newBaby .ocx-head.is-center > div::before { top: -6px; left: 6%; }
+  .ocx--anniversary .ocx-head.is-center > div::after,
+  .ocx--newBaby .ocx-head.is-center > div::after { top: -2px; right: 6%; }
+  .ocx--newBaby .ocx-hero.is-banner::after { display: none; }
+}
+
+/* ---------------- reduced motion: keep the colours, drop the movement ---------------- */
+@media (prefers-reduced-motion: reduce) {
+  .ocx--anniversary .ocx-hero.is-banner::before,
+  .ocx-keepsake, .ocx-keepsake-sheen, .ocx-keepsake-heart,
+  .ocx-moon, .ocx-moon-crescent, .ocx-moon-star,
+  .ocx--anniversary .ocx-hero-line, .ocx--newBaby .ocx-hero-line,
+  .ocx--anniversary .ocx-head.is-center > div::before, .ocx--anniversary .ocx-head.is-center > div::after,
+  .ocx--newBaby .ocx-head.is-center > div::before, .ocx--newBaby .ocx-head.is-center > div::after,
+  .ocx--anniversary .pc-media::after, .ocx--newBaby .pc-media::after,
+  .ocx--anniversary .ocx-section::before, .ocx--anniversary .ocx-section::after,
+  .ocx--newBaby .ocx-section::before, .ocx--newBaby .ocx-section::after { animation: none !important; }
+  .ocx-keepsake-sheen { display: none; }
+  .ocx--anniversary .ocx-moment, .ocx--newBaby .ocx-care-card,
+  .ocx--anniversary .ocx-rail-item, .ocx--newBaby .ocx-rail-item { transition: none; }
+  .ocx--anniversary .ocx-moment:hover, .ocx--newBaby .ocx-care-card:hover,
+  .ocx--anniversary .ocx-rail-item:hover, .ocx--newBaby .ocx-rail-item:hover { translate: none; }
+}

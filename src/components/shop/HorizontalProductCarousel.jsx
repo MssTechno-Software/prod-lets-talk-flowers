@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { ProductCard } from './ProductCard.jsx';
 import { ProductCardSkeleton } from '../common/SkeletonLoader.jsx';
+import { Fireworks } from '../home/newyear/Fireworks.jsx';
 
 const BULB_COLORS = ['#E5484D', '#F5C451', '#3FA66B', '#FFE9B0'];
 const BULB_COUNT = 25; // 5 swags x 5 bulbs
@@ -111,6 +112,22 @@ function ChristmasHeading({ first = 'Christmas', second = 'Best Sellers' }) {
           {first.slice(1)}
         </span>{' '}
         <span className="xh-second">{second}</span>
+      </h2>
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* New Year heading: Playfair + Great Vibes in champagne gold           */
+/* (uses the fonts loaded by HEADING_CSS)                               */
+/* ------------------------------------------------------------------ */
+function NewYearHeading({ first = 'New Year', second = 'Best Sellers' }) {
+  return (
+    <>
+      <style>{HEADING_CSS}</style>
+      <h2 className="xh-title nyh-title">
+        <span className="xh-first nyh-first">{first}</span>{' '}
+        <span className="xh-second nyh-second">{second}</span>
       </h2>
     </>
   );
@@ -536,6 +553,10 @@ export function HorizontalProductCarousel({
   const [calm, setCalm] = useState(false);
 
   const isChristmas = theme === 'christmas';
+  // New Year reuses the festive track, slide and card layout of the Christmas carousel
+  // (same card dimensions, spacing and behaviour) with its own decoration and heading.
+  const isNewYear = theme === 'newyear';
+  const isFestive = isChristmas || isNewYear;
 
   useEffect(() => {
     if (!respectReducedMotion || typeof window === 'undefined') return undefined;
@@ -640,7 +661,13 @@ export function HorizontalProductCarousel({
 
   return (
     <section
-      className={`ltf hpc-section ${isChristmas ? `is-xmas xmas-bg ${calm ? 'xmas-calm' : ''}` : `is-default ${bgClass}`}`}
+      className={`ltf hpc-section ${
+        isChristmas
+          ? `is-xmas xmas-bg ${calm ? 'xmas-calm' : ''}`
+          : isNewYear
+            ? `is-xmas is-ny ${calm ? 'xmas-calm' : ''}`
+            : `is-default ${bgClass}`
+      }`}
     >
       <style>{`
         .xmas-bg {
@@ -907,11 +934,53 @@ export function HorizontalProductCarousel({
         </>
       )}
 
-      <div className={isChristmas ? 'hpc-inner is-xmas' : 'hpc-inner'}>
+      {isNewYear && (
+        <div className="hpc-bglayer ny-hpc-bglayer" aria-hidden="true">
+          <div className="ny-hpc-glow is-a" />
+          <div className="ny-hpc-glow is-b" />
+          <div className="ny-hpc-glow is-c" />
+          {!calm && (
+            <Fireworks
+              className="ny-hpc-fireworks"
+              palette="gilded"
+              blend="source-over"
+              density={0.75}
+              glitter={40}
+              startDelay={600}
+              zone={{ x0: 0.04, x1: 0.96, y0: 0.06, y1: 0.24 }}
+              mobileZone={{ x0: 0.08, x1: 0.92, y0: 0.04, y1: 0.14 }}
+            />
+          )}
+          <span className="ny-hpc-spark is-a">✦</span>
+          <span className="ny-hpc-spark is-b">✧</span>
+          <span className="ny-hpc-spark is-c">✦</span>
+          <span className="ny-hpc-spark is-d">✧</span>
+        </div>
+      )}
+
+      <div className={isFestive ? 'hpc-inner is-xmas' : 'hpc-inner'}>
         {/* Section Heading */}
-        <div className={isChristmas ? 'hpc-head is-xmas' : 'hpc-head'}>
-          <div className={isChristmas ? 'hpc-head-text is-xmas' : 'hpc-head-text'}>
-            {isChristmas ? (
+        <div className={isFestive ? 'hpc-head is-xmas' : 'hpc-head'}>
+          <div className={isFestive ? 'hpc-head-text is-xmas' : 'hpc-head-text'}>
+            {isNewYear ? (
+              <>
+                <div className="xmas-badge hpc-badge ny-hpc-badge">
+                  <Sparkles size={14} color="#B98B38" />
+                  <span className="hpc-badge-text ny-hpc-badge-text">{badgeText || 'The New Year Collection'}</span>
+                  <Sparkles size={14} color="#B98B38" />
+                </div>
+
+                <NewYearHeading first="New Year" second="Best Sellers" />
+
+                {subtitle && <p className="ny-hpc-subtitle">{subtitle}</p>}
+
+                <div className="hpc-xdivider">
+                  <span className="xmas-line hpc-xline is-left" />
+                  <Sparkles size={16} color="#B98B38" className="ny-hpc-twinkle" />
+                  <span className="xmas-line hpc-xline is-right" />
+                </div>
+              </>
+            ) : isChristmas ? (
               <>
                 <div className="xmas-badge hpc-badge">
                   <Sparkles size={14} color="#C9A24B" />
@@ -942,7 +1011,7 @@ export function HorizontalProductCarousel({
             )}
           </div>
 
-          {viewAllTo && !isChristmas && (
+          {viewAllTo && !isFestive && (
             <Link to={viewAllTo} className="hpc-viewall">
               {viewAllLabel}
               <ChevronRight size={16} />
@@ -954,15 +1023,15 @@ export function HorizontalProductCarousel({
 
         {/* Product Carousel */}
         <div className="hpc-trackwrap" hidden={isEmpty}>
-          <div ref={scrollRef} className={`hpc-track no-scrollbar ${isChristmas ? 'xmas-track' : 'is-default'}`}>
+          <div ref={scrollRef} className={`hpc-track no-scrollbar ${isFestive ? 'xmas-track' : 'is-default'}`}>
             {isLoading
               ? Array.from({ length: 8 }).map((_, index) => (
                   <div
                     key={`product-skeleton-${index}`}
-                    style={isChristmas ? { animationDelay: `${Math.min(index, 8) * 80}ms` } : undefined}
-                    className={isChristmas ? 'product-slide xmas-slide' : 'product-slide hpc-slide'}
+                    style={isFestive ? { animationDelay: `${Math.min(index, 8) * 80}ms` } : undefined}
+                    className={isFestive ? 'product-slide xmas-slide' : 'product-slide hpc-slide'}
                   >
-                    <div className={isChristmas ? 'hpc-xcard-skel' : ''}>
+                    <div className={isFestive ? 'hpc-xcard-skel' : ''}>
                       <ProductCardSkeleton />
                     </div>
                   </div>
@@ -970,10 +1039,10 @@ export function HorizontalProductCarousel({
               : products.map((product, index) => (
                   <div
                     key={product.id}
-                    style={isChristmas ? { animationDelay: `${Math.min(index, 8) * 80}ms` } : undefined}
-                    className={isChristmas ? 'product-slide xmas-slide xmas-enter' : 'product-slide hpc-slide'}
+                    style={isFestive ? { animationDelay: `${Math.min(index, 8) * 80}ms` } : undefined}
+                    className={isFestive ? 'product-slide xmas-slide xmas-enter' : 'product-slide hpc-slide'}
                   >
-                    <div className={isChristmas ? 'xmas-card hpc-xcard' : ''}>
+                    <div className={isFestive ? `xmas-card hpc-xcard${isNewYear ? ' is-ny' : ''}` : ''}>
                       <ProductCard
                         product={product}
                         loading={index < 4 ? 'eager' : 'lazy'}
@@ -988,7 +1057,7 @@ export function HorizontalProductCarousel({
             type="button"
             onClick={() => scrollTrack(-1)}
             aria-label={`Scroll ${title || 'products'} left`}
-            className={`hpc-arrow is-left ${isChristmas ? 'is-xmas' : ''}`}
+            className={`hpc-arrow is-left ${isFestive ? 'is-xmas' : ''}${isNewYear ? ' is-ny' : ''}`}
           >
             <ChevronLeft size={20} />
           </button>
@@ -997,7 +1066,7 @@ export function HorizontalProductCarousel({
             type="button"
             onClick={() => scrollTrack(1)}
             aria-label={`Scroll ${title || 'products'} right`}
-            className={`hpc-arrow is-right ${isChristmas ? 'is-xmas' : ''}`}
+            className={`hpc-arrow is-right ${isFestive ? 'is-xmas' : ''}${isNewYear ? ' is-ny' : ''}`}
           >
             <ChevronRight size={20} />
           </button>
@@ -1015,7 +1084,7 @@ export function HorizontalProductCarousel({
                 className="hpc-bar-btn"
               >
                 <span
-                  className={`hpc-bar${activeIndex === index ? ' is-active' : ''}${isChristmas ? ' is-xmas' : ''}`}
+                  className={`hpc-bar${activeIndex === index ? ' is-active' : ''}${isFestive ? ' is-xmas' : ''}${isNewYear ? ' is-ny' : ''}`}
                 />
               </button>
             ))}
@@ -1028,6 +1097,21 @@ export function HorizontalProductCarousel({
             <Snowflake size={16} color="#9C3035" className="xmas-spin" />
             <span className="hpc-foot-text">Made for a magical Christmas</span>
             <Snowflake size={16} color="#9C3035" className="xmas-spin" />
+            <span className="hpc-foot-line" />
+          </div>
+        )}
+
+        {isNewYear && (
+          <div className="hpc-foot ny-hpc-foot">
+            <span className="hpc-foot-line" />
+            {viewAllTo ? (
+              <Link to={viewAllTo} className="ny-hpc-viewall">
+                {viewAllLabel}
+                <ChevronRight size={16} />
+              </Link>
+            ) : (
+              <span className="hpc-foot-text">Here&rsquo;s to a beautiful year</span>
+            )}
             <span className="hpc-foot-line" />
           </div>
         )}

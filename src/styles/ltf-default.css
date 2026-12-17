@@ -1,0 +1,155 @@
+/* =====================================================================
+   DEFAULT (everyday) HOMEPAGE THEME
+   Everything here is scoped to `.home-root.is-default` (or Default-only components), so the
+   Christmas and New Year homepages are unaffected. Clean ivory backgrounds, blush-rose accents,
+   no seasonal decoration.
+   ===================================================================== */
+
+.home-root.is-default {
+  --dft-rose: #b0566a;
+  --dft-rose-deep: #8f4152;
+  --dft-blush: #e9c3c9;
+  --dft-blush-soft: #f7e7e8;
+  --dft-ivory: #fbf8f3;
+  --dft-line: #ecdfd6;
+}
+
+/* accent tokens: Christmas red / pine green -> rose / blush */
+.home-root.is-default .home-red,
+.home-root.is-default .home-red-soft { color: var(--dft-rose); }
+.home-root.is-default .home-green { color: #b9927a; }
+.home-root.is-default .home-gold { color: #c39a63; }
+
+/* ---------------- section backdrop (replaces the garland backdrop) ---------------- */
+.dfb-section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fbf8f3 0%, #f8f3ec 50%, #fbf8f3 100%);
+  border-top: 1px solid rgba(236, 223, 214, 0.7);
+}
+.dfb-glow { position: absolute; z-index: 0; width: 420px; height: 420px; border-radius: 9999px; filter: blur(80px); pointer-events: none; }
+.dfb-glow.is-a { top: -160px; left: -120px; background: rgba(233, 195, 201, 0.28); }
+.dfb-glow.is-b { bottom: -180px; right: -140px; background: rgba(232, 214, 182, 0.3); }
+.dfb-section .dfb-content { padding-top: 64px; }
+@media (min-width: 1024px) {
+  .dfb-section .dfb-content { padding-top: 80px; padding-bottom: 64px; }
+}
+
+/* ---------------- occasion cards: plain variant ---------------- */
+.cc-card.is-plain .cc-box { border-color: var(--dft-line, #ecdfd6); background: #fffdfa; }
+.cc-card.is-plain:hover .cc-box { border-color: #dcb2ba; box-shadow: 0 14px 28px rgba(143, 65, 82, 0.12); }
+.cc-card.is-plain:hover .cc-title { color: #8f4152; }
+.cc-blushline { background: linear-gradient(90deg, #e9c3c9, #b0566a, #e9c3c9); }
+
+/* ---------------- Shop All Flowers ---------------- */
+.dsa-section {
+  position: relative;
+  padding: 64px 0 72px;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(233, 195, 201, 0.22), transparent 34%),
+    radial-gradient(circle at 88% 100%, rgba(232, 214, 182, 0.26), transparent 36%),
+    #fffdfa;
+  border-top: 1px solid #efe4dc;
+  border-bottom: 1px solid #efe4dc;
+}
+.dsa-head { max-width: 640px; margin: 0 auto 28px; text-align: center; }
+.dsa-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #b0566a;
+}
+.dsa-kicker-line { width: 28px; height: 1px; background: linear-gradient(90deg, transparent, #d9a3ad); }
+.dsa-kicker-line:last-child { background: linear-gradient(90deg, #d9a3ad, transparent); }
+.dsa-title {
+  margin-top: 10px;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(30px, 4.2vw, 46px);
+  line-height: 1.1;
+  font-weight: 600;
+  color: #24201d;
+}
+.dsa-title em { font-style: italic; font-weight: 500; color: #a24f62; }
+.dsa-sub { margin-top: 12px; font-size: 15px; line-height: 1.65; color: #6b625c; }
+
+.dsa-chips {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 auto 32px;
+}
+.dsa-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  border: 1px solid #eadbd3;
+  background: #ffffff;
+  color: #4a403b;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: border-color 200ms var(--ltf-ease), color 200ms var(--ltf-ease), background-color 200ms var(--ltf-ease), translate 200ms var(--ltf-ease);
+}
+.dsa-chip:hover { border-color: #d9a3ad; color: #8f4152; translate: 0 -1px; }
+.dsa-chip.is-active { background: #24201d; border-color: #24201d; color: #ffffff; }
+@media (max-width: 639px) {
+  .dsa-chips { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; padding-bottom: 4px; margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
+}
+
+/* the grid reuses the homepage product grid (2 / 3 / 4 columns) with soft hover lift */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .dsa-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.dsa-grid > * { transition: translate 300ms var(--ltf-ease); }
+@media (hover: hover) {
+  .dsa-grid > *:hover { translate: 0 -4px; }
+}
+
+.dsa-foot { margin-top: 40px; text-align: center; }
+.dsa-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 30px;
+  border-radius: 9999px;
+  background: #24201d;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 10px 24px rgba(36, 32, 29, 0.16);
+  transition: background-color 200ms var(--ltf-ease), translate 200ms var(--ltf-ease), box-shadow 200ms var(--ltf-ease);
+}
+.dsa-cta:hover { background: #8f4152; translate: 0 -2px; box-shadow: 0 14px 28px rgba(143, 65, 82, 0.22); }
+
+/* ---------------- sympathy & quote: everyday palette ---------------- */
+.home-root.is-default .home-sym { padding-top: 72px; background: #fcf8f4; }
+.home-root.is-default .home-sym-glow-a { background: rgba(233, 195, 201, 0.22); }
+.home-root.is-default .home-sym-glow-b { background: rgba(232, 214, 182, 0.24); }
+.home-root.is-default .home-sym-deco.is-a { color: rgba(176, 86, 106, 0.18); }
+.home-root.is-default .home-sym-deco.is-c { color: rgba(176, 86, 106, 0.16); }
+.home-root.is-default .home-sym-pill,
+.home-root.is-default .home-sym-h2-sub,
+.home-root.is-default .home-sym-card-cta,
+.home-root.is-default .home-sym-btn.is-ghost svg { color: var(--dft-rose); }
+.home-root.is-default .home-sym-btn { background: var(--dft-rose); box-shadow: 0 6px 18px rgba(143, 65, 82, 0.18); }
+.home-root.is-default .home-sym-btn:hover { background: var(--dft-rose-deep); }
+.home-root.is-default .home-sym-btn.is-ghost { background: #ffffff; }
+.home-root.is-default .home-sym-btn.is-ghost:hover { background: #fdf6f5; border-color: var(--dft-rose); }
+
+.home-root.is-default .home-quote-glow-a { background: rgba(233, 195, 201, 0.2); }
+.home-root.is-default .home-quote-glow-b { background: rgba(232, 214, 182, 0.22); }
+.home-root.is-default .home-quote-h2-em { color: #a24f62; }
+.home-root.is-default .home-quote-card-accent { background: linear-gradient(to right, #e9c3c9, #c39a63, #b0566a); }
+
+@media (prefers-reduced-motion: reduce) {
+  .dsa-chip, .dsa-cta, .dsa-grid > * { transition: none; }
+  .dsa-grid > *:hover, .dsa-chip:hover, .dsa-cta:hover { translate: none; }
+}

@@ -15,12 +15,16 @@ import {
 } from 'lucide-react';
 
 import { useHomeTheme } from '../../theme/HomeThemeProvider.jsx';
+import { Fireworks } from './newyear/Fireworks.jsx';
+import { CelebrationLayer } from './newyear/CelebrationLayer.jsx';
+import { OutsideBalloons } from './newyear/OutsideBalloons.jsx';
 import { getCategoryProducts } from '../../api/catalog.js';
 import { shortPrice } from '../layout/useNavData.js';
 
 import {
   DEFAULT_HERO_IMAGES,
   HERO_IMAGES,
+  NEW_YEAR_HERO_SLIDES,
   ORIGINAL_HERO_SLIDES,
   SEASONAL_HERO_SLIDES,
 } from '../../data/heroSlides.js';
@@ -357,15 +361,32 @@ function useLiveFooters(slides) {
 }
 
 
+// New Year fireworks areas (fractions of the slide). Bursts near the heading are smaller and
+// softer so the copy stays readable; the floral composition (centre-right) is left clear.
+const NEW_YEAR_HERO_ZONES = [
+  { x0: 0.26, x1: 0.4, y0: 0.04, y1: 0.1, alpha: 0.6, scale: 0.72 }, // upper-left (right of the eyebrow, above the heading)
+  { x0: 0.4, x1: 0.55, y0: 0.08, y1: 0.22, alpha: 0.9, scale: 0.95 }, // upper-middle
+  { x0: 0.6, x1: 0.8, y0: 0.05, y1: 0.15, scale: 1.2 }, // upper-right
+  { x0: 0.84, x1: 0.96, y0: 0.1, y1: 0.32, scale: 1.25 }, // right background
+];
+// Mobile: the copy spans the whole slide, so bursts stay small and soft in the corners / right edge.
+const NEW_YEAR_HERO_MOBILE_ZONES = [
+  { x0: 0.05, x1: 0.16, y0: 0.03, y1: 0.07, alpha: 0.45, scale: 0.5 },
+  { x0: 0.74, x1: 0.94, y0: 0.03, y1: 0.09, alpha: 0.6, scale: 0.6 },
+  { x0: 0.88, x1: 0.96, y0: 0.55, y1: 0.72, alpha: 0.45, scale: 0.5 },
+]
+
 // =====================================================
 // HERO CAROUSEL
 // =====================================================
 
 export function HeroCarousel() {
-  const { effects, isChristmasTheme } = useHomeTheme();
+  const { effects, isChristmasTheme, isNewYearTheme } = useHomeTheme();
 
   const slides = isChristmasTheme
     ? (SEASONAL_HERO_SLIDES || [])
+    : isNewYearTheme
+      ? (NEW_YEAR_HERO_SLIDES || [])
     : (ORIGINAL_HERO_SLIDES || []).filter(
         (slide) => slide.id !== 'christmas'
       );
@@ -379,6 +400,8 @@ export function HeroCarousel() {
   const [stageWidth, setStageWidth] = useState(1440);
 
   const stageRef = useRef(null);
+  // New Year: the active slide's fireworks canvas exposes burstAt() for balloon / 2027 "pops"
+  const fireworksApi = useRef(null);
   const touchStartX = useRef(null);
   const animatingRef = useRef(false);
   const pendingMoves = useRef([]);
@@ -1019,6 +1042,32 @@ export function HeroCarousel() {
 
                 {effects.christmasLights && <ChristmasLights />}
 
+                {/* NEW YEAR: live fireworks behind the slide content (canvas z 3 < content z 5),
+                    spread across upper-left, upper-middle, upper-right and the right background.
+                    Only the visible slide runs a canvas. */}
+
+                {effects.fireworks && isNewYearSlide && isActive && !isClone && (
+                  <Fireworks
+                    className="nyh-fireworks"
+                    palette="celebration"
+                    blend="dual"
+                    density={1.15}
+                    glitter={40}
+                    startDelay={150}
+                    scale={1.7}
+                    rise={0.28}
+                    zones={NEW_YEAR_HERO_ZONES}
+                    mobileZones={NEW_YEAR_HERO_MOBILE_ZONES}
+                    api={fireworksApi}
+                  />
+                )}
+
+                {/* NEW YEAR: interactive balloons + flying year numerals (active New Year slide only) */}
+
+                {effects.fireworks && isNewYearSlide && isActive && !isClone && (
+                  <CelebrationLayer fireworksApi={fireworksApi} />
+                )}
+
                 {/* SLIDE CONTENT */}
 
                 <div className="ltf-hero-content">
@@ -1092,6 +1141,12 @@ export function HeroCarousel() {
           </button>
         )}
       </div>
+
+      {/* NEW YEAR: a few balloons joining from outside the slide (hero-clipped; New Year slides only) */}
+
+      {effects.fireworks && (
+        <OutsideBalloons active={Boolean(slides[activeRealIndex]?.id.startsWith('new-year'))} />
+      )}
 
       {/* SLIDE INDICATORS */}
 

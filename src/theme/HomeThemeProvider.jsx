@@ -1,13 +1,14 @@
 import { createContext, useContext, useMemo } from 'react';
 import { themes } from './themes.js';
-import { ACTIVE_HOME_THEME, HOME_THEME_ENABLED } from './themeConfig.js';
+import { ACTIVE_HOME_THEME } from './themeConfig.js';
 
 // Homepage-only seasonal theme (from the original site). Switch it in src/theme/themeConfig.js.
 const HomeThemeContext = createContext(null);
 
 export function HomeThemeProvider({ children }) {
   const theme = themes[ACTIVE_HOME_THEME] || themes.default;
-  const isChristmasTheme = HOME_THEME_ENABLED && ACTIVE_HOME_THEME === 'christmas';
+  const isChristmasTheme = ACTIVE_HOME_THEME === 'christmas';
+  const isNewYearTheme = ACTIVE_HOME_THEME === 'newyear';
 
   const value = useMemo(
     () => ({
@@ -15,10 +16,10 @@ export function HomeThemeProvider({ children }) {
       theme,
       colors: theme.colors,
       effects: theme.effects,
-      isEnabled: HOME_THEME_ENABLED,
       isChristmasTheme,
+      isNewYearTheme,
     }),
-    [theme, isChristmasTheme],
+    [theme, isChristmasTheme, isNewYearTheme],
   );
 
   return (

@@ -34,15 +34,23 @@ export const DEFAULT_IMAGE = {
 // 512×512 logo on a white background (Google: at least 112×112, crawlable, looks right on white).
 export const LOGO_URL = `${SITE_URL}/web-app-manifest-512x512.png`;
 
-// Official profiles linked from the site. (The Facebook link on the site is a share link, not a
-// profile URL, so it is not listed; add the page's canonical facebook.com URL here when known.)
-export const SAME_AS = ['https://www.instagram.com/letstalkflowers.ca/'];
+// Official profiles linked from the site's footer (canonical profile URLs, no tracking parameters).
+// (The Facebook link on the site is a share link, not a profile URL, so it is not listed; add the
+// page's canonical facebook.com URL here when known.)
+export const SAME_AS = [
+  'https://www.instagram.com/letstalkflowers.ca/',
+  'https://www.tiktok.com/@letstalkflower',
+  'https://www.youtube.com/@LTFCanada',
+];
 
-const HOME_TITLE = "Let's Talk Flowers | Fresh Flowers & Bouquets in Toronto, Canada";
+/** The same Google Maps link the Contact page uses for directions (one business location everywhere). */
+export const MAP_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(BUSINESS_INFO.address)}`;
+
+const HOME_TITLE = "Let's Talk Flowers | Florist & Flower Delivery in Toronto";
 const HOME_DESCRIPTION =
-  "Discover beautiful handcrafted bouquets, fresh flowers and thoughtful floral gifts at Let's Talk Flowers. Flower delivery across Toronto, Canada and the GTA.";
+  'Florist and flower shop at 803 Danforth Ave, Toronto. Handcrafted bouquets, roses and floral gifts with same-day flower delivery across Toronto & the GTA.';
 /** The home page's single <h1> (visually hidden; HomePage.jsx) and its no-JavaScript summary heading. */
-export const HOME_H1 = "Let's Talk Flowers — Fresh Flowers & Bouquets in Toronto";
+export const HOME_H1 = "Let's Talk Flowers — Florist & Flower Shop on Danforth Ave, Toronto";
 // The Delivery Areas page's single, visually hidden h1 (its visible heading is an h2).
 export const DELIVERY_H1 = 'Flower Delivery Areas & Times in Toronto & the GTA';
 const GENERIC_DESCRIPTION =
@@ -90,7 +98,10 @@ export const pathToSlug = (path) => String(path ?? '').replace(/^\/+|\/+$/g, '')
 const BUSINESS_ID = `${SITE_URL}/#business`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
 
-/** "803 Danforth Ave, Toronto, ON M4J 1L2, Canada" → PostalAddress (null if it can't be read). */
+/** The neighbourhood around the studio (803 Danforth Ave, Toronto's east end). */
+export const LOCAL_AREAS = ['Danforth Avenue, Toronto', 'East York, Toronto'];
+
+/** "803 Danforth Ave, Toronto, ON M4J 4N5, Canada" → PostalAddress (null if it can't be read). */
 export function parseAddress(address = BUSINESS_INFO.address) {
   const m = /^\s*([^,]+),\s*([^,]+),\s*([A-Z]{2})\s+([A-Z]\d[A-Z]\s?\d[A-Z]\d)\s*,\s*Canada\s*$/i.exec(address);
   if (!m) return null;
@@ -142,18 +153,27 @@ export function businessJsonLd() {
   const address = parseAddress();
   const hours = parseOpeningHours();
   const areas = [...new Set(DELIVERY_LOCATIONS.map((l) => l.city.replace(/\s*\(.*\)\s*/, '').trim()))];
+  const geo = BUSINESS_INFO.geo;
   return {
     '@type': 'Florist',
     '@id': BUSINESS_ID,
     name: SITE_NAME,
+    description: HOME_SUMMARY,
     url: `${SITE_URL}/`,
     logo: { '@type': 'ImageObject', url: LOGO_URL, width: 512, height: 512 },
     image: DEFAULT_IMAGE.url,
     telephone: phoneE164ish(BUSINESS_INFO.phone),
     email: BUSINESS_INFO.email,
     ...(address && { address }),
+    ...(Number.isFinite(geo?.latitude) &&
+      Number.isFinite(geo?.longitude) && { geo: { '@type': 'GeoCoordinates', latitude: geo.latitude, longitude: geo.longitude } }),
+    hasMap: MAP_URL,
     ...(hours.length && { openingHoursSpecification: hours }),
-    areaServed: areas.map((name) => ({ '@type': 'City', name })),
+    // The studio's own neighbourhood first, then the delivery cities (src/data/navigation.js).
+    areaServed: [
+      ...LOCAL_AREAS.map((name) => ({ '@type': 'Place', name })),
+      ...areas.map((name) => ({ '@type': 'City', name })),
+    ],
     currenciesAccepted: 'CAD',
     sameAs: SAME_AS,
   };
@@ -287,6 +307,10 @@ export const HOME_FAQ = [
     answer: `Let's Talk Flowers is a local flower shop and florist studio at ${BUSINESS_INFO.address}. It means fresh, hand-selected blooms designed by hand in the studio and delivered chilled in water — never shipped in cardboard boxes.`,
   },
   {
+    question: 'Where is your flower shop in Toronto?',
+    answer: `Our flower shop is at ${BUSINESS_INFO.address}, on Danforth Avenue in Toronto's east end, close to East York. You can visit the studio during opening hours, call ${BUSINESS_INFO.phone}, or order online for delivery across Toronto and the GTA.`,
+  },
+  {
     question: 'Do you offer same-day flower delivery in Toronto?',
     answer: 'Yes. Orders placed before 2:00 PM EST qualify for same-day hand delivery across Toronto and the Greater Toronto Area.',
   },
@@ -411,15 +435,14 @@ export const STATIC_PAGES = {
   },
   '/contact-us': {
     title: "Contact Let's Talk Flowers",
-    description: `Visit our flower studio at ${BUSINESS_INFO.address}, call ${BUSINESS_INFO.phone} or email ${BUSINESS_INFO.email}. Hours: ${BUSINESS_INFO.hours
-      .map((h) => `${h.days} ${h.time}`)
-      .join('; ')}.`,
+    // Kept under ~160 characters so the address and phone are never cut from the snippet.
+    description: `Visit our Danforth Avenue flower shop at ${BUSINESS_INFO.address} or call ${BUSINESS_INFO.phone}. Hours, directions and Toronto flower delivery.`,
     crumb: 'Contact & Visit Us',
   },
   '/delivery-areas': {
     title: 'Delivery Areas',
     description:
-      "Flower delivery from our Danforth Ave studio across Toronto and the GTA, including North York, Scarborough, Etobicoke, Mississauga, Markham, Vaughan, Richmond Hill, Oakville and Brampton. Delivery fees are calculated at checkout.",
+      "Flower delivery from our Danforth Ave studio across Toronto and the GTA, including East York, North York, Scarborough, Etobicoke, Mississauga, Markham, Vaughan, Richmond Hill, Oakville and Brampton. Delivery fees are calculated at checkout.",
     crumb: 'Delivery Price & Time',
   },
   '/events': {
@@ -449,7 +472,16 @@ export function staticPageMeta(path) {
     description: p.description,
     path,
     crumbs: [{ name: p.crumb }],
-    fallback: { title: p.title, text: p.description, links: [{ label: 'Home', path: '/' }, { label: 'Shop all flowers', path: '/shop-all' }] },
+    fallback: {
+      title: p.title,
+      text: p.description,
+      links: [
+        { label: 'Home', path: '/' },
+        { label: 'Shop all flowers', path: '/shop-all' },
+        { label: 'Flower delivery areas in Toronto & the GTA', path: '/delivery-areas' },
+        { label: 'Visit our Danforth Ave flower shop', path: '/contact-us' },
+      ].filter((l) => canonicalPath(l.path) !== canonicalPath(path)),
+    },
   });
 }
 
@@ -524,6 +556,25 @@ export const notFoundMeta = (path) =>
   });
 
 /**
+ * <title> text for the main shopping pages, phrased the way people search locally (one place name
+ * per title, no keyword lists). Pages not listed keep their category name. Used by categoryMeta()
+ * (server HTML) and by PageTitle in CategoryPage / OccasionRedesign, so both always agree.
+ */
+export const CATEGORY_TITLES = {
+  'shop-all': 'Shop All Flowers & Bouquets in Toronto',
+  birthday: 'Birthday Flowers Toronto',
+  anniversary: 'Anniversary Flowers Toronto',
+  romance: 'Romantic Rose Bouquets Toronto',
+  valentines: 'Love & Valentine’s Flowers Toronto',
+  weddings: 'Wedding Flowers Toronto',
+  'sympathy-funerals': 'Sympathy & Funeral Flowers Toronto',
+  'christmas-holidays': 'Christmas Flowers Toronto',
+};
+
+/** The <title> text (before " | Let's Talk Flowers") of the category page at `path`. */
+export const categoryTitle = (path, name) => CATEGORY_TITLES[pathToSlug(path)] || name || SITE_NAME;
+
+/**
  * Category listing pages (/birthday, /occasions, /funerals/baskets …).
  * @param {string} path  app path without slashes ('birthday', 'funerals/baskets')
  * @param {{name?:string, description?:string, seo?:{pageTitle?:string, metaDescription?:string}}|null} [live]
@@ -556,7 +607,7 @@ export function categoryMeta(path, live = null, products = []) {
   // The meta description prefers the one set in BigCommerce Admin (Category › SEO).
   const seoDescription = live?.seo?.metaDescription?.trim();
   const liveDescription = cleanDescription(String(live?.description ?? '').replace(/<[^>]*>/g, ' '));
-  const title = name || SITE_NAME;
+  const title = categoryTitle(slug, name);
   const description =
     seoDescription ||
     [

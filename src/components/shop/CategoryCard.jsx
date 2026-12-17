@@ -104,6 +104,31 @@ function Bow() {
   );
 }
 
+// New Year decoration: a gilded starburst rosette in place of the Christmas bow.
+function GoldRosette() {
+  const rays = Array.from({ length: 12 }, (_, i) => i);
+  return (
+    <svg aria-hidden="true" viewBox="-20 -20 40 40" className="cc-bow cc-rosette">
+      <defs>
+        <radialGradient id="cc-rosette-gold" cx="40%" cy="35%" r="70%">
+          <stop offset="0" stopColor="#FFF3CF" />
+          <stop offset="0.55" stopColor="#DDB45C" />
+          <stop offset="1" stopColor="#9C7428" />
+        </radialGradient>
+      </defs>
+      {rays.map((i) => {
+        const a = (i / rays.length) * Math.PI * 2;
+        const r = i % 2 ? 13 : 18;
+        return (
+          <line key={i} x1="0" y1="0" x2={Math.cos(a) * r} y2={Math.sin(a) * r} stroke="#D7AE55" strokeWidth={i % 2 ? 1.2 : 1.8} strokeLinecap="round" />
+        );
+      })}
+      <circle r="8" fill="url(#cc-rosette-gold)" stroke="#FFF6DA" strokeWidth="1" />
+      <path d="M0 -4.6 L1.3 -1.4 L4.6 -1.3 L2 0.8 L2.9 4.2 L0 2.3 L-2.9 4.2 L-2 0.8 L-4.6 -1.3 L-1.3 -1.4 Z" fill="#FFF8E4" />
+    </svg>
+  );
+}
+
 function Sparkles() {
   return (
     <>
@@ -123,15 +148,23 @@ function TagBadge({ children }) {
   );
 }
 
-export function CategoryCard({ item, to }) {
+/**
+ * `festive="newyear"` swaps the seasonal trim (gold rosette, no snow cap, gold accent line)
+ * for the New Year homepage; `festive="plain"` removes it (Default homepage). The card's size,
+ * image, link and badge are unchanged.
+ */
+export function CategoryCard({ item, to, festive }) {
   useXmasStyles();
+  const isNewYear = festive === 'newyear';
+  // `festive="plain"`: the everyday (Default theme) card with no seasonal trim at all.
+  const isPlain = festive === 'plain';
 
   return (
-    <Link to={to} className="ltf group cc-card">
+    <Link to={to} className={`ltf group cc-card${isNewYear ? ' is-ny' : ''}${isPlain ? ' is-plain' : ''}`}>
       <div className="cc-box">
-        <Bow />
+        {isNewYear ? <GoldRosette /> : !isPlain && <Bow />}
         <div className="cc-box-inner">
-          <SnowCap />
+          {!isNewYear && !isPlain && <SnowCap />}
           {item.badge && <TagBadge>{item.badge}</TagBadge>}
           <SafeImage src={item.image} alt={item.imageAlt || item.name} wrapperClassName="cc-img-wrap" className="cc-img" />
           <Sparkles />
@@ -139,7 +172,10 @@ export function CategoryCard({ item, to }) {
       </div>
 
       <h3 className="cc-title">{item.name}</h3>
-      <span aria-hidden="true" className="xmas-candy cc-candy" />
+      <span
+        aria-hidden="true"
+        className={isNewYear ? 'cc-candy cc-goldline' : isPlain ? 'cc-candy cc-blushline' : 'xmas-candy cc-candy'}
+      />
     </Link>
   );
 }

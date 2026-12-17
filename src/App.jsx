@@ -37,6 +37,7 @@ const BlogPostPage = lazy(() => import('./pages/BlogPostPage.jsx'));
 const FlowerGalleryPage = lazy(
   () => import('./pages/FlowerGalleryPage.jsx')
 );
+const OccasionLandingPage = lazy(() => import('./pages/OccasionLandingPage.jsx'));
 /** First-visit loader from the original site: shown until the page has loaded and painted. */
 function useInitialBoot() {
   const [booting, setBooting] = useState(true);
@@ -106,6 +107,13 @@ export default function App() {
             <Route path="/policies/:slug" element={<PolicyPage />} />
             <Route path="/blog" element={<BlogPage />} />
             <Route path="/blog/:slug" element={<BlogPostPage />} />
+            <Route path="/birthday" element={<OccasionLandingPage occasion="birthday" />} />
+            <Route path="/weddings" element={<OccasionLandingPage occasion="wedding" />} />
+            <Route path="/valentines" element={<OccasionLandingPage occasion="love" />} />
+            <Route path="/sympathy-funerals" element={<OccasionLandingPage occasion="sympathy" />} />
+            <Route path="/romance" element={<OccasionLandingPage occasion="romance" />} />
+            <Route path="/anniversary" element={<OccasionLandingPage occasion="anniversary" />} />
+            <Route path="/new-baby" element={<OccasionLandingPage occasion="newBaby" />} />
             {/* Category pages: /birthday, /occasions … and any other BigCommerce category URL */}
             <Route path="/:category" element={<CategoryPage />} />
             <Route path="/:category/:sub" element={<CategoryPage />} />

@@ -5,7 +5,15 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  CATEGORY_TITLES,
   DELIVERY_H1,
+  LOCAL_AREAS,
+  MAP_URL,
+  SAME_AS,
+  STATIC_PAGES,
+  businessJsonLd,
+  categoryTitle,
+  staticPageMeta,
   SITE_URL,
   breadcrumbJsonLd,
   canonicalPath,
@@ -89,7 +97,7 @@ test('business details are read from src/data/site.js without guessing', () => {
     streetAddress: '803 Danforth Ave',
     addressLocality: 'Toronto',
     addressRegion: 'ON',
-    postalCode: 'M4J 1L2',
+    postalCode: 'M4J 4N5',
     addressCountry: 'CA',
   });
   assert.deepEqual(parseOpeningHours(), [
@@ -180,7 +188,8 @@ test('JSON-LD text cannot close its script element', () => {
 });
 
 test('titles match the pages’ own PageTitle; unknown policy slugs point at the page they show', () => {
-  assert.equal(categoryMeta('birthday', { name: 'Birthday' }).title, "Birthday | Let's Talk Flowers");
+  assert.equal(categoryMeta('birthday', { name: 'Birthday' }).title, "Birthday Flowers Toronto | Let's Talk Flowers");
+  assert.equal(categoryMeta('new-baby', { name: 'New Baby' }).title, "New Baby | Let's Talk Flowers", 'pages without a local title keep their name');
   assert.equal(policyMeta('faqs').path, '/policies/faqs');
   assert.equal(policyMeta('nope').path, '/policies/delivery-information');
   const meta = productMeta({ name: 'MI AMOR', slug: 'mi-amor', price: 80, currency: 'CAD', inStock: true, image: null, images: [], description: '', categories: [] });
@@ -262,7 +271,7 @@ test('categories: live BigCommerce categories, app group pages, and product link
   const res = await page('/birthday', bigcommerce({ '/birthday/': birthday }));
   assert.equal(res.status, 200);
   const html = await res.text();
-  assert.equal(titleOf(html), 'Birthday | Let&#39;s Talk Flowers');
+  assert.equal(titleOf(html), 'Birthday Flowers Toronto | Let&#39;s Talk Flowers');
   assert.match(html, /<a href="\/product\/mi-amor">MI AMOR<\/a>/);
   for (const group of ['/occasions', '/holidays', '/sympathy-funerals', '/shop-all']) {
     assert.equal((await page(group, bigcommerce({}))).status, 200, group);
@@ -418,4 +427,89 @@ test('robots.txt blocks GPTBot (AI training) from the whole site but keeps OAI-S
   assert.deepEqual(groups.get('gptbot'), ['disallow: /']);
   assert.ok(!groups.has('oai-searchbot'));
   assert.ok(groups.get('*').includes('allow: /'));
+});
+
+// ---------------------------------------------------------------------------------------------
+// Local business (Google Maps relevance): one consistent name, address, phone and location
+
+test('Florist JSON-LD carries the Google Business Profile NAP, map pin, hours and official profiles', async () => {
+  const { BUSINESS_INFO } = await import('../src/data/site.js');
+  const b = businessJsonLd();
+  assert.equal(b['@type'], 'Florist');
+  assert.equal(b.name, "Let's Talk Flowers");
+  assert.equal(b.url, 'https://www.letstalkflowers.ca/');
+  assert.equal(b.telephone, '+1-437-247-2958');
+  assert.deepEqual(b.address, {
+    '@type': 'PostalAddress',
+    streetAddress: '803 Danforth Ave',
+    addressLocality: 'Toronto',
+    addressRegion: 'ON',
+    postalCode: 'M4J 4N5',
+    addressCountry: 'CA',
+  });
+  assert.equal(b.geo['@type'], 'GeoCoordinates');
+  assert.equal(b.geo.latitude, BUSINESS_INFO.geo.latitude);
+  assert.equal(b.geo.longitude, BUSINESS_INFO.geo.longitude);
+  // The pin is on Danforth Ave in Toronto's east end (guards against a swapped or mistyped value).
+  assert.ok(b.geo.latitude > 43.67 && b.geo.latitude < 43.69 && b.geo.longitude > -79.35 && b.geo.longitude < -79.33);
+  assert.equal(b.hasMap, MAP_URL);
+  assert.ok(MAP_URL.includes(encodeURIComponent(BUSINESS_INFO.address)));
+  assert.equal(b.openingHoursSpecification.length, 2);
+  assert.deepEqual(b.sameAs, SAME_AS);
+  for (const url of b.sameAs) {
+    assert.match(url, /^https:\/\/www\.(instagram|tiktok|youtube)\.com\/[^?#]+$/, 'canonical profile URLs only');
+  }
+  const areaNames = b.areaServed.map((a) => a.name);
+  for (const area of LOCAL_AREAS) assert.ok(areaNames.includes(area), area);
+  assert.ok(areaNames.includes('Toronto'));
+  assert.equal(b.aggregateRating, undefined, 'no invented ratings');
+  assert.equal(b.review, undefined, 'no invented reviews');
+});
+
+test('the address is the same everywhere it is published (site data, JSON-LD, llms.txt)', async () => {
+  const { BUSINESS_INFO } = await import('../src/data/site.js');
+  assert.equal(BUSINESS_INFO.address, '803 Danforth Ave, Toronto, ON M4J 4N5, Canada');
+  const llms = readFileSync('public/llms.txt', 'utf8');
+  assert.ok(llms.includes(BUSINESS_INFO.address.replace(', Canada', '')), 'llms.txt address');
+  assert.ok(llms.includes(BUSINESS_INFO.phone), 'llms.txt phone');
+  assert.ok(!/M4J 1L2/.test(llms), 'no old postal code in llms.txt');
+  assert.ok(staticPageMeta('/contact-us').description.includes(BUSINESS_INFO.address));
+  assert.ok(staticPageMeta('/contact-us').description.length <= 160, 'contact snippet keeps the full address and phone');
+});
+
+test('home page targets local florist searches without keyword stuffing', () => {
+  const meta = homeMeta();
+  assert.equal(meta.title, "Let's Talk Flowers | Florist & Flower Delivery in Toronto");
+  assert.ok(meta.title.length <= 60);
+  assert.ok(meta.description.length <= 160);
+  assert.match(meta.description, /Danforth Ave, Toronto/);
+  const faq = meta.jsonLd['@graph'].find((n) => n['@type'] === 'FAQPage');
+  assert.ok(faq.mainEntity.some((q) => q.name === 'Where is your flower shop in Toronto?'));
+  assert.match(meta.fallback.html, /Where is your flower shop in Toronto\?/, 'the FAQ is also in the page HTML');
+  // "Toronto" at most once in the title, at most twice in the description.
+  assert.ok((meta.title.match(/Toronto/g) ?? []).length <= 1);
+  assert.ok((meta.description.match(/Toronto/g) ?? []).length <= 2);
+});
+
+test('local category titles: one place name each, same text for the server and the page', () => {
+  for (const [slug, title] of Object.entries(CATEGORY_TITLES)) {
+    assert.equal((title.match(/Toronto/g) ?? []).length, 1, slug);
+    assert.equal(categoryMeta(slug, { name: 'Anything' }).title, `${title} | Let's Talk Flowers`, slug);
+    assert.equal(categoryTitle(`/${slug}/`, 'x'), title, 'slashes are ignored');
+  }
+  assert.equal(categoryTitle('easter', 'Easter'), 'Easter');
+});
+
+test('info pages link to the delivery and location pages for crawlers without JavaScript', () => {
+  for (const path of Object.keys(STATIC_PAGES)) {
+    const links = staticPageMeta(path).fallback.links.map((l) => l.path);
+    assert.ok(!links.includes(path), `${path} does not link to itself`);
+    if (path !== '/delivery-areas') assert.ok(links.includes('/delivery-areas'), path);
+    if (path !== '/contact-us') assert.ok(links.includes('/contact-us'), path);
+  }
+});
+
+test('no static sitemap.xml shadows the live one (canonical www URLs with products and posts)', async () => {
+  const { existsSync } = await import('node:fs');
+  assert.equal(existsSync('public/sitemap.xml'), false);
 });

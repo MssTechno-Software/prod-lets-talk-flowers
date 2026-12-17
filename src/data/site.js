@@ -4,8 +4,15 @@
 export const BUSINESS_INFO = {
   brandName: "Let's Talk Flowers",
   website: 'https://letstalkflowers.ca',
-  address: '803 Danforth Ave, Toronto, ON M4J 1L2, Canada',
+  // Must match the verified Google Business Profile exactly (name, address, phone = "NAP").
+  address: '803 Danforth Ave, Toronto, ON M4J 4N5, Canada',
   street: '803 Danforth Ave',
+  // Map pin of the shop (structured data only). Source: the "Let's Talk Flowers" florist entry on
+  // OpenStreetMap at 803 Danforth Ave. Replace with the Google Business Profile pin if it differs.
+  geo: { latitude: 43.67945, longitude: -79.34143 },
+  // "Write a review" link of the verified Google Business Profile (from the profile's review QR
+  // code; tracking parameters removed). Leave empty to hide the review button.
+  googleReviewUrl: 'https://g.page/r/CXQxaEtC03asEBM/review',
   phone: '+1 (437) 247-2958',
   phoneHref: 'tel:+14372472958',
   email: 'info@letstalkflowers.ca',

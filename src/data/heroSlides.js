@@ -258,6 +258,40 @@ export const SEASONAL_HERO_SLIDES = [
   },
 ];
 
+// =====================================================
+// NEW YEAR THEME — fireworks celebration hero
+// Same layout and CTA destinations as the New Year slides above; celebration copy.
+// =====================================================
+
+export const NEW_YEAR_HERO_SLIDES = [
+  {
+    id: 'new-year',
+    image: 'heroNewYearBouquet',
+    eyebrow: 'NEW YEAR’S EVE · CELEBRATE IN BLOOM',
+    heading: 'Ring In The New Year, Beautifully',
+    description:
+      'Champagne-toned roses, luminous lilies and celebration-ready centrepieces, hand-crafted at 803 Danforth Ave and delivered across Toronto & the GTA.',
+    cta: 'Explore New Year Flowers',
+    to: '/shop-all',
+    footerNote: 'Midnight-Ready Centrepieces · Same-Day Toronto & GTA Delivery',
+  },
+
+  {
+    id: 'new-year-celebration',
+    image: 'heroNewYearCleanBanner',
+    eyebrow: 'A TOAST TO FRESH BEGINNINGS',
+    heading: 'Let Every New Beginning Bloom',
+    description:
+      'Raise a glass to the year ahead with timeless flowers, thoughtful floral gifts and a sparkle of celebration for everyone you love.',
+    cta: 'Shop New Year Collection',
+    to: '/shop-all',
+    footerNote: 'Champagne Golds · Ivory Blooms · Hand-Tied Daily',
+  },
+
+  // The existing Love & Romance slides, unchanged (same objects as the seasonal carousel).
+  ...SEASONAL_HERO_SLIDES.filter((slide) => slide.id === 'valentines' || slide.id === 'just-because'),
+];
+
 
 // =====================================================
 // THEME-OFF IMAGE MAPPING

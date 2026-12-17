@@ -5,6 +5,4 @@
 // false = normal homepage theme, regular hero and best-seller products.
 // =====================================================
 
-export const HOME_THEME_ENABLED =  true;
-
-export const ACTIVE_HOME_THEME = HOME_THEME_ENABLED ? "christmas" : "default";
+export { ACTIVE_HOME_THEME } from '../config/websiteConfig.js';

@@ -1,0 +1,764 @@
+/* =====================================================================
+   NEW YEAR HOMEPAGE THEME — champagne gold, ivory and warm cream.
+   Every rule here is scoped to New Year-only classes (nyh-, nys-, nyb-, nyi-, ny-hpc-, .is-ny,
+   .home-root.is-newyear), so the Christmas and default homepages are unaffected.
+   Fonts: --ltf-font-serif (site serif) + 'Great Vibes' (loaded by the product carousel heading).
+   ===================================================================== */
+
+.ny-fireworks-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+
+@keyframes nyTwinkle { 0%, 100% { opacity: 0.35; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.12); } }
+@keyframes nyShimmer { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+
+/* ---------------- 1. Hero: live fireworks (canvas sits under the slide copy) ---------------- */
+.nyh-fireworks { z-index: 3; }
+.home-root.is-newyear .ltf-hero { background: #fbf6ec; }
+.home-root.is-newyear .ltf-hero-dot:hover { background: #dcbd78; }
+.home-root.is-newyear .ltf-hero-dot.is-active { background: #b98b38; box-shadow: 0 0 10px rgba(185, 139, 56, 0.45); }
+
+/* ---------------- 2. The Midnight Bloom Atelier (replaces Santa's Flower Workshop) ---------------- */
+.nys-section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 56px 0 64px;
+  background:
+    radial-gradient(circle at 10% 16%, rgba(226, 186, 104, 0.16), transparent 32%),
+    radial-gradient(circle at 92% 70%, rgba(232, 180, 166, 0.12), transparent 34%),
+    linear-gradient(180deg, #fcf8ef 0%, #f7eedd 50%, #fcf8ef 100%);
+}
+.nys-confetti { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.nys-confetto {
+  position: absolute;
+  top: -4%;
+  border-radius: 1.5px;
+  opacity: 0;
+  animation: nysFall linear infinite;
+  animation-play-state: var(--nys-state, paused);
+}
+@keyframes nysFall {
+  0% { top: -4%; opacity: 0; transform: translateX(0) rotate(0deg); }
+  8% { opacity: var(--o); }
+  92% { opacity: var(--o); }
+  100% { top: 104%; opacity: 0; transform: translateX(var(--dx)) rotate(var(--spin)); }
+}
+
+.nys-strands { position: absolute; top: 0; left: 0; right: 0; height: 130px; z-index: 1; pointer-events: none; }
+.nys-strand {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 0;
+  animation: nysSway 5.5s ease-in-out infinite alternate;
+  animation-play-state: var(--nys-state, paused);
+}
+.nys-strand-line { display: block; width: 1px; background: linear-gradient(#efd9a0, #b98b38); }
+.nys-strand-charm {
+  display: block;
+  margin-top: -3px;
+  line-height: 0;
+  filter: drop-shadow(0 3px 5px rgba(120, 85, 25, 0.32));
+  animation: nysGlint 3.2s ease-in-out infinite;
+  animation-play-state: var(--nys-state, paused);
+}
+@keyframes nysSway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes nysGlint { 0%, 100% { filter: drop-shadow(0 3px 5px rgba(120, 85, 25, 0.32)) brightness(1); } 50% { filter: drop-shadow(0 0 10px rgba(240, 205, 120, 0.85)) brightness(1.18); } }
+
+.nys-container { position: relative; z-index: 2; max-width: 1400px; margin: 0 auto; padding: 0 16px; }
+.nys-header { max-width: 700px; margin: 0 auto 30px; text-align: center; }
+.ltf .nys-logo {
+  height: 48px;
+  width: auto;
+  max-width: none;
+  margin: 0 auto 12px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(90, 60, 25, 0.18));
+}
+.nys-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 10px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #8a6a2d;
+}
+.nys-kicker-line { width: 32px; height: 1px; background: linear-gradient(90deg, transparent, #c9a04a); }
+.nys-kicker-line:last-child { background: linear-gradient(90deg, #c9a04a, transparent); }
+.nys-title {
+  margin: 0;
+  font-family: var(--ltf-font-serif);
+  font-size: clamp(34px, 5.4vw, 60px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: #2b2319;
+}
+.nys-title em {
+  font-family: 'Great Vibes', var(--ltf-font-serif), cursive;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 1.22em;
+  padding: 0 0.08em;
+  background: linear-gradient(100deg, #a87b27 0%, #e9c877 40%, #b98b38 60%, #e9c877 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: nyShimmer 9s linear infinite;
+  animation-play-state: var(--nys-state, paused);
+}
+.nys-divider { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 14px 0; }
+.nys-divider-line { width: 72px; height: 1px; }
+.nys-divider-line.is-left { background: linear-gradient(to right, transparent, #c9a04a); }
+.nys-divider-line.is-right { background: linear-gradient(to left, transparent, #c9a04a); }
+.nys-intro { margin: 0 auto; max-width: 600px; font-size: 15px; line-height: 1.7; color: #5f574c; }
+
+.nys-frame {
+  padding: 3px;
+  border-radius: 30px;
+  background: linear-gradient(135deg, #f6e3b0 0%, #c9a04a 35%, #f6e3b0 55%, #b98b38 100%);
+  box-shadow: 0 30px 60px rgba(60, 40, 15, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+}
+/* the one added detail: a soft champagne light that travels slowly around the gilded frame */
+.nys-frame { position: relative; isolation: isolate; overflow: hidden; }
+.nys-frame::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 50%;
+  width: 160%;
+  aspect-ratio: 1;
+  pointer-events: none;
+  background: conic-gradient(from 0deg, transparent 0deg, transparent 300deg, rgba(255, 248, 225, 0.95) 336deg, #fffdf4 348deg, transparent 360deg);
+  transform: translate(-50%, -50%) rotate(0deg);
+  animation: nysFrameLight 9s linear infinite;
+  animation-play-state: var(--nys-state, paused);
+}
+@keyframes nysFrameLight { to { transform: translate(-50%, -50%) rotate(360deg); } }
+.nys-stage {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 27px;
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 108%, rgba(233, 190, 110, 0.34), transparent 62%),
+    radial-gradient(ellipse 60% 50% at 50% -6%, rgba(118, 76, 118, 0.38), transparent 70%),
+    linear-gradient(180deg, #120f1c 0%, #221a2c 46%, #382828 100%);
+}
+.nys-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.75;
+  background-image:
+    radial-gradient(1.2px 1.2px at 8% 14%, #fff8e6 50%, transparent 51%),
+    radial-gradient(1px 1px at 19% 34%, #fff 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 31% 9%, #ffe9b0 50%, transparent 51%),
+    radial-gradient(1px 1px at 44% 27%, #fff 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 57% 12%, #fff8e6 50%, transparent 51%),
+    radial-gradient(1px 1px at 68% 31%, #fff 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 79% 8%, #ffe9b0 50%, transparent 51%),
+    radial-gradient(1px 1px at 91% 24%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 96% 44%, #fff8e6 50%, transparent 51%),
+    radial-gradient(1px 1px at 3% 46%, #fff 50%, transparent 51%);
+  animation: nysStars 5s ease-in-out infinite alternate;
+  animation-play-state: var(--nys-state, paused);
+}
+@keyframes nysStars { from { opacity: 0.45; } to { opacity: 0.85; } }
+.nys-fireworks { z-index: 1; }
+.nys-skyglow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  height: 38%;
+  pointer-events: none;
+  background: linear-gradient(0deg, rgba(42, 28, 20, 0.7), transparent);
+}
+
+.nys-collage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(8px, 2.4vw, 34px);
+  padding: clamp(118px, 15vw, 168px) 16px clamp(78px, 8vw, 96px);
+}
+.nys-portrait { margin: 0; display: flex; flex-direction: column; align-items: center; }
+.nys-portrait.is-left,
+.nys-portrait.is-right { width: clamp(92px, 19vw, 232px); }
+.nys-portrait.is-center { width: clamp(130px, 27vw, 330px); }
+.nys-portrait.is-left { animation: nysFloat 7s ease-in-out infinite; animation-play-state: var(--nys-state, paused); }
+.nys-portrait.is-right { animation: nysFloat 7s ease-in-out -3.5s infinite; animation-play-state: var(--nys-state, paused); }
+@keyframes nysFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.nys-arch {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4.1;
+  overflow: hidden;
+  border-radius: 999px 999px 18px 18px;
+  border: 2px solid rgba(240, 214, 150, 0.92);
+  box-shadow:
+    0 0 0 6px rgba(240, 214, 150, 0.12),
+    0 24px 50px rgba(0, 0, 0, 0.45),
+    0 0 70px rgba(233, 190, 110, 0.24);
+}
+.nys-portrait.is-center .nys-arch { aspect-ratio: 3 / 3.9; }
+.nys-arch-img { width: 100%; height: 100%; background: #2a2026; }
+.ltf .nys-arch-img-el { width: 100%; height: 100%; object-fit: cover; }
+.nys-portrait.is-center .nys-arch-img-el { object-position: 70% 58%; }
+.nys-portrait.is-left .nys-arch-img-el { object-position: 50% 45%; }
+.nys-arch-sheen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 244, 214, 0.42), transparent);
+  transform: translateX(-140%) skewX(-16deg);
+  animation: nysSheen 7s ease-in-out infinite;
+  animation-play-state: var(--nys-state, paused);
+}
+.nys-portrait.is-left .nys-arch-sheen { animation-delay: -2.3s; }
+.nys-portrait.is-right .nys-arch-sheen { animation-delay: -4.6s; }
+@keyframes nysSheen { 0%, 62% { transform: translateX(-140%) skewX(-16deg); } 82%, 100% { transform: translateX(320%) skewX(-16deg); } }
+.nys-portrait-label {
+  margin-top: 12px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #ecd291;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+/* gilded clock */
+.nys-clock { position: absolute; z-index: 3; top: 26px; left: 30px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.nys-clock-svg { width: clamp(64px, 9vw, 108px); height: auto; overflow: visible; filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.45)); }
+.nys-clock-xii { font: 600 9px var(--ltf-font-serif); fill: #9c7428; letter-spacing: 0.06em; }
+.nys-clock-minute,
+.nys-clock-hour,
+.nys-clock-glow { transform-box: view-box; transform-origin: 60px 60px; animation-play-state: var(--nys-state, paused); }
+.nys-clock-minute { animation: nysMinute 10s cubic-bezier(0.6, 0, 0.2, 1) infinite; animation-play-state: var(--nys-state, paused); }
+.nys-clock-hour { animation: nysHour 10s cubic-bezier(0.6, 0, 0.2, 1) infinite; animation-play-state: var(--nys-state, paused); }
+.nys-clock-glow { opacity: 0; animation: nysChime 10s ease-out infinite; animation-play-state: var(--nys-state, paused); }
+@keyframes nysMinute { 0% { transform: rotate(-30deg); } 55%, 100% { transform: rotate(0deg); } }
+@keyframes nysHour { 0% { transform: rotate(-2.5deg); } 55%, 100% { transform: rotate(0deg); } }
+@keyframes nysChime {
+  0%, 54% { opacity: 0; transform: scale(0.9); }
+  60% { opacity: 0.6; transform: scale(1.06); }
+  85%, 100% { opacity: 0; transform: scale(1.18); }
+}
+.nys-clock-caption {
+  font-family: 'Great Vibes', var(--ltf-font-serif), cursive;
+  font-size: clamp(17px, 2vw, 24px);
+  line-height: 1;
+  color: #f3dc9f;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+.nys-clock-caption strong { font-family: var(--ltf-font-serif); font-size: 0.82em; font-weight: 600; letter-spacing: 0.05em; }
+
+/* champagne toast */
+.nys-toast { position: absolute; z-index: 3; top: 24px; right: 26px; width: clamp(82px, 12vw, 150px); }
+.nys-toast-svg { width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45)); }
+.nys-coupe { transform-box: view-box; animation-duration: 4.6s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-play-state: var(--nys-state, paused); }
+.nys-coupe.is-left { transform-origin: 34px 70px; animation-name: nysClinkL; }
+.nys-coupe.is-right { transform-origin: 86px 70px; animation-name: nysClinkR; }
+@keyframes nysClinkL { 0%, 100% { transform: rotate(-7deg); } 40%, 56% { transform: rotate(9deg); } }
+@keyframes nysClinkR { 0%, 100% { transform: rotate(7deg); } 40%, 56% { transform: rotate(-9deg); } }
+.nys-clink { transform-box: view-box; transform-origin: 60px 12px; opacity: 0; animation: nysSpark 4.6s ease-out infinite; animation-play-state: var(--nys-state, paused); }
+@keyframes nysSpark { 0%, 38% { opacity: 0; transform: scale(0.3); } 46% { opacity: 1; transform: scale(1.35); } 62%, 100% { opacity: 0; transform: scale(0.8); } }
+.nys-bubble { fill: #fff4d3; opacity: 0; animation: nysBubble 2.6s ease-in infinite; animation-play-state: var(--nys-state, paused); }
+@keyframes nysBubble { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: 0.9; } 100% { opacity: 0; transform: translateY(-24px); } }
+
+/* 11:59 · 12:00 · 12:01 ritual */
+.nys-ritual {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 20px;
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 5px;
+  list-style: none;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  border: 1px solid rgba(240, 214, 150, 0.35);
+  background: rgba(20, 14, 24, 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.nys-ritual-step {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  color: #e9ddc0;
+  white-space: nowrap;
+  animation: nysStep 9s linear infinite;
+  animation-play-state: var(--nys-state, paused);
+}
+.nys-ritual-step.is-2 { animation-delay: -6s; }
+.nys-ritual-step.is-3 { animation-delay: -3s; }
+@keyframes nysStep {
+  0%, 30% { background-color: #e2be6a; color: #2b2016; }
+  33.4%, 100% { background-color: rgba(226, 190, 106, 0); color: #e9ddc0; }
+}
+.nys-ritual-time { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
+.nys-ritual-label { font-size: 10px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; }
+
+/* Love & Romance products (same 2 / 3 / 4-per-row grid as the Christmas Bouquets) */
+.nys-products { margin-top: 44px; }
+.nys-products-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.nys-products-kicker { margin: 0 0 4px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: #a8766a; }
+.nys-products-title { margin: 0; font-family: var(--ltf-font-serif); font-size: clamp(26px, 3vw, 34px); font-weight: 600; color: #2b2319; }
+.nys-products-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #8a6a2d;
+  white-space: nowrap;
+  transition: color 150ms ease;
+}
+.nys-products-link:hover { color: #5e4718; }
+.nys-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+.nys-item { width: calc(50% - 0.5rem); min-width: 0; }
+.nys-center { text-align: center; padding: 12px 0; }
+.nys-empty-note { margin: 0 0 14px; color: #6b6258; font-size: 14px; }
+.nys-browse-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  color: #fffdf5;
+  font-weight: 700;
+  font-size: 14px;
+  background: linear-gradient(135deg, #b58a35, #80601e);
+}
+
+@media (min-width: 768px) {
+  .nys-grid { gap: 1.25rem; }
+  .nys-item { width: calc(33.333% - 0.84rem); }
+}
+@media (min-width: 1024px) {
+  .nys-section { padding: 72px 0 80px; }
+  .nys-item { width: calc(25% - 0.95rem); }
+  .ltf .nys-logo { height: 64px; }
+}
+@media (max-width: 639px) {
+  .nys-strand:nth-child(1), .nys-strand:nth-child(6) { display: none; }
+  .nys-clock { top: 14px; left: 14px; }
+  .nys-toast { top: 14px; right: 12px; }
+  .nys-collage { gap: 8px; padding-left: 8px; padding-right: 8px; }
+  .nys-portrait.is-left, .nys-portrait.is-right { width: 24vw; }
+  .nys-portrait.is-center { width: 34vw; }
+  .nys-portrait-label { font-size: 8px; letter-spacing: 0.14em; margin-top: 8px; }
+  .nys-ritual { bottom: 14px; gap: 2px; padding: 4px; }
+  .nys-ritual-step { gap: 4px; padding: 5px 8px; }
+  .nys-ritual-time { font-size: 9.5px; }
+  .nys-ritual-label { font-size: 8.5px; letter-spacing: 0.1em; }
+  .nys-products-head { flex-direction: column; align-items: flex-start; }
+}
+
+/* ---------------- 3. New Year backdrop (Shop By Occasion · Best Sellers & Summer) ---------------- */
+.nyb-section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 8% 42%, rgba(226, 186, 104, 0.13), transparent 32%),
+    radial-gradient(circle at 92% 62%, rgba(232, 180, 166, 0.1), transparent 34%),
+    linear-gradient(180deg, #fcf8ef 0%, #f8f0e2 40%, #f8f0e2 75%, #fcf8ef 100%);
+}
+.nyb-glow { position: absolute; z-index: 0; border-radius: 9999px; filter: blur(72px); pointer-events: none; }
+.nyb-glow.is-a { top: 18%; left: -120px; width: 360px; height: 360px; background: rgba(233, 196, 120, 0.22); }
+.nyb-glow.is-b { bottom: -110px; right: -90px; width: 400px; height: 400px; background: rgba(240, 200, 170, 0.18); }
+.nyb-glitter { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.nyb-glint {
+  position: absolute;
+  top: 104%;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fff3cf 0%, #e2b85c 60%, rgba(226, 184, 92, 0) 72%);
+  box-shadow: 0 0 6px rgba(226, 184, 92, 0.7);
+  animation: nybRise linear infinite;
+}
+@keyframes nybRise {
+  0% { top: 104%; opacity: 0; transform: translateX(0); }
+  10% { opacity: 0.9; }
+  90% { opacity: 0.9; }
+  100% { top: -4%; opacity: 0; transform: translateX(var(--dx)); }
+}
+.nyb-sparkle { position: absolute; z-index: 0; line-height: 1; color: rgba(201, 160, 74, 0.55); pointer-events: none; animation: nyTwinkle 3.6s ease-in-out infinite; }
+.nyb-bunting { position: absolute; top: 0; left: 0; right: 0; z-index: 1; height: 64px; pointer-events: none; }
+.nyb-wire { position: absolute; top: 0; left: 0; width: 100%; height: 40px; filter: drop-shadow(0 2px 2px rgba(120, 85, 25, 0.2)); }
+.nyb-sequin {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  margin-top: 6px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #fff8e2 0%, #ebc873 45%, #a87b27 100%);
+  box-shadow: 0 0 10px rgba(235, 200, 115, 0.65);
+  animation: nybShimmer 2.8s ease-in-out infinite;
+}
+.nyb-sequin::before { content: ''; position: absolute; left: 50%; bottom: 100%; width: 1px; height: 6px; background: #d8b15e; }
+.nyb-sequin.is-star {
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  border-radius: 0;
+  background: linear-gradient(160deg, #fff6d8 0%, #e2b85c 55%, #a87b27 100%);
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  box-shadow: none;
+  filter: drop-shadow(0 0 6px rgba(235, 200, 115, 0.8));
+}
+.nyb-sequin.is-star::before { display: none; }
+@keyframes nybShimmer { 0%, 100% { opacity: 0.85; transform: scale(1); } 50% { opacity: 1; transform: scale(1.14); } }
+.nyb-goldline {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  pointer-events: none;
+  opacity: 0.75;
+  background: linear-gradient(90deg, transparent 0%, #d9b25a 20%, #f3d98b 50%, #d9b25a 80%, transparent 100%);
+}
+
+/* New Year occasion cards: gilded rosette + gold accent line instead of bow / snow / candy stripe */
+.cc-rosette { top: -12px; right: -10px; filter: drop-shadow(0 2px 3px rgba(120, 85, 25, 0.3)); transition: transform 500ms ease; }
+.cc-card.is-ny:hover .cc-rosette { transform: rotate(25deg) scale(1.08); }
+.cc-card.is-ny:hover .cc-box { border-color: #c9a04a; box-shadow: 0 12px 26px rgba(150, 110, 40, 0.16); }
+.cc-card.is-ny:hover .cc-title { color: #8a6a2d; }
+.cc-goldline { background: linear-gradient(90deg, #e9c877, #b98b38, #e9c877); }
+.cc-card.is-ny .cc-tag { background: #8a6a2d; box-shadow: 0 2px 6px rgba(90, 60, 20, 0.28); }
+
+/* ---------------- 4. Celebratory intro (top of Best Sellers & Summer Collection) ---------------- */
+.nyi-band {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 3vw, 36px);
+  max-width: 760px;
+  margin: -28px auto 30px;
+  text-align: center;
+}
+.nyi-burst { flex-shrink: 0; width: clamp(54px, 7vw, 86px); height: auto; overflow: visible; }
+.nyi-ray { stroke: #d2a84f; stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 40; stroke-dashoffset: 40; animation: nyiDraw 4.8s ease-out infinite; }
+.nyi-ray.is-long { stroke: #b98b38; stroke-width: 2; }
+.nyi-dot { fill: #e9c877; opacity: 0; animation: nyiDot 4.8s ease-out infinite; }
+.nyi-core { fill: #f4da94; animation: nyiCore 4.8s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.nyi-burst.is-right .nyi-ray,
+.nyi-burst.is-right .nyi-dot,
+.nyi-burst.is-right .nyi-core { animation-delay: 1.4s; }
+@keyframes nyiDraw { 0% { stroke-dashoffset: 40; opacity: 1; } 30% { stroke-dashoffset: 0; opacity: 1; } 75% { opacity: 0.9; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes nyiDot { 0%, 22% { opacity: 0; } 34% { opacity: 1; } 80%, 100% { opacity: 0; } }
+@keyframes nyiCore { 0%, 100% { transform: scale(0.8); opacity: 0.6; } 25% { transform: scale(1.3); opacity: 1; } }
+.nyi-copy { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.nyi-script {
+  font-family: 'Great Vibes', var(--ltf-font-serif), cursive;
+  font-size: clamp(30px, 4vw, 46px);
+  line-height: 1.1;
+  padding: 0 0.12em;
+  background: linear-gradient(100deg, #a87b27 0%, #e9c877 40%, #b98b38 60%, #e9c877 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: nyShimmer 8s linear infinite;
+}
+.nyi-line { display: flex; align-items: center; gap: 10px; font-size: 11px; color: #c9a04a; }
+.nyi-line span { display: block; width: 56px; height: 1px; background: linear-gradient(90deg, transparent, #c9a04a); }
+.nyi-line span:last-child { background: linear-gradient(90deg, #c9a04a, transparent); }
+.nyi-caps { font-size: 10.5px; font-weight: 700; letter-spacing: 0.26em; text-transform: uppercase; color: #8a6a2d; }
+@media (max-width: 639px) {
+  .nyi-band { margin-top: -36px; gap: 8px; }
+  .nyi-caps { font-size: 9px; letter-spacing: 0.18em; }
+}
+
+/* ---------------- 5. New Year Best Sellers (festive carousel, New Year decoration) ---------------- */
+.hpc-section.is-ny {
+  background:
+    radial-gradient(900px 420px at 8% -10%, rgba(226, 186, 104, 0.24), transparent 60%),
+    radial-gradient(800px 460px at 100% 110%, rgba(232, 180, 166, 0.16), transparent 60%),
+    linear-gradient(180deg, #fdf9ef 0%, #f8f0de 55%, #fbf5e8 100%);
+}
+.ny-hpc-glow { position: absolute; border-radius: 9999px; filter: blur(70px); }
+.ny-hpc-glow.is-a { top: -100px; left: -80px; width: 340px; height: 340px; background: rgba(233, 196, 120, 0.26); }
+.ny-hpc-glow.is-b { bottom: -120px; right: -80px; width: 400px; height: 400px; background: rgba(240, 200, 170, 0.2); }
+.ny-hpc-glow.is-c { top: 40px; left: 30%; width: 40%; height: 220px; background: rgba(255, 236, 190, 0.4); }
+.ny-hpc-fireworks { z-index: 0; }
+.ny-hpc-spark { position: absolute; line-height: 1; color: rgba(201, 160, 74, 0.6); animation: nyTwinkle 3.4s ease-in-out infinite; }
+.ny-hpc-spark.is-a { top: 150px; left: 7%; font-size: 22px; }
+.ny-hpc-spark.is-b { top: 118px; right: 9%; font-size: 18px; animation-delay: -1.2s; }
+.ny-hpc-spark.is-c { bottom: 90px; left: 12%; font-size: 16px; animation-delay: -2.1s; }
+.ny-hpc-spark.is-d { bottom: 70px; right: 14%; font-size: 20px; animation-delay: -0.6s; }
+.ny-hpc-badge { border-color: rgba(185, 139, 56, 0.5); }
+.hpc-badge-text.ny-hpc-badge-text { color: #8a6a2d; }
+.xh-title.nyh-title { padding-top: 0.12em; }
+.xh-first.nyh-first { color: #2b2319; text-shadow: 0 2px 0 rgba(255, 255, 255, 0.7), 0 6px 14px rgba(120, 85, 25, 0.14); }
+.xh-second.nyh-second {
+  background: linear-gradient(100deg, #a87b27 0%, #e2b85c 40%, #b98b38 65%, #e9c877 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: nyShimmer 9s linear infinite;
+}
+.ny-hpc-subtitle { max-width: 640px; margin: 10px auto 0; padding: 0 16px; font-size: 14px; line-height: 1.6; color: #6b6258; }
+.ny-hpc-twinkle { animation: nyTwinkle 3s ease-in-out infinite; }
+.hpc-xcard.is-ny:hover { box-shadow: 0 18px 40px rgba(150, 110, 40, 0.18); border-color: #c9a04a; }
+.hpc-arrow.is-xmas.is-ny { color: #5b4520; border-color: rgba(201, 160, 74, 0.6); }
+.hpc-arrow.is-xmas.is-ny:hover { background: #b98b38; border-color: #b98b38; color: #ffffff; }
+.hpc-bar.is-xmas.is-ny.is-active { background: #b98b38; box-shadow: 0 0 8px rgba(185, 139, 56, 0.45); }
+.ny-hpc-viewall {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(185, 139, 56, 0.5);
+  background: rgba(255, 255, 255, 0.75);
+  color: #8a6a2d;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background 200ms ease, color 200ms ease, border-color 200ms ease;
+}
+.ny-hpc-viewall:hover { background: #b98b38; border-color: #b98b38; color: #ffffff; }
+
+/* ---------------- 6. Sympathy + quote sections: champagne accents in place of red / green ---------------- */
+.home-root.is-newyear .home-sym .home-red,
+.home-root.is-newyear .home-quote .home-red-soft,
+.home-root.is-newyear .home-quote .home-green { color: #b98b38; }
+.home-root.is-newyear .home-sym-glow-a { background: rgba(226, 186, 104, 0.12); }
+.home-root.is-newyear .home-sym-glow-b { background: rgba(232, 180, 166, 0.1); }
+.home-root.is-newyear .home-sym-deco.is-a { color: rgba(185, 139, 56, 0.3); }
+.home-root.is-newyear .home-sym-deco.is-c { color: rgba(185, 139, 56, 0.28); }
+.home-root.is-newyear .home-quote-glow-a { background: rgba(226, 186, 104, 0.14); }
+.home-root.is-newyear .home-quote-glow-b { background: rgba(232, 180, 166, 0.1); }
+.ny-quote-deco { display: none; bottom: 24px; flex-direction: column; align-items: center; gap: 4px; opacity: 0.9; }
+.ny-quote-deco .nyi-burst.is-quote-a { width: 120px; }
+.ny-quote-deco .nyi-burst.is-quote-b { width: 70px; margin-left: 70px; }
+.ny-quote-deco .nyi-burst.is-quote-b .nyi-ray,
+.ny-quote-deco .nyi-burst.is-quote-b .nyi-dot,
+.ny-quote-deco .nyi-burst.is-quote-b .nyi-core { animation-delay: 1.8s; }
+.home-quote-deco.ny-quote-deco.is-left { left: 24px; }
+.home-quote-deco.ny-quote-deco.is-right { right: 24px; }
+@media (min-width: 1024px) {
+  .home-quote-deco.ny-quote-deco { display: flex; }
+}
+
+/* ---------------- Reduced motion: still, elegant frames ---------------- */
+@media (prefers-reduced-motion: reduce) {
+  .nys-confetto, .nyb-glint { display: none; }
+  .nys-strand, .nys-strand-charm, .nys-title em, .nys-sky, .nys-portrait, .nys-arch-sheen,
+  .nys-clock-minute, .nys-clock-hour, .nys-coupe, .nys-bubble, .nys-ritual-step,
+  .nyb-sparkle, .nyb-sequin, .nyi-script, .ny-hpc-spark, .ny-hpc-twinkle, .xh-second.nyh-second {
+    animation: none !important;
+  }
+  .nys-clock-glow, .nys-clink { animation: none !important; opacity: 0; }
+  .nys-frame::before { animation: none !important; opacity: 0; }
+  .nyi-ray, .nyi-dot, .nyi-core { animation: none !important; stroke-dashoffset: 0; opacity: 1; }
+  .nys-ritual-step.is-2 { background-color: #e2be6a; color: #2b2016; }
+}
+
+/* ---------------- 7. "A New Year of Thoughtfulness" (sympathy section, New Year identity) ---------------- */
+.home-sym.is-ny {
+  padding-top: 72px;
+  background:
+    radial-gradient(circle at 12% 20%, rgba(233, 196, 120, 0.2), transparent 34%),
+    radial-gradient(circle at 88% 78%, rgba(240, 205, 170, 0.18), transparent 36%),
+    linear-gradient(180deg, #fdf9f1 0%, #f8f0e1 55%, #fcf7ee 100%);
+  border-color: #eadcc0;
+}
+.home-sym.is-ny .home-sym-photo { border-color: #e6cf98; box-shadow: 0 18px 50px rgba(120, 85, 25, 0.16), 0 0 0 6px rgba(233, 205, 140, 0.18); }
+.home-sym.is-ny .home-sym-shade { background: linear-gradient(to top, rgba(44, 30, 14, 0.66), transparent 58%, rgba(44, 30, 14, 0.04)); }
+.ny-sym-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  background: radial-gradient(ellipse 70% 60% at 30% 18%, rgba(255, 214, 140, 0.75), transparent 70%);
+  animation: nySymLight 7s ease-in-out infinite alternate;
+}
+@keyframes nySymLight { from { opacity: 0.55; } to { opacity: 1; } }
+.home-sym.is-ny .home-sym-pill { color: #8a6a2d; }
+.home-sym.is-ny .home-sym-cap-kicker { color: #f3dc9f; }
+.home-sym.is-ny .home-sym-star span { background: linear-gradient(135deg, #d9b25a, #9c7428); }
+.home-sym.is-ny .home-sym-kicker p { color: #8a6a2d; }
+.home-sym.is-ny .home-sym-h2-sub {
+  font-family: var(--ltf-font-serif);
+  font-size: 1.12em;
+  background: linear-gradient(100deg, #a87b27 0%, #d9ac52 45%, #b98b38 70%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.home-sym.is-ny .home-sym-divider-line.is-left { background: linear-gradient(to right, #d9b25a, transparent); }
+.home-sym.is-ny .home-sym-divider-line.is-right { background: linear-gradient(to left, #d9b25a, transparent); }
+.home-sym.is-ny .home-sym-card { background: #fffdf7; border-color: #eadcc0; }
+.home-sym.is-ny .home-sym-card:hover { border-color: #c9a04a; box-shadow: 0 12px 30px rgba(120, 85, 25, 0.14); }
+.home-sym.is-ny .home-sym-btn:not(.is-ghost) {
+  background: linear-gradient(135deg, #b58a35, #80601e);
+  border-color: #9c7428;
+  color: #fffdf5;
+  box-shadow: 0 10px 26px rgba(151, 111, 37, 0.25);
+}
+.home-sym.is-ny .home-sym-btn.is-ghost { border-color: #e2cd9c; }
+.home-sym.is-ny .home-sym-under-line { background: #d9b25a; }
+
+.ny-seal { position: absolute; top: 18px; right: 18px; z-index: 3; width: clamp(74px, 8vw, 104px); filter: drop-shadow(0 8px 16px rgba(40, 25, 10, 0.35)); }
+.ny-seal-svg { display: block; width: 100%; height: auto; }
+.ny-seal-ring { transform-box: view-box; transform-origin: 60px 60px; animation: nySealTurn 36s linear infinite; }
+.ny-seal-text { font: 700 7.4px var(--ltf-font-sans, sans-serif); letter-spacing: 0.16em; fill: #8a6a2d; }
+.ny-seal-star { transform-box: fill-box; transform-origin: center; animation: nyTwinkle 3.4s ease-in-out infinite; }
+@keyframes nySealTurn { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-sym-light, .ny-seal-ring, .ny-seal-star { animation: none !important; }
+}
+.home-sym.is-ny .home-sym-btn:not(.is-ghost):hover { background: linear-gradient(135deg, #a67c2c, #6e5120); border-color: #6e5120; }
+.home-sym.is-ny .home-sym-btn.is-ghost:hover { background: #fffaf0; border-color: #b98b38; }
+.home-sym.is-ny .home-sym-btn.is-ghost svg { color: #b98b38; }
+.home-sym.is-ny .home-sym-card-star span,
+.home-sym.is-ny .home-sym-card-cta,
+.home-sym.is-ny .home-sym-card:hover .home-sym-card-title { color: #9c7428; }
+
+/* ---------------- 8. Hero celebration layer: interactive balloons + flying year numerals ---------------- */
+/* Layer order inside a New Year slide: image < fireworks canvas (3) < balloons (4) < copy (5). */
+.nyc-layer { position: absolute; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; }
+/* let clicks / taps reach the balloons drifting behind the copy; the CTA stays clickable (New Year slides only) */
+.home-root.is-newyear .ltf-hero-slide--new-year .ltf-hero-content { pointer-events: none; }
+.home-root.is-newyear .ltf-hero-slide--new-year .ltf-hero-cta { pointer-events: auto; }
+
+.nyc-obj {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  cursor: pointer;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+}
+.nyc-obj > * { transition: transform 260ms ease, opacity 300ms ease, filter 260ms ease; }
+.nyc-obj:hover > * { transform: scale(1.08); filter: drop-shadow(0 0 10px rgba(240, 205, 120, 0.75)); }
+.nyc-obj.is-popping { pointer-events: none; }
+.nyc-obj.is-popping > * { transform: scale(1.4); opacity: 0; }
+
+.nyc-balloon { width: var(--nyc-size, 44px); }
+.nyc-balloon-svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 6px 10px rgba(110, 70, 40, 0.22)); }
+.nyc-balloon.is-glass .nyc-balloon-svg { filter: drop-shadow(0 4px 8px rgba(110, 70, 40, 0.14)); }
+.nyc-balloon-year { font: 700 10px var(--ltf-font-serif); letter-spacing: 0.04em; fill: #fffaf0; opacity: 0.92; }
+.nyc-balloon.is-ivory .nyc-balloon-year,
+.nyc-balloon.is-glass .nyc-balloon-year { fill: #a97c24; }
+
+.nyc-numeral { font-size: var(--nyc-size, 32px); line-height: 1; }
+.nyc-numeral-inner { position: relative; display: inline-block; }
+.nyc-numeral-text {
+  position: relative;
+  z-index: 1;
+  display: block;
+  font-family: var(--ltf-font-serif);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: linear-gradient(170deg, #fff6d6 0%, #f0cf7a 30%, #b98b38 55%, #f6dc96 75%, #a97c24 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 6px rgba(240, 200, 110, 0.65)) drop-shadow(0 2px 2px rgba(110, 75, 20, 0.35));
+}
+.nyc-numeral-trail {
+  position: absolute;
+  left: 50%;
+  top: 92%;
+  width: 2px;
+  height: 1.4em;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: linear-gradient(to bottom, rgba(240, 205, 120, 0.85), rgba(240, 205, 120, 0));
+}
+.nyc-numeral-spark { position: absolute; font-size: 0.32em; color: #f6d88a; animation: nyTwinkle 1.6s ease-in-out infinite; text-shadow: 0 0 6px rgba(255, 220, 140, 0.9); }
+.nyc-numeral-spark.is-a { left: 18%; top: 118%; }
+.nyc-numeral-spark.is-b { right: 16%; top: 150%; animation-delay: -0.8s; }
+
+@media (max-width: 639px) {
+  .nyc-obj.is-extra { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nyc-layer { display: none; }
+}
+
+/* ---------------- 9. Hero: a few balloons joining from outside the slide ---------------- */
+/* Positioned over the whole hero section (clipped by its overflow), above the slides but
+   below the carousel arrows (z 30). Only the balloons themselves take pointer events. */
+.nyo-layer { position: absolute; inset: 0; z-index: 25; overflow: hidden; pointer-events: none; transition: opacity 600ms ease; }
+.nyo-layer.is-hidden { opacity: 0; }
+.nyo-layer.is-hidden .nyo-obj { pointer-events: none; }
+.nyo-pop { position: absolute; width: 0; height: 0; pointer-events: none; }
+.nyo-pop::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid rgba(233, 200, 119, 0.85);
+  animation: nyoRing 700ms ease-out forwards;
+}
+.nyo-pop i {
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 6px var(--c);
+  animation: nyoSpark 800ms ease-out forwards;
+}
+@keyframes nyoRing { to { transform: scale(6); opacity: 0; } }
+@keyframes nyoSpark {
+  0% { transform: rotate(var(--a)) translateX(0); opacity: 1; }
+  100% { transform: rotate(var(--a)) translateX(46px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nyo-layer { display: none; }
+}
+
+/* ---------------- 10. Rare balloons drifting through the rest of the homepage ---------------- */
+/* Fixed + clipped (no layout shift, no horizontal scroll), under the sticky header (z 40), its
+   menus and card badges. Purely decorative: never takes pointer events, no hover or pop. */
+.nya-layer { position: fixed; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; contain: strict; }
+.nya-layer .nya-obj { pointer-events: none; cursor: default; }
+.nya-layer .nya-obj .nyc-balloon-svg { filter: drop-shadow(0 4px 7px rgba(110, 70, 40, 0.16)); }
+@media (prefers-reduced-motion: reduce) {
+  .nya-layer { display: none; }
+}

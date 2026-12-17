@@ -195,6 +195,7 @@ export const MAIN_NAV_ITEMS = [
         links: [
           { label: 'Birthday', to: '/birthday' },
           { label: 'Anniversary', to: '/anniversary' },
+          { label: 'Romance', to: '/romance' },
           { label: 'Congratulations', to: '/congratulations' },
           { label: 'New Baby', to: '/new-baby' },
         ],

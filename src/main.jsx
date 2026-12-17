@@ -10,6 +10,8 @@ import './styles/ltf-base.css';
 import './styles/ltf-layout.css';
 import './styles/ltf-hero.css';
 import './styles/ltf-home.css';
+import './styles/ltf-newyear.css';
+import './styles/ltf-default.css';
 import './styles/ltf-shop.css';
 import './styles/ltf-pages.css';
 

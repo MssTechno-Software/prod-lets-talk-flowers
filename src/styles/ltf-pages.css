@@ -3,6 +3,17 @@
    gift cards, policies) — 1:1 translation of the original pages' Tailwind classes.
    ===================================================================== */
 
+/* Progressive occasion landing pages. Product cards and product data remain shared/live. */
+.occasion-page { background: #fdfaf5; }
+.occasion-hero { position: relative; min-height: min(620px, 68vw); overflow: hidden; background: #302a27; }
+.occasion-hero-image, .occasion-hero-image picture, .occasion-hero-image img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.occasion-hero-image img { object-fit: cover; }.occasion-hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(32,26,25,.84), rgba(32,26,25,.45) 54%, rgba(32,26,25,.08)); }
+.occasion-hero-copy { position: relative; z-index: 1; display: flex; min-height: inherit; max-width: 1240px; margin: auto; padding: clamp(48px, 8vw, 120px) max(24px, calc((100vw - 1180px) / 2)); flex-direction: column; justify-content: center; color: #fff; }
+.occasion-hero-copy p, .occasion-products > p { margin: 0 0 13px; color: #e8d3a0; font-size: 11px; font-weight: 800; letter-spacing: .18em; }.occasion-hero-copy h1, .occasion-products h2 { max-width: 700px; margin: 0; font-family: var(--ltf-font-serif); font-size: clamp(42px, 6vw, 76px); font-weight: 500; line-height: 1.04; }.occasion-hero-copy span { max-width: 580px; margin-top: 20px; font-size: 17px; line-height: 1.65; }.occasion-hero-copy a, .occasion-shop-all { display: inline-flex; width: fit-content; align-items: center; gap: 8px; margin-top: 28px; padding: 14px 20px; border-radius: 999px; color: #302a27; background: #f1dfb4; text-decoration: none; }
+.occasion-products { max-width: 1180px; margin: auto; padding: clamp(56px, 8vw, 105px) 24px; }.occasion-products > p { color: #8a6a2d; }.occasion-products h2 { color: #302a27; font-size: clamp(34px, 4.4vw, 56px); }.occasion-product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; margin-top: 38px; }.occasion-shop-all { margin-top: 34px; border: 1px solid #8a6a2d; color: #fff; background: #8a6a2d; }
+@media (max-width: 850px) { .occasion-hero { min-height: 500px; }.occasion-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .occasion-hero { min-height: 440px; }.occasion-hero-shade { background: linear-gradient(90deg, rgba(32,26,25,.82), rgba(32,26,25,.38)); }.occasion-product-grid { gap: 14px; } }
+
 .pg-white { background: #ffffff; }
 .pg-wrap { max-width: 1360px; margin: 0 auto; padding: 32px 16px; }
 .pg-wrap.is-catalog { padding-top: 28px; padding-bottom: 28px; }
