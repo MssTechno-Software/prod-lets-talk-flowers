@@ -28,7 +28,7 @@ const OCCASION_IMAGES = {
   birthday: MEDIA.pinkBouquet,
   anniversary: MEDIA.liliesRoses,
   'christmas-holidays': MEDIA.amaryllis,
-  romance: MEDIA.blushBouquet,
+  'love-and-romance': MEDIA.blushBouquet,
   'new-baby': MEDIA.pinkBouquet,
   corporate: MEDIA.bridalBouquet,
   'sympathy-funerals': MEDIA.bannerSympathyWhite,
@@ -54,7 +54,7 @@ const OCCASION_CARDS = [
     badge: 'PRE-ORDER',
     to: '/christmas-holidays',
   },
-  { id: 'romance', name: 'Romance', image: OCCASION_IMAGES.romance.src, to: '/romance' },
+  { id: 'love-and-romance', name: 'Love & Romance', image: OCCASION_IMAGES['love-and-romance'].src, to: '/love-and-romance' },
   { id: 'new-baby', name: 'New Baby', image: OCCASION_IMAGES['new-baby'].src, to: '/new-baby' },
     { id: 'corporate', name: 'Corporate', image: OCCASION_IMAGES.corporate.src, to: '/corporate' },
   {
@@ -258,8 +258,8 @@ export default function CategoryPage({ path: fixedPath } = {}) {
   const { category: top, sub } = useParams();
   const path = fixedPath ?? (sub ? `${top}/${sub}` : top);
   const isSympathyPage = path === 'sympathy-funerals';
-  // Romance (/romance) also shows a separate Get Well section below its listing.
-  const isRomancePage = path === 'romance';
+  // Love & Romance (/love-and-romance) also shows a separate Get Well section below its listing.
+  const isRomancePage = path === 'love-and-romance';
   // Paths not described in navigation.js may still be BigCommerce categories (e.g. subcategories).
   const category = getCategory(path) ?? {
     label: '',

@@ -1,8 +1,10 @@
+import { Suspense, lazy } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, Phone } from 'lucide-react';
 import { SafeImage } from '../common/SafeImage.jsx';
 import { BUSINESS_INFO } from '../../data/site.js';
-import { ArchFlowers, HeroMemorialWater } from './HeroMemorialWater.jsx';
+import { ArchFlorals, HeroMemorialFlorals } from './HeroMemorialFlorals.jsx';
+import { FallingPetals } from './FallingPetals.jsx';
 import { OccasionAnimationLayer } from './OccasionAnimationLayer.jsx';
 
 // =====================================================
@@ -10,6 +12,7 @@ import { OccasionAnimationLayer } from './OccasionAnimationLayer.jsx';
 //  banner : full-bleed editorial photograph, copy on its open side (Birthday, Love, Wedding,
 //           Anniversary, New Baby)
 //  split  : deep-toned stage with an arched photo collage (Romance)
+//  welcome: animated scene with theme choices (New Baby, NewBabyHero.jsx)
 //  calm   : quiet panel beside one photograph (Funerals)
 // =====================================================
 
@@ -87,16 +90,16 @@ function RemembranceSeal({ seal }) {
           </text>
         </g>
         <g className="ocx-seal-lily" transform="translate(70 72)">
-          <path d="M0 14C-2 18 -1 24 0 28" className="ocx-seal-stem" />
-          <path d="M0 14C-9 12-17 8-21 1C-13 0-5 5 0 14Z" />
-          <path d="M0 14C9 12 17 8 21 1C13 0 5 5 0 14Z" />
-          <path d="M0 13C-8 7-12-3-11-13C-5-8-1 1 0 13Z" />
-          <path d="M0 13C8 7 12-3 11-13C5-8 1 1 0 13Z" />
-          <path d="M0-24C6-14 6 0 0 13C-6 0-6-14 0-24Z" />
+          <path d="M0-4C3 8 2 18-3 29" className="ocx-seal-stem" />
+          <path d="M1 20C7 12 14 10 21 12C17 19 9 23 1 20Z" className="ocx-seal-leaf" />
+          <path d="M0 25C-7 17-14 15-21 18C-16 25-8 28 0 25Z" className="ocx-seal-leaf" />
+          {[60, 180, 300, 0, 120, 240].map((a) => (
+            <path key={a} d="M0 0C-6-5-7-14 0-23C7-14 6-5 0 0Z" transform={`translate(0 -6) rotate(${a})`} />
+          ))}
           <g className="ocx-seal-stamen">
-            <circle cx="-4" cy="-2" r="1.3" />
-            <circle cx="0" cy="-5" r="1.3" />
-            <circle cx="4" cy="-2" r="1.3" />
+            <circle cx="-3.4" cy="-8" r="1.2" />
+            <circle cx="0" cy="-2.4" r="1.2" />
+            <circle cx="3.4" cy="-8" r="1.2" />
           </g>
         </g>
       </svg>
@@ -249,7 +252,6 @@ function SplitHero({ config }) {
           <div className="ocx-arch is-second">
             <SafeImage src={second.src} webp={second.webp} alt="" wrapperClassName="ocx-arch-img" className="ocx-arch-img-el" />
           </div>
-          <span className="ocx-collage-ring" aria-hidden="true" />
         </div>
       </div>
     </section>
@@ -260,7 +262,8 @@ function CalmHero({ config }) {
   const { hero } = config;
   return (
     <section className="ocx-hero is-calm">
-      {config.heroWater && <HeroMemorialWater />}
+      {config.heroFlorals && <HeroMemorialFlorals />}
+      {config.fallingPetals && <FallingPetals />}
       <div className="ocx-hero-inner">
         <div className="ocx-hero-copy">
           <p className="ocx-eyebrow">{hero.eyebrow}</p>
@@ -273,14 +276,24 @@ function CalmHero({ config }) {
           <SafeImage src={hero.image.src} webp={hero.image.webp} alt={hero.imageAlt} wrapperClassName="ocx-calm-img" className="ocx-calm-img-el" loading="eager" fetchPriority="high" />
           <span className="ocx-calm-light" aria-hidden="true" />
           {hero.seal && <RemembranceSeal seal={hero.seal} />}
-          {config.heroWater && <ArchFlowers />}
+          {config.heroFlorals && <ArchFlorals />}
         </div>
       </div>
     </section>
   );
 }
 
+// Loaded on demand: the only hero that needs framer-motion.
+const NewBabyHero = lazy(() => import('./NewBabyHero.jsx'));
+
 export function OccasionHero({ config }) {
+  if (config.hero.layout === 'welcome') {
+    return (
+      <Suspense fallback={<section className="ocx-hero is-banner" />}>
+        <NewBabyHero config={config} />
+      </Suspense>
+    );
+  }
   if (config.hero.layout === 'split') return <SplitHero config={config} />;
   if (config.hero.layout === 'calm') return <CalmHero config={config} />;
   return <BannerHero config={config} />;

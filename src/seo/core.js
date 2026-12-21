@@ -564,7 +564,7 @@ export const CATEGORY_TITLES = {
   'shop-all': 'Shop All Flowers & Bouquets in Toronto',
   birthday: 'Birthday Flowers Toronto',
   anniversary: 'Anniversary Flowers Toronto',
-  romance: 'Romantic Rose Bouquets Toronto',
+  'love-and-romance': 'Romantic Rose Bouquets Toronto',
   weddings: 'Wedding Flowers Toronto',
   'weddings/arches': 'Floral Wedding Arches Toronto',
   'weddings/bridesmaids-bouquets': 'Bridesmaids Bouquets Toronto',
@@ -593,12 +593,12 @@ export function categoryMeta(path, live = null, products = []) {
     return page({
       title: 'Shop By Occasion',
       description:
-        'Flowers for every occasion from our Toronto studio: birthday, anniversary, romance, new baby, corporate, funeral and holiday arrangements, delivered across Toronto & the GTA.',
+        'Flowers for every occasion from our Toronto studio: birthday, anniversary, love and romance, new baby, corporate, funeral and holiday arrangements, delivered across Toronto & the GTA.',
       path: '/occasions',
       crumbs: [{ name: 'Occasions' }],
       fallback: {
         title: 'Flowers for Every Occasion',
-        links: ['birthday', 'anniversary', 'weddings', 'new-baby', 'corporate', 'romance', 'christmas-holidays', 'sympathy-funerals']
+        links: ['birthday', 'anniversary', 'weddings', 'new-baby', 'corporate', 'love-and-romance', 'christmas-holidays', 'sympathy-funerals']
           .filter((p) => getCategory(p))
           .map((p) => ({ label: getCategory(p)?.label ?? CATEGORIES[p]?.name ?? p, path: `/${p}` })),
       },

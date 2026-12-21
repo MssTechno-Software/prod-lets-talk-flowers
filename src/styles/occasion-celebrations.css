@@ -121,13 +121,31 @@
    NEW BABY
    ===================================================================== */
 
-/* Hero: cream wash with pastel pink & blue light, a scalloped edge like a baby blanket. */
-.ocx--newBaby .ocx-hero-wash {
+/* Hero: pastel pink & blue sky, the flowers in an arched nursery window, a scalloped edge like a baby blanket. */
+.ocx--newBaby .ocx-hero.is-banner {
   background:
-    radial-gradient(circle at 8% 16%, rgba(196, 220, 244, 0.5), transparent 36%),
-    radial-gradient(circle at 34% 90%, rgba(247, 205, 216, 0.45), transparent 40%),
-    linear-gradient(90deg, rgba(255, 251, 246, 0.94) 0%, rgba(255, 251, 246, 0.8) 30%, rgba(255, 251, 246, 0.16) 52%, rgba(255, 251, 246, 0) 64%);
+    radial-gradient(circle at 12% 18%, rgba(196, 220, 244, 0.65), transparent 34%),
+    radial-gradient(circle at 36% 92%, rgba(247, 205, 216, 0.6), transparent 40%),
+    radial-gradient(circle at 92% 12%, rgba(252, 236, 200, 0.7), transparent 32%),
+    linear-gradient(120deg, #f6faff 0%, #fffaf5 48%, #fdeef2 100%);
 }
+.ocx--newBaby .ocx-hero-wash { display: none; }
+@media (min-width: 1024px) {
+  .ocx--newBaby .ocx-hero.is-banner .ocx-hero-media {
+    left: auto;
+    top: 44px;
+    bottom: 48px;
+    right: max(32px, calc((100% - 1256px) / 2));
+    width: min(46%, 620px);
+    overflow: hidden;
+    border: 10px solid #fff;
+    border-radius: 320px 320px 32px 32px;
+    box-shadow: 0 0 0 2px rgba(215, 180, 106, 0.55), 0 0 0 14px rgba(255, 255, 255, 0.5), 0 34px 60px -28px rgba(79, 121, 168, 0.45);
+  }
+  .ocx--newBaby .ocx-hero-img-el { object-position: center 58%; }
+  .ocx--newBaby .ocx-hero-copy { max-width: min(520px, 44%); }
+}
+@media (max-width: 1023px) { .ocx--newBaby .ocx-hero.is-banner .ocx-hero-img-el { object-position: center 58%; } }
 .ocx--newBaby .ocx-eyebrow { color: var(--ocx-blue); }
 .ocx--newBaby .ocx-hero-title { font-weight: 500; }
 .ocx--newBaby .ocx-hero-line.is-1 { color: var(--ocx-accent); }
@@ -152,7 +170,7 @@
 .ocx--newBaby .ocx-hero-badges li:nth-child(even) span { color: #7fa6cf; }
 
 /* Welcome moon (OccasionHero.jsx): rocks softly like a nursery mobile, stars twinkle. */
-.ocx-moon { position: absolute; left: min(540px, 42vw); bottom: 44px; width: 164px; height: 154px; filter: drop-shadow(0 14px 22px rgba(79, 121, 168, 0.16)); animation: ocxcBob 7s ease-in-out infinite; }
+.ocx-moon { position: absolute; z-index: 1; right: calc(min(46vw, 620px) - 46px); top: 54px; width: 180px; height: 169px; filter: drop-shadow(0 14px 22px rgba(79, 121, 168, 0.16)); animation: ocxcBob 7s ease-in-out infinite; }
 .ocx-moon svg { width: 100%; height: 100%; overflow: visible; }
 .ocx-moon-crescent { transform-origin: 60px 0; transform-box: view-box; animation: ocxcRock 5s ease-in-out infinite; }
 .ocx-moon-thread { stroke: #c9d6e6; stroke-width: 1; }
@@ -368,3 +386,25 @@
   .ocx--anniversary .ocx-moment:hover, .ocx--newBaby .ocx-care-card:hover,
   .ocx--anniversary .ocx-rail-item:hover, .ocx--newBaby .ocx-rail-item:hover { translate: none; }
 }
+
+/* ---------------- New Baby: tap-to-burst stars over the whole page (StarField.jsx) ---------------- */
+.ocx--newBaby { position: relative; }
+.ocx--newBaby .ocx-starfield { z-index: 5; }
+.ocx-star {
+  position: absolute;
+  top: -40px;
+  padding: 6px;
+  font-size: var(--size);
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+  user-select: none;
+  touch-action: manipulation;
+  filter: drop-shadow(0 2px 4px rgba(79, 121, 168, 0.3));
+  animation: ocxPetalFall var(--fall) linear var(--delay) infinite;
+}
+.ocx-star.is-popped { visibility: hidden; pointer-events: none; }
+.ocx-starfield.is-paused .ocx-star { animation-play-state: paused; }
+@media (max-width: 767px) { .ocx-star:nth-of-type(n + 15) { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ocx-starfield { display: none; } }
+.ocx-starfield .ocx-burst-p { scale: 1.6; text-shadow: 0 0 8px rgba(255, 255, 255, 0.9); }

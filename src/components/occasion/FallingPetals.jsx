@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { usePausedOffscreen } from './usePausedOffscreen.js';
 
 // =====================================================
-// FALLING PETALS — Sympathy page only (`fallingPetals` in occasionConfig).
+// FALLING PETALS — Sympathy (`fallingPetals`) and Romance hearts (`fallingHearts`) in occasionConfig.
 //
 // A few white and ivory petals and muted red leaves drift slowly down behind the page content and fade out near
 // the bottom of the screen. Decorative: aria-hidden, never takes clicks, sits below text, photos
@@ -28,15 +28,17 @@ const PETALS = Array.from({ length: 14 }, (_, i) => {
   };
 });
 
-export function FallingPetals() {
+const HEART_TONES = ['heart-red', 'heart-rose', 'heart-blush'];
+
+export function FallingPetals({ hearts = false }) {
   const ref = useRef(null);
   const paused = usePausedOffscreen(ref);
 
   return (
     <div className={`ocx-petals${paused ? ' is-paused' : ''}`} aria-hidden="true">
       <div ref={ref} className="ocx-petals-view">
-        {PETALS.map((petal) => (
-          <span key={petal.style.left} className={`ocx-petal is-${petal.tone}`} style={petal.style} />
+        {PETALS.map((petal, i) => (
+          <span key={petal.style.left} className={`ocx-petal is-${hearts ? HEART_TONES[i % HEART_TONES.length] : petal.tone}`} style={petal.style} />
         ))}
       </div>
     </div>

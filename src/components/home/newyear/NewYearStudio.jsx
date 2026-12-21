@@ -343,10 +343,10 @@ export function NewYearStudio() {
           <div className="nys-products-head">
             <div>
               <p className="nys-products-kicker">Begin the year with love</p>
-              <h3 className="nys-products-title">Romance</h3>
+              <h3 className="nys-products-title">Love &amp; Romance</h3>
             </div>
-            <Link to="/romance" className="nys-products-link">
-              <span>Shop Romance</span>
+            <Link to="/love-and-romance" className="nys-products-link">
+              <span>Shop Love &amp; Romance</span>
               <ChevronRight size={16} />
             </Link>
           </div>
@@ -369,8 +369,8 @@ export function NewYearStudio() {
             <div className="nys-center">
               <p className="nys-empty-note">
                 {state.available
-                  ? 'Romance arrangements are being refreshed online.'
-                  : 'Romance arrangements aren’t available online right now.'}
+                  ? 'Love & Romance arrangements are being refreshed online.'
+                  : 'Love & Romance arrangements aren’t available online right now.'}
               </p>
               <Link to="/shop-all" className="nys-browse-btn">
                 <span>Browse All Flowers</span>

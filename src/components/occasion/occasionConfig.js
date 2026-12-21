@@ -81,9 +81,9 @@ export const OCCASION_PAGES = {
 
   romance: {
     key: 'romance',
-    route: 'romance',
-    sources: sourcesFor('romance'), // live Valentines + Anniversary products (navigation.js)
-    title: 'Romance Flowers',
+    route: 'love-and-romance',
+    sources: sourcesFor('love-and-romance'), // live Valentines + Anniversary products (navigation.js)
+    title: 'Love & Romance Flowers',
     hero: {
       layout: 'split',
       images: [MEDIA.liliesRoses, MEDIA.blushBouquet],
@@ -105,11 +105,22 @@ export const OCCASION_PAGES = {
       heartColors: ['#E6B98A', '#F2A9B8', '#D9788D'],
       interactive: 'glow',
     },
-    sections: ['moments', 'favourites', 'collection'],
+    fallingHearts: true, // love hearts drifting down the whole page
+    sections: ['moments', 'proposal', 'favourites', 'popular', 'collection'],
     copy: {
-      moments: { kicker: 'Romance, Told In Flowers', title: 'Three Moments Worth Remembering' },
+      moments: { kicker: 'Love & Romance, Told In Flowers', title: 'Three Moments Worth Remembering' },
       favourites: { kicker: 'Most Romantic', title: 'Romantic Bouquets & Gifts', text: 'Premium rose bouquets and romantic arrangements, hand-finished with ribbon and a handwritten card.' },
-      collection: { kicker: 'All Romantic Flowers', title: 'The Romance Collection' },
+      proposal: {
+        kicker: 'A Moment To Remember',
+        title: 'Every Love Story Deserves a Beautiful Beginning.',
+        text: 'From the nervous first question to the happiest yes, make life’s most beautiful moments unforgettable with flowers that express everything words cannot.',
+        note: 'Make this moment unforgettable.',
+        cta: 'Find the Perfect Proposal Bouquet',
+        filmAlt: 'Animated story: a man walks through a rose garden with red roses, surprises his girlfriend, kneels to propose, and they embrace as petals fall',
+        finale: 'Every Love Story Begins With a Beautiful Yes.',
+      },
+      popular: { kicker: 'Customer Loved', title: 'Popular Romantic Bouquets', text: 'Our best-selling romantic bouquets, hand-tied every morning at 803 Danforth Ave.' },
+      collection: { kicker: 'All Romantic Flowers', title: 'The Love & Romance Collection' },
     },
     moments: [
       { step: 'I', title: 'Date Night', text: 'A single statement bouquet waiting on the table.', to: '/search?q=red', cta: 'Red Roses' },
@@ -180,8 +191,8 @@ export const OCCASION_PAGES = {
       seal: { ring: 'IN LOVING MEMORY · FOREVER IN OUR HEARTS · ' },
     },
     animation: null, // respectful: no balloons, confetti, fireworks or celebration effects
-    heroWater: true, // candle-lit flowers floating on still water at dusk (HeroMemorialWater)
-    fallingPetals: true, // slow white and ivory petals and red leaves behind the sections below the hero (FallingPetals)
+    heroFlorals: true, // white flowers, green leaves and plain candles along the foot of the hero (HeroMemorialFlorals)
+    fallingPetals: true, // slow white and ivory petals and red leaves in the hero and behind the sections below it (FallingPetals)
     reveal: true, // sections fade in gently as they are reached
     intro: {
       kicker: 'With Sympathy',
@@ -287,7 +298,7 @@ export const OCCASION_PAGES = {
     ],
     inspiration: [
       { title: 'Add a Floral Gift Card', text: 'Let them choose their favourite stems — delivered instantly.', to: '/gift-cards', cta: 'Shop Gift Cards', image: MEDIA.blushBouquet },
-      { title: 'Romance', text: 'Red roses and romantic arrangements for date night and beyond.', to: '/romance', cta: 'Explore Romance', image: MEDIA.pinkBouquet },
+      { title: 'Love & Romance', text: 'Red roses and romantic arrangements for date night and beyond.', to: '/love-and-romance', cta: 'Explore Love & Romance', image: MEDIA.pinkBouquet },
       { title: 'Recreate Your Wedding Bouquet', text: 'Share a photo and our florists will design it again, years later.', to: '/contact-us', cta: 'Talk To A Florist', image: MEDIA.bridalBouquet },
     ],
   },
@@ -298,17 +309,18 @@ export const OCCASION_PAGES = {
     sources: sourcesFor('new-baby'),
     title: 'New Baby Flowers',
     hero: {
-      layout: 'banner',
-      image: HERO_IMAGES.heroAtelierEditorial,
+      layout: 'welcome', // animated hero (NewBabyHero.jsx); 'banner' brings back the photograph
+      image: MEDIA.blushBouquet,
       imageAlt: 'Soft ivory orchids, peach roses and pastel blooms in a bright, calm room',
-      eyebrow: 'WELCOME TO THE WORLD',
-      heading: ['Welcome', 'Little', 'One'],
-      text: 'Soft pastel blooms and sweet gifts to celebrate the newest arrival — and to tell the proud new parents how happy you are for them.',
+      eyebrow: 'A LITTLE MIRACLE, A LOT OF LOVE',
+      heading: ['Welcome', 'Little One!'],
+      text: 'Celebrate life’s sweetest new beginning with beautiful flowers and thoughtful gifts made to welcome the newest member of the family.',
       cta: 'Shop New Baby Flowers',
       secondary: { label: 'Send a Gift Card', to: '/gift-cards' },
       badges: ['Same-Day Toronto Delivery', 'Soft Pastel Designs', 'Free Gift Message'],
       moon: { top: 'Welcome', bottom: 'Little One' },
     },
+    starField: true, // tap-to-burst stars over the whole page
     animation: {
       // softly rising pastel stars, dreamy bubbles of light and a few twinkles
       stars: 12,
@@ -319,8 +331,20 @@ export const OCCASION_PAGES = {
       sparkleColor: '#FFF7E6',
       interactive: 'stars', // tap a floating star for a tiny twinkle of stars
     },
-    sections: ['favourites', 'styles', 'care', 'inspiration', 'collection'],
+    sections: ['reveal', 'favourites', 'styles', 'care', 'inspiration', 'collection'],
     copy: {
+      reveal: {
+        kicker: 'The Big Reveal',
+        title: 'Pink or Blue, It’s Always Love.',
+        text: 'Whether you already know or are waiting to find out, celebrate the moment with soft pastel flowers for the parents-to-be and their tiny surprise.',
+        guess: 'What’s your guess?',
+        cta: 'Shop New Baby Flowers',
+        hello: 'Psst… hello! It’s me.',
+        ask: 'Am I a boy… or a girl?',
+        girl: 'It’s a Girl!',
+        boy: 'It’s a Boy!',
+        filmAlt: 'Animated film: a baby peeks out of the clouds, wonders “boy or girl?”, claps along to a countdown and pops a balloon that fills the sky with pink or blue confetti and flowers',
+      },
       favourites: { kicker: 'Sweetest Welcome', title: 'New Baby Favourites', text: 'Gentle, cheerful arrangements to welcome the little one home.' },
       styles: { kicker: 'Pink, Blue Or Both', title: 'New Baby Flowers by Colour' },
       care: { kicker: 'Thoughtfully Delivered', title: 'A Gentle Welcome, Beautifully Sent' },

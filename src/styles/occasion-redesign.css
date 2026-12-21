@@ -139,7 +139,6 @@
 .ocx-arch.is-second { right: 0; bottom: 4%; width: 44%; height: 58%; border: 6px solid #3a0f1c; outline: 1px solid rgba(230, 185, 138, 0.55); animation: ocxFloat 9s ease-in-out -4s infinite; }
 .ocx-arch-img, .ocx-arch-img picture { display: block; width: 100%; height: 100%; }
 .ocx-arch-img-el { width: 100%; height: 100%; object-fit: cover; }
-.ocx-collage-ring { position: absolute; right: 6%; top: 6%; width: 34%; aspect-ratio: 1; border-radius: 50%; border: 1px solid rgba(230, 185, 138, 0.45); }
 @media (max-width: 899px) {
   .ocx-hero.is-split .ocx-hero-inner { flex-direction: column; align-items: stretch; padding-top: 56px; padding-bottom: 56px; }
   .ocx-collage { width: min(100%, 440px); margin: 12px auto 0; }

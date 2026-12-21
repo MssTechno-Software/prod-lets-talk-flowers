@@ -147,7 +147,7 @@ export const ORIGINAL_HERO_SLIDES = [
     description:
       'Celebrate every kind of love with romantic red roses, delicate blush bouquets and thoughtfully handcrafted floral arrangements made to create unforgettable moments.',
     cta: 'Shop Valentine’s Day Flowers',
-    to: '/romance',
+    to: '/love-and-romance',
     footerNote: 'Romantic Roses · Thoughtful Gifts · Same-Day Toronto Delivery',
   },
 
@@ -159,7 +159,7 @@ export const ORIGINAL_HERO_SLIDES = [
     description:
       'Some feelings are too beautiful for words. Surprise the one you love with romantic roses, heartfelt floral gifts and a beautiful gesture that says “I Love You”. Make your proposal, anniversary or special moment unforgettable.',
     cta: 'Find the Perfect Bouquet',
-    to: '/romance',
+    to: '/love-and-romance',
     footerNote: 'Romantic Roses · Love Proposals · Heartfelt Surprises',
   },
 ];
@@ -240,7 +240,7 @@ export const SEASONAL_HERO_SLIDES = [
     description:
       'Celebrate every kind of love with romantic red roses, delicate blush bouquets and thoughtfully handcrafted floral arrangements made to create unforgettable moments.',
     cta: 'Shop Valentine’s Day Flowers',
-    to: '/romance',
+    to: '/love-and-romance',
     footerNote: 'Romantic Roses · Thoughtful Gifts · Same-Day Toronto Delivery',
   },
 
@@ -253,7 +253,7 @@ export const SEASONAL_HERO_SLIDES = [
     description:
       'Some feelings are too beautiful for words. Surprise the one you love with romantic roses, heartfelt floral gifts and a beautiful gesture that says “I Love You”. Make your proposal, anniversary or special moment unforgettable.',
     cta: 'Find the Perfect Bouquet',
-    to: '/romance',
+    to: '/love-and-romance',
     footerNote: 'Romantic Roses · Love Proposals · Heartfelt Surprises',
   },
 ];

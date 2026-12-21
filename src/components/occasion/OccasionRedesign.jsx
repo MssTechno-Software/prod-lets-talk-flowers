@@ -8,8 +8,11 @@ import { categoryMeta, categoryTitle } from '../../seo/core.js';
 import { Seo } from '../../seo/Seo.jsx';
 import { useAsync } from '../../utils/useAsync.js';
 import { useReveal } from '../flower-gallery/useReveal.js';
+import BabyReveal from './BabyReveal.jsx';
 import { FallingPetals } from './FallingPetals.jsx';
 import { OccasionHero } from './OccasionHero.jsx';
+import { StarField } from './StarField.jsx';
+import { FilmStory } from './FilmStory.jsx';
 import { RemembranceScene } from './RemembranceScene.jsx';
 import { groupProducts } from './productGroups.js';
 import { orderSections } from './sectionOrder.js';
@@ -42,6 +45,8 @@ import '../../styles/occasion-celebrations.css';
 // =====================================================
 
 const FAVOURITES = 4;
+// Animated film, fetched when its section is near.
+const loadProposal = () => import('./proposalScene.js');
 const COLLECTION_STEP = 12;
 
 /** Fades a section in the first time it is reached (instant with reduced motion). */
@@ -190,6 +195,8 @@ export function OccasionRedesign({ config }) {
         </div>
       </section>
     ),
+    proposal: () => <FilmStory key="proposal" copy={config.copy.proposal} load={loadProposal} />,
+    reveal: () => <BabyReveal key="reveal" copy={config.copy.reveal} />,
     services: () => (
       <section key="services" className="ocx-section is-services">
         <div className="ocx-wrap">
@@ -253,6 +260,8 @@ export function OccasionRedesign({ config }) {
         return config.reveal && block ? <Reveal key={id}>{block}</Reveal> : block;
       })}
       {config.fallingPetals && <FallingPetals />}
+      {config.fallingHearts && <FallingPetals hearts />}
+      {config.starField && <StarField />}
     </div>
   );
 }

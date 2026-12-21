@@ -42,8 +42,8 @@ export const CATEGORIES = {
   birthday: { name: 'Birthday', description: 'Cheerful bouquets to make their day.' },
   anniversary: { name: 'Anniversary', description: 'Romantic arrangements to celebrate the years together.' },
   // No BigCommerce category of its own: shows the live Valentines and Anniversary products.
-  romance: {
-    name: 'Romance',
+  'love-and-romance': {
+    name: 'Love & Romance',
     description: 'Roses and romantic arrangements for the one you love.',
     sources: [{ path: 'valentines', name: 'Valentines' }, { path: 'anniversary', name: 'Anniversary' }],
   },
@@ -111,7 +111,7 @@ export const CATEGORY_TABS = [
     items: [
       'birthday',
       'anniversary',
-      'romance',
+      'love-and-romance',
       'new-baby',
       'corporate',
     ].map(item),
@@ -270,7 +270,8 @@ export const MAIN_NAV_ITEMS = [
         links: [
           { label: 'Birthday', to: '/birthday' },
           { label: 'Anniversary', to: '/anniversary' },
-          { label: 'Romance', to: '/romance' },
+          { label: 'Love & Romance', to: '/love-and-romance' },
+          { label: 'New Baby', to: '/new-baby' },
         ],
       },
       {

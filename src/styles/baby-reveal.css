@@ -1,0 +1,100 @@
+/* New Baby: the "Boy or Girl?" film (BabyReveal.jsx). No frame: it fills the width, melts into the
+   page at top and bottom, and always fits on screen under the site header. */
+.br { position: relative; overflow: hidden; padding-block: 0; background: #fdf3ee; }
+.br-stage { position: relative; height: clamp(420px, 120vw, 600px); }
+/* soft edges into the page */
+.br-stage::before, .br-stage::after { content: ''; position: absolute; left: 0; right: 0; z-index: 2; height: 9%; pointer-events: none; }
+.br-stage::before { top: 0; background: linear-gradient(#fdf3ee, rgba(253, 243, 238, 0)); }
+.br-stage::after { bottom: 0; height: 13%; background: linear-gradient(rgba(253, 243, 238, 0), #fdf3ee); }
+.br-stage > :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 60%;
+}
+/* The incoming film fades in over the outgoing one, which goes only once it is covered. */
+.br-stage > video { opacity: 0; transition: opacity 0s 700ms; }
+.br-stage > video.is-on { z-index: 1; opacity: 1; transition: opacity 650ms ease; }
+
+.br-words { position: absolute; inset: 0; z-index: 3; pointer-events: none; container-type: size; }
+.br-words p { position: absolute; margin: 0; text-align: center; }
+.br-words .is-bubble {
+  left: 50%;
+  top: 9%;
+  max-width: min(86cqw, 420px);
+  padding: 12px 24px 14px;
+  border-radius: 26px;
+  font-family: var(--ltf-font-serif);
+  font-weight: 600;
+  font-size: clamp(21px, 4.6cqh, 32px);
+  line-height: 1.15;
+  color: #6d3d57;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 14px 34px -14px rgba(120, 60, 90, 0.45);
+  translate: -50% 0;
+  animation: brPop 520ms cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+.br-words .is-bubble::after { content: ''; position: absolute; left: 54%; bottom: -10px; width: 22px; height: 22px; border-radius: 4px; background: inherit; rotate: 45deg; }
+.br-words .is-count {
+  left: max(50% + 34cqh, 76%);
+  top: 7%;
+  font-family: var(--ltf-font-serif);
+  font-weight: 700;
+  font-size: clamp(84px, 25cqh, 190px);
+  line-height: 1;
+  color: #c8893a;
+  text-shadow: 0 0 6px #fff, 0 0 22px #fff, 0 0 2px #c8933f, 0 10px 26px rgba(140, 80, 60, 0.3);
+  translate: -50% 0;
+  animation: brCount 800ms ease-out both;
+}
+.br-words .is-reveal {
+  left: 0;
+  right: 0;
+  top: 5%;
+  font-family: var(--ltf-font-script);
+  font-size: clamp(56px, min(21cqh, 17cqw), 150px);
+  line-height: 1.05;
+  color: #b43763;
+  text-shadow: 0 0 3px #fff, 0 0 14px #fff, 0 0 34px #fff, 0 0 60px rgba(255, 255, 255, 0.9);
+  animation: brPop 800ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.br.is-boy .br-words .is-reveal { color: #2f6bab; }
+.br-toggle {
+  position: absolute;
+  left: max(16px, calc((100% - 1256px) / 2));
+  bottom: 13%;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  color: #8a3f5b;
+  background: rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+}
+.br-toggle:hover { background: #fff; }
+
+.br-copy { position: relative; z-index: 6; padding-block: 6px 60px; text-align: center; }
+.br-kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: #4f79a8; }
+.br-title { margin-top: 12px; font-family: var(--ltf-font-serif); font-weight: 600; font-size: clamp(32px, 3.3vw, 48px); line-height: 1.1; text-wrap: balance; color: #7d3f58; }
+.br-text { max-width: 620px; margin: 14px auto 0; font-size: 17px; line-height: 1.7; text-wrap: pretty; color: var(--ocx-muted); }
+.br-picks { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin: 22px 0 24px; }
+.br-picks span { width: 100%; font-family: var(--ltf-font-serif); font-style: italic; font-size: 21px; color: #a04c6a; }
+.br-picks button { display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 24px; border: 1.5px solid; border-radius: 999px; font-size: 15px; font-weight: 600; background: #fff; cursor: pointer; transition: background 250ms ease, translate 250ms ease; }
+.br-picks button:hover { translate: 0 -2px; }
+.br-picks .is-boy { color: #2f6293; border-color: #a9c8ea; }
+.br-picks .is-boy:hover { background: #eef6fd; }
+.br-picks .is-girl { color: #a63f63; border-color: #f2b3c1; }
+.br-picks .is-girl:hover { background: #fdf0f3; }
+.br-picks i { width: 16px; height: 16px; border-radius: 50%; background: #9cc4ea; box-shadow: inset -2px -3px 4px rgba(90, 50, 40, 0.18), inset 2px 2px 3px rgba(255, 255, 255, 0.8); }
+.br-picks .is-girl i { background: #f2a7b8; }
+.br :is(.br-toggle, .br-picks button):focus-visible { outline: 2px solid #8a3f5b; outline-offset: 2px; }
+
+@media (min-width: 700px) { .br-stage { height: clamp(420px, min(56.25vw, 100svh - 145px), 900px); } }
+@keyframes brPop { from { opacity: 0; scale: 0.6; } to { opacity: 1; scale: 1; } }
+@keyframes brCount { 0% { opacity: 0; scale: 1.7; } 22% { opacity: 1; scale: 1; } 72% { opacity: 1; scale: 0.96; } 100% { opacity: 0; scale: 0.8; } }
+@media (prefers-reduced-motion: reduce) { .br-words p { animation: none; } }

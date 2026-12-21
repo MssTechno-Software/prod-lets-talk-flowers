@@ -25,12 +25,12 @@ test('empty groups are left out', () => {
 test('occasions menu: agreed columns, sympathy link opens the existing route, retired occasions are gone', () => {
   const columns = MAIN_NAV_ITEMS.find((i) => i.id === 'occasions').columns;
   assert.deepEqual(columns.map((c) => [c.heading, c.links.map((l) => l.label)]), [
-    ['Celebrations', ['Birthday', 'Anniversary', 'Romance']],
+    ['Celebrations', ['Birthday', 'Anniversary', 'Love & Romance', 'New Baby']],
     ['Thoughtful Gestures', ['Corporate', 'Sympathy, Funerals & Condolence', 'Floral Gift Cards']],
     ['Holidays', ['Thanksgiving', 'Easter', 'Diwali Flowers', 'Eid Flowers']],
   ]);
   assert.equal(columns[1].links[1].to, '/sympathy-funerals');
-  assert.doesNotMatch(JSON.stringify([CATEGORIES, CATEGORY_TABS, FOOTER_COLUMNS, MAIN_NAV_ITEMS]), /congratulations|love & romance|"\/valentines"/i);
+  assert.doesNotMatch(JSON.stringify([CATEGORIES, CATEGORY_TABS, FOOTER_COLUMNS, MAIN_NAV_ITEMS]), /congratulations|"\/valentines"/i);
   assert.equal(MAIN_NAV_ITEMS.find((i) => i.id === 'sympathy').label, 'Sympathy');
-  assert.deepEqual(getCategory('romance').sources.map((s) => s.path), ['valentines', 'anniversary']);
+  assert.deepEqual(getCategory('love-and-romance').sources.map((s) => s.path), ['valentines', 'anniversary']);
 });

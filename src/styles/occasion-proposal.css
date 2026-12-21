@@ -1,0 +1,77 @@
+/* Animated film story (FilmStory.jsx): Romance. The film has no frame: it fills the section and
+   melts into the page at its edges, with the copy centred below it. */
+.ocx-proposal { position: relative; overflow: hidden; padding-block: 0; background: #fbeee8; }
+.ocx-film { position: relative; width: 100%; height: clamp(430px, 112vw, 640px); }
+.ocx-film canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 80%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 80%, transparent 100%);
+}
+.ocx-film-line {
+  position: absolute;
+  inset: auto 20px 13%;
+  z-index: 1;
+  margin: 0 auto;
+  max-width: 640px;
+  text-align: center;
+  text-wrap: balance;
+  font-family: var(--ltf-font-serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(25px, 3vw, 42px);
+  line-height: 1.12;
+  color: #fff8f0;
+  text-shadow: 0 1px 3px rgba(62, 10, 28, 0.85), 0 2px 22px rgba(62, 10, 28, 0.9), 0 0 50px rgba(62, 10, 28, 0.7);
+  opacity: 0;
+  pointer-events: none;
+}
+.ocx-film-toggle {
+  position: absolute;
+  left: max(16px, calc((100% - 1256px) / 2));
+  bottom: 12%;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  color: #5e1328;
+  background: rgba(255, 246, 238, 0.7);
+  cursor: pointer;
+}
+.ocx-film-toggle:hover { background: #fff; }
+.ocx-film-toggle:focus-visible { outline: 2px solid #85223d; outline-offset: 2px; }
+
+.ocx-proposal-copy { position: relative; max-width: 520px; margin-inline: auto; padding: 8px 0 60px; text-align: center; }
+.ocx-proposal-kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: #a8324d; }
+.ocx-proposal-title { margin-top: 14px; font-family: var(--ltf-font-serif); font-weight: 600; font-size: clamp(32px, 3.2vw, 46px); line-height: 1.08; color: #5e1328; }
+.ocx-proposal-rule { display: block; width: 96px; height: 2px; margin: 18px auto; background: linear-gradient(90deg, transparent, #c8a165, transparent); }
+.ocx-proposal-text { font-size: 17px; line-height: 1.75; color: #5f3f47; }
+.ocx-proposal-note { margin: 22px 0 14px; font-family: var(--ltf-font-serif); font-style: italic; font-size: 21px; color: #85223d; }
+
+@media (min-width: 700px) {
+  /* the whole film fits on screen under the site header at normal zoom */
+  .ocx-film { height: clamp(420px, min(60vw, 100svh - 160px), 820px); }
+  .ocx-proposal-copy { max-width: 860px; }
+  .ocx-proposal-text { max-width: 640px; margin-inline: auto; }
+}
+
+/* Reveal: the film opens softly, then the copy follows. */
+.ocx-film canvas { opacity: 0; transition: opacity 1.4s ease; }
+.ocx-proposal-copy > * { opacity: 0; translate: 0 18px; transition: opacity 900ms ease, translate 900ms ease; }
+.ocx-proposal.is-visible .ocx-film canvas,
+.ocx-proposal.is-visible .ocx-proposal-copy > * { opacity: 1; translate: 0 0; }
+.ocx-proposal.is-visible .ocx-proposal-copy > * { transition-delay: 250ms; }
+.ocx-proposal.is-visible .ocx-proposal-copy > :nth-child(n + 3) { transition-delay: 450ms; }
+.ocx-proposal.is-visible .ocx-proposal-copy > :nth-child(n + 5) { transition-delay: 650ms; }
+@media (prefers-reduced-motion: reduce) {
+  .ocx-film canvas, .ocx-proposal-copy > * { opacity: 1; translate: 0 0; transition: none; }
+}
+
+/* Stop with the collection heading clear of the site header. */
+.ocx--romance #ocx-shop { scroll-margin-top: 100px; }

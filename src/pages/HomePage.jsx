@@ -62,9 +62,9 @@ const HOME_OCCASIONS = [
   },
   {
     id: 'romance',
-    name: 'Romance',
+    name: 'Love & Romance',
     image: MEDIA.blushBouquet.src,
-    to: '/romance',
+    to: '/love-and-romance',
   },
   // With weddings switched on they take this slot, and Thank You follows Sympathy.
   WEDDINGS_ENABLED
