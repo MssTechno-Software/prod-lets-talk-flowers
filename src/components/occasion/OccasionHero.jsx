@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ChevronRight, Phone } from 'lucide-react';
 import { SafeImage } from '../common/SafeImage.jsx';
 import { BUSINESS_INFO } from '../../data/site.js';
+import { ArchFlowers, HeroMemorialWater } from './HeroMemorialWater.jsx';
 import { OccasionAnimationLayer } from './OccasionAnimationLayer.jsx';
 
 // =====================================================
@@ -9,7 +10,7 @@ import { OccasionAnimationLayer } from './OccasionAnimationLayer.jsx';
 //  banner : full-bleed editorial photograph, copy on its open side (Birthday, Love, Wedding,
 //           Anniversary, New Baby)
 //  split  : deep-toned stage with an arched photo collage (Romance)
-//  calm   : quiet ivory panel, no motion (Sympathy)
+//  calm   : quiet panel beside one photograph (Funerals)
 // =====================================================
 
 function Heading({ lines, as: Tag = 'h1' }) {
@@ -70,7 +71,7 @@ function BirthdayStamp({ stamp }) {
   );
 }
 
-// Sympathy: a quiet remembrance seal — a white lily with slowly turning lettering.
+// Funerals: a quiet remembrance seal — a white lily with slowly turning lettering.
 function RemembranceSeal({ seal }) {
   return (
     <div className="ocx-seal" aria-hidden="true">
@@ -259,6 +260,7 @@ function CalmHero({ config }) {
   const { hero } = config;
   return (
     <section className="ocx-hero is-calm">
+      {config.heroWater && <HeroMemorialWater />}
       <div className="ocx-hero-inner">
         <div className="ocx-hero-copy">
           <p className="ocx-eyebrow">{hero.eyebrow}</p>
@@ -271,6 +273,7 @@ function CalmHero({ config }) {
           <SafeImage src={hero.image.src} webp={hero.image.webp} alt={hero.imageAlt} wrapperClassName="ocx-calm-img" className="ocx-calm-img-el" loading="eager" fetchPriority="high" />
           <span className="ocx-calm-light" aria-hidden="true" />
           {hero.seal && <RemembranceSeal seal={hero.seal} />}
+          {config.heroWater && <ArchFlowers />}
         </div>
       </div>
     </section>

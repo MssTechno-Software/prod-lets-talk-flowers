@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 
 import { MEDIA } from '../../data/media.js';
+import { WEDDING_PHOTOS } from '../../data/weddingPhotos.js';
 import { SafeImage } from '../common/SafeImage.jsx';
 import { columnLinks, useNavCategoryProducts } from './useNavData.js';
 
@@ -102,10 +103,10 @@ export function MegaMenu({ item, onClose }) {
             {/* Menu Body */}
             <div className="ltf-mega-body">
               <div
-                className={`ltf-mega-cols cols-${Math.min(
+                className={`ltf-mega-cols cols-${item.stacked ? 1 : Math.min(
                   colCount,
                   3
-                )}${featured ? ' with-featured' : ''}`}
+                )}${item.stacked && colCount > 1 ? ' is-stacked' : ''}${featured ? ' with-featured' : ''}`}
               >
                 {item.columns.map((col, idx) => {
                   const {
@@ -131,6 +132,23 @@ export function MegaMenu({ item, onClose }) {
                           {col.heading}
                         </span>
                       </div>
+
+                      {col.cards && (
+                        <div className="ltf-mega-photos">
+                          {col.cards.map((card) => (
+                            <Link key={card.to} to={card.to} onClick={onClose} className="ltf-mega-photo">
+                              <SafeImage
+                                src={WEDDING_PHOTOS[card.image].src}
+                                wrapperClassName="ltf-mega-photo-img"
+                              />
+                              <span className="ltf-mega-photo-text">
+                                <span className="ltf-mega-photo-label">{card.label}</span>
+                                <span className="ltf-mega-photo-note">{card.note}</span>
+                              </span>
+                            </Link>
+                          ))}
+                        </div>
+                      )}
 
                       <ul className="ltf-mega-links">
                         {links.map((link) => (

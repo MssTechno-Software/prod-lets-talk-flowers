@@ -147,7 +147,7 @@ export const ORIGINAL_HERO_SLIDES = [
     description:
       'Celebrate every kind of love with romantic red roses, delicate blush bouquets and thoughtfully handcrafted floral arrangements made to create unforgettable moments.',
     cta: 'Shop Valentine’s Day Flowers',
-    to: '/valentines',
+    to: '/romance',
     footerNote: 'Romantic Roses · Thoughtful Gifts · Same-Day Toronto Delivery',
   },
 
@@ -159,7 +159,7 @@ export const ORIGINAL_HERO_SLIDES = [
     description:
       'Some feelings are too beautiful for words. Surprise the one you love with romantic roses, heartfelt floral gifts and a beautiful gesture that says “I Love You”. Make your proposal, anniversary or special moment unforgettable.',
     cta: 'Find the Perfect Bouquet',
-    to: '/valentines',
+    to: '/romance',
     footerNote: 'Romantic Roses · Love Proposals · Heartfelt Surprises',
   },
 ];
@@ -240,7 +240,7 @@ export const SEASONAL_HERO_SLIDES = [
     description:
       'Celebrate every kind of love with romantic red roses, delicate blush bouquets and thoughtfully handcrafted floral arrangements made to create unforgettable moments.',
     cta: 'Shop Valentine’s Day Flowers',
-    to: '/valentines',
+    to: '/romance',
     footerNote: 'Romantic Roses · Thoughtful Gifts · Same-Day Toronto Delivery',
   },
 
@@ -253,7 +253,7 @@ export const SEASONAL_HERO_SLIDES = [
     description:
       'Some feelings are too beautiful for words. Surprise the one you love with romantic roses, heartfelt floral gifts and a beautiful gesture that says “I Love You”. Make your proposal, anniversary or special moment unforgettable.',
     cta: 'Find the Perfect Bouquet',
-    to: '/valentines',
+    to: '/romance',
     footerNote: 'Romantic Roses · Love Proposals · Heartfelt Surprises',
   },
 ];
@@ -288,7 +288,7 @@ export const NEW_YEAR_HERO_SLIDES = [
     footerNote: 'Champagne Golds · Ivory Blooms · Hand-Tied Daily',
   },
 
-  // The existing Love & Romance slides, unchanged (same objects as the seasonal carousel).
+  // The existing romantic slides, unchanged (same objects as the seasonal carousel).
   ...SEASONAL_HERO_SLIDES.filter((slide) => slide.id === 'valentines' || slide.id === 'just-because'),
 ];
 

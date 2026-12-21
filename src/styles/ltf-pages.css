@@ -201,7 +201,7 @@
 .cat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .cat-partial { font-size: 13px; color: #8a7f6f; font-style: italic; }
 
-/* Get Well section (GetWellSection) — below the Love & Romance listing */
+/* Get Well section (GetWellSection) — below the Romance listing */
 .cat-main > .getwell-section { margin-top: 56px; padding-top: 36px; border-top: 1px solid #eae4d8; }
 .getwell-head { max-width: 640px; margin-bottom: 24px; }
 .getwell-kicker { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.16em; color: #5a6216; margin: 0 0 4px; }

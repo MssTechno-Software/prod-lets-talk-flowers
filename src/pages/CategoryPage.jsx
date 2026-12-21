@@ -12,6 +12,7 @@ import { Breadcrumbs, EmptyState, ErrorState } from '../components/common/StateF
 import { CategoryCard } from '../components/shop/CategoryCard.jsx';
 import { ProductCard } from '../components/shop/ProductCard.jsx';
 import { GetWellSection } from '../components/shop/GetWellSection.jsx';
+import { isOccasionRedesignEnabled } from '../config/websiteConfig.js';
 import { getCategory } from '../data/navigation.js';
 import { MEDIA } from '../data/media.js';
 import { useAsync } from '../utils/useAsync.js';
@@ -21,14 +22,13 @@ const PRICE_MIN = 60;
 
 const PRICE_MAX = 400;
 // Use only the existing project images from data/media.js.
-// Sympathy & Funerals has its own dedicated image and that image is not reused
+// Sympathy, Funerals & Condolence has its own dedicated image and that image is not reused
 // by any other occasion. All other occasions retain the project's existing imagery.
 const OCCASION_IMAGES = {
   birthday: MEDIA.pinkBouquet,
   anniversary: MEDIA.liliesRoses,
   'christmas-holidays': MEDIA.amaryllis,
-  valentines: MEDIA.blushBouquet,
-  congratulations: MEDIA.bridalBouquet,
+  romance: MEDIA.blushBouquet,
   'new-baby': MEDIA.pinkBouquet,
   corporate: MEDIA.bridalBouquet,
   'sympathy-funerals': MEDIA.bannerSympathyWhite,
@@ -36,7 +36,7 @@ const OCCASION_IMAGES = {
   easter: MEDIA.blushBouquet,
   'eid-flowers': MEDIA.bridalBouquet,
   'diwali-flowers': MEDIA.amaryllis,
-  weddings: MEDIA.bridalBouquet,
+  weddings: MEDIA.weddingHinduMandap,
 };
 
 // Cards shown on the /occasions landing page. These are navigation cards;
@@ -44,6 +44,9 @@ const OCCASION_IMAGES = {
 const OCCASION_CARDS = [
   { id: 'birthday', name: 'Birthday', image: OCCASION_IMAGES.birthday.src, to: '/birthday' },
   { id: 'anniversary', name: 'Anniversary', image: OCCASION_IMAGES.anniversary.src, to: '/anniversary' },
+  ...(isOccasionRedesignEnabled('wedding')
+    ? [{ id: 'weddings', name: 'Weddings', image: OCCASION_IMAGES.weddings.src, to: '/weddings' }]
+    : []),
   {
     id: 'christmas-holidays',
     name: 'Christmas Holidays',
@@ -51,13 +54,12 @@ const OCCASION_CARDS = [
     badge: 'PRE-ORDER',
     to: '/christmas-holidays',
   },
-  { id: 'love-and-romance', name: 'Love & Romance', image: OCCASION_IMAGES.valentines.src, to: '/valentines' },
-  { id: 'congratulations', name: 'Congratulations', image: OCCASION_IMAGES.congratulations.src, to: '/congratulations' },
+  { id: 'romance', name: 'Romance', image: OCCASION_IMAGES.romance.src, to: '/romance' },
   { id: 'new-baby', name: 'New Baby', image: OCCASION_IMAGES['new-baby'].src, to: '/new-baby' },
     { id: 'corporate', name: 'Corporate', image: OCCASION_IMAGES.corporate.src, to: '/corporate' },
   {
     id: 'sympathy-funerals',
-    name: 'Sympathy & Funerals',
+    name: 'Sympathy, Funerals & Condolence',
     image: OCCASION_IMAGES['sympathy-funerals'].src,
     to: '/sympathy-funerals',
   },
@@ -256,8 +258,8 @@ export default function CategoryPage({ path: fixedPath } = {}) {
   const { category: top, sub } = useParams();
   const path = fixedPath ?? (sub ? `${top}/${sub}` : top);
   const isSympathyPage = path === 'sympathy-funerals';
-  // Love & Romance (/valentines) also shows a separate Get Well section below its listing.
-  const isLoveRomancePage = path === 'valentines';
+  // Romance (/romance) also shows a separate Get Well section below its listing.
+  const isRomancePage = path === 'romance';
   // Paths not described in navigation.js may still be BigCommerce categories (e.g. subcategories).
   const category = getCategory(path) ?? {
     label: '',
@@ -389,7 +391,7 @@ export default function CategoryPage({ path: fixedPath } = {}) {
           <div className="sympathy-products-heading">
             <div>
               <p className="sympathy-eyebrow">A THOUGHTFUL WAY TO REMEMBER</p>
-              <h2>Sympathy Floral Tributes</h2>
+              <h2>Sympathy, Funeral &amp; Condolence Tributes</h2>
               <p>Gentle arrangements created to express care, comfort and remembrance.</p>
             </div>
           </div>
@@ -448,7 +450,7 @@ export default function CategoryPage({ path: fixedPath } = {}) {
                 </div>
               </>
             )}
-            {isLoveRomancePage && <GetWellSection />}
+            {isRomancePage && <GetWellSection />}
             {import.meta.env.DEV && unavailable.length > 0 && (
               <p className="dev-note">
                 Dev: BigCommerce returned no category for {unavailable.join(', ')} — the category tree is

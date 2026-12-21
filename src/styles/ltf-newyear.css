@@ -322,7 +322,7 @@
 .nys-ritual-time { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
 .nys-ritual-label { font-size: 10px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; }
 
-/* Love & Romance products (same 2 / 3 / 4-per-row grid as the Christmas Bouquets) */
+/* Romance products (same 2 / 3 / 4-per-row grid as the Christmas Bouquets) */
 .nys-products { margin-top: 44px; }
 .nys-products-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
 .nys-products-kicker { margin: 0 0 4px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: #a8766a; }

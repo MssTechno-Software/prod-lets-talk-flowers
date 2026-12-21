@@ -29,10 +29,14 @@ import { AmbientBalloons } from '../components/home/newyear/AmbientBalloons.jsx'
 import { CategoryCard } from '../components/shop/CategoryCard.jsx';
 import { HorizontalProductCarousel } from '../components/shop/HorizontalProductCarousel.jsx';
 import { ProductCard } from '../components/shop/ProductCard.jsx';
+import { isOccasionRedesignEnabled } from '../config/websiteConfig.js';
 import { MEDIA } from '../data/media.js';
 import { BUSINESS_INFO } from '../data/site.js';
 import { HomeThemeProvider, useHomeTheme } from '../theme/HomeThemeProvider.jsx';
 import { useAsync } from '../utils/useAsync.js';
+
+const WEDDINGS_ENABLED = isOccasionRedesignEnabled('wedding');
+const THANK_YOU_CARD = { id: 'thank-you', name: 'Thank You', image: MEDIA.orchids.src, to: '/thank-you' };
 
 // Homepage occasion cards are navigation cards. They use the existing rectangular
 // CategoryCard design and remain visible independently of the BigCommerce category tree.
@@ -57,23 +61,15 @@ const HOME_OCCASIONS = [
     to: '/christmas-holidays',
   },
   {
-    id: 'love-and-romance',
-    name: 'Love & Romance',
+    id: 'romance',
+    name: 'Romance',
     image: MEDIA.blushBouquet.src,
-    to: '/valentines',
+    to: '/romance',
   },
-  {
-    id: 'congratulations',
-    name: 'Congratulations',
-    image: MEDIA.bridalBouquet.src,
-    to: '/congratulations',
-  },
-  {
-    id: 'thank-you',
-    name: 'Thank You',
-    image: MEDIA.orchids.src,
-    to: '/thank-you',
-  },
+  // With weddings switched on they take this slot, and Thank You follows Sympathy.
+  WEDDINGS_ENABLED
+    ? { id: 'weddings', name: 'Weddings', image: MEDIA.weddingHinduMandap.src, to: '/weddings' }
+    : THANK_YOU_CARD,
   {
     id: 'new-baby',
     name: 'New Baby',
@@ -88,10 +84,11 @@ const HOME_OCCASIONS = [
   },
   {
     id: 'sympathy-funerals',
-    name: 'Sympathy & Funerals',
+    name: 'Sympathy, Funerals & Condolence',
     image: MEDIA.bannerSympathyWhite.src,
     to: '/sympathy-funerals',
   },
+  ...(WEDDINGS_ENABLED ? [THANK_YOU_CARD] : []),
   {
     id: 'thanksgiving',
     name: 'Thanksgiving',
@@ -875,7 +872,7 @@ function HomePageContent() {
                 <span className="home-gold">✧</span>
               </div>
               <h2 className="home-sym-h2">
-                Sympathy &amp; Funeral
+                Sympathy, Funerals &amp; Condolence
                 <span className="home-sym-h2-sub">{sym.h2Sub}</span>
               </h2>
               <p className="home-sym-text">{sym.text}</p>

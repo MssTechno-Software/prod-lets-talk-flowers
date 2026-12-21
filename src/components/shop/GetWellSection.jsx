@@ -10,10 +10,10 @@ import { ProductCard } from './ProductCard.jsx';
 const GET_WELL_SOURCE = { path: 'get-well' };
 
 /**
- * "Get Well" section shown below the Love & Romance listing.
+ * "Get Well" section shown below the Romance listing.
  *
  * Live products: read from the BigCommerce Get Well category with the existing catalog
- * loader (read-only, independent of the Love & Romance sort/price filters). As soon as that
+ * loader (read-only, independent of the Romance sort/price filters). As soon as that
  * category has products they are shown here as normal ProductCards — no code change needed.
  *
  * Until then a single temporary display card is shown. It is NOT a product: no price, no id,

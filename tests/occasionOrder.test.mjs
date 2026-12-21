@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 
 import { orderSections } from '../src/components/occasion/sectionOrder.js';
 
-const OCCASIONS = ['birthday', 'wedding', 'love', 'sympathy', 'romance', 'anniversary', 'newBaby'];
+const OCCASIONS = ['birthday', 'wedding', 'sympathy', 'romance', 'anniversary', 'newBaby'];
 const configSource = readFileSync(new URL('../src/components/occasion/occasionConfig.js', import.meta.url), 'utf8');
 
 function sectionsFor(key) {

@@ -9,9 +9,8 @@ export const websiteConfig = {
   ],
   occasions: {
     birthday: true,
-    wedding: false,
-    love: false,
-    sympathy: false,
+    wedding: false, // true: wedding experiences (Vivaha, Nikah, Christian, Mehndi) · false: the original Weddings menu and listing
+    sympathy: false, // Sympathy, Funerals & Condolence page (/sympathy-funerals)
     romance: false,
     anniversary: false,
     newBaby: false,

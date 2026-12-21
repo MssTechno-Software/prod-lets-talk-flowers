@@ -291,16 +291,9 @@
 
 /* Hero: deep moss like the Blog hero, ivory type, sage highlights. Kept clean: nothing crosses
    the heading, text, buttons or photo. */
-.ocx--sympathy .ocx-hero.is-calm {
-  background:
-    radial-gradient(circle at 18% 22%, rgba(143, 162, 135, 0.22), transparent 42%),
-    radial-gradient(circle at 85% 85%, rgba(195, 208, 182, 0.14), transparent 40%),
-    linear-gradient(160deg, #2f4f3a 0%, #33402f 55%, #2a3628 100%);
-  border-bottom: 0;
-}
+.ocx--sympathy .ocx-hero.is-calm { border-bottom: 0; } /* backdrop: see Memorial water below */
 .ocx--sympathy .ocx-hero.is-calm .ocx-eyebrow { color: #c3d0b6; }
 .ocx--sympathy .ocx-hero.is-calm .ocx-hero-title { color: #f5f2ea; }
-.ocx--sympathy .ocx-hero.is-calm .ocx-hero-line.is-1 { color: #c3d0b6; }
 .ocx--sympathy .ocx-hero.is-calm .ocx-hero-rule { background: linear-gradient(90deg, #8fa287, transparent); }
 .ocx--sympathy .ocx-hero.is-calm .ocx-hero-text { color: #d9ddd1; }
 .ocx--sympathy .ocx-hero.is-calm .ocx-btn.is-primary { background: #f5f2ea; color: #2f4f3a; box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.45); }
@@ -396,6 +389,251 @@
 @media (prefers-reduced-motion: reduce) {
   .ocx--sympathy .ocx-care-card { transition: none; }
   .ocx--sympathy .ocx-care-card:hover { translate: none; }
+}
+
+/* ---------------- Sympathy: remembrance motion and added sections ---------------- */
+/* Same green theme; sadness comes from slow movement only: falling petals, long fades. */
+.ocx--sympathy { position: relative; isolation: isolate; }
+.ocx--sympathy .ocx-hero.is-calm { z-index: 2; } /* the hero has its own scene: page petals stay behind it */
+.ocx--sympathy .ocx-hero.is-calm .ocx-hero-copy { position: relative; z-index: 2; animation: ocxRemember 2.4s ease-out both; }
+.ocx--sympathy .ocx-calm-photo { animation: ocxRemember 3.2s ease-out 300ms both; }
+.ocx--sympathy .ocx-seal { animation: ocxRemember 3s ease-out 900ms both; }
+.ocx--sympathy .ocx-seal-spin { animation-duration: 120s; }
+@keyframes ocxRemember { from { opacity: 0; } to { opacity: 1; } }
+
+/* Memorial water (HeroMemorialWater.jsx): evening light over still water with floating candle-lit
+   flowers. The backdrop stays in one green family with a soft cream light behind the arch; all the
+   colour comes from the flowers. */
+.ocx--sympathy .ocx-hero.is-calm {
+  --water: 178px;
+  background:
+    radial-gradient(ellipse 44% 78% at 70% 54%, rgba(255, 240, 205, 0.42) 0%, rgba(214, 226, 196, 0.2) 48%, transparent 100%),
+    linear-gradient(180deg, #1f4438 0%, #2c5646 55%, #427261 100%);
+}
+.ocx--sympathy .ocx-hero.is-calm .ocx-hero-inner { padding-top: 56px; padding-bottom: calc(var(--water) - 44px); }
+.ocx--sympathy .ocx-hero.is-calm .ocx-hero-copy { padding-bottom: 56px; }
+.ocx--sympathy .ocx-hero.is-calm .ocx-hero-line.is-1 { color: #f5dcae; }
+/* The photograph stands at the water's edge as an arched chapel window. */
+.ocx--sympathy .ocx-calm-photo { flex: 0 1 470px; aspect-ratio: 47 / 54; margin-right: clamp(0px, 4vw, 64px); border-radius: 235px 235px 10px 10px; box-shadow: 0 0 0 7px rgba(255, 250, 236, 0.94), 0 0 0 8px rgba(201, 160, 77, 0.65), 0 0 90px 10px rgba(255, 236, 190, 0.28); }
+.ocx--sympathy .ocx-calm-img,
+.ocx--sympathy .ocx-calm-light { border-radius: inherit; }
+.ocx--sympathy .ocx-calm-photo::after { inset: 10px; border-radius: 225px 225px 4px 4px; }
+.ocx--sympathy .ocx-calm-img-el { object-position: 54% 50%; }
+.ocx-water-front { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.ocx-water { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.ocx-water-defs { position: absolute; }
+.ocx-water-hills { position: absolute; left: 0; bottom: calc(var(--water) - 2px); width: 100%; height: 96px; }
+.ocx-water-surface {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--water);
+  background:
+    radial-gradient(ellipse 30% 110% at 70% 0%, rgba(255, 240, 205, 0.34), transparent 100%),
+    linear-gradient(180deg, #4a7c6b 0%, #2a5a4e 38%, #173d37 100%);
+}
+.ocx-water-glint { position: absolute; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, rgba(255, 226, 184, 0.75), transparent); opacity: 0.35; animation: ocxWaterGlint 7s ease-in-out var(--delay) infinite alternate; }
+.ocx-water-flower { position: absolute; animation: ocxWaterBob var(--bob) ease-in-out var(--at) infinite alternate; }
+.ocx-water-flower svg { position: relative; display: block; width: 100%; overflow: visible; animation: ocxRemember 1.6s ease-out var(--at) both; }
+.ocx-water-halo { position: absolute; inset: -34% -22% -14%; background: radial-gradient(closest-side, rgba(255, 232, 180, 0.5), rgba(255, 232, 180, 0.16) 55%, transparent); animation: ocxWaterHalo 4.5s ease-in-out var(--at) infinite alternate both; }
+.ocx-water-petal { stroke: rgba(255, 255, 255, 0.45); stroke-width: 0.5; transform: rotate(var(--a)); transform-origin: 0 0; animation: ocxWaterOpen 4.5s cubic-bezier(0.3, 0.1, 0.2, 1) var(--at) both; }
+.ocx-water-mirror { opacity: 0.26; }
+.ocx-water-pad { fill: #1d4238; fill-opacity: 0.85; }
+.ocx-water-flame { transform-origin: 0 -20px; animation: ocxWaterFlame 2.6s ease-in-out var(--at) infinite alternate; }
+.ocx-water-light { position: absolute; bottom: 90px; width: var(--size); height: var(--size); border-radius: 50%; background: #ffe9b8; box-shadow: 0 0 10px 3px rgba(255, 196, 104, 0.6); opacity: 0; animation: ocxWaterRise var(--rise) linear var(--delay) infinite; }
+.ocx-water.is-paused *, .ocx-water-front.is-paused * { animation-play-state: paused; }
+@keyframes ocxWaterGlint { from { opacity: 0.15; transform: scaleX(0.6); } to { opacity: 0.8; transform: translateX(14px); } }
+@keyframes ocxWaterBob { from { transform: translate(-8px, 2px) rotate(-1.6deg); } to { transform: translate(12px, -4px) rotate(1.6deg); } }
+@keyframes ocxWaterHalo { from { opacity: 0.5; } to { opacity: 0.95; } }
+@keyframes ocxWaterOpen { from { transform: rotate(calc(var(--a) * 0.12)) scale(0.7); } to { transform: rotate(var(--a)); } }
+@keyframes ocxWaterFlame { 0% { transform: scale(0.92, 0.94) rotate(-3deg); } 45% { transform: scale(1, 1.08) rotate(2deg); } 100% { transform: scale(0.96, 1) rotate(-1deg); } }
+@keyframes ocxWaterRise { 0% { opacity: 0; transform: none; } 14% { opacity: 0.95; } 70% { opacity: 0.6; } 100% { opacity: 0; transform: translate(var(--drift), var(--lift, -480px)); } }
+@media (max-width: 899px) {
+  .ocx--sympathy .ocx-hero.is-calm { --water: 150px; }
+  .ocx--sympathy .ocx-hero.is-calm .ocx-hero-inner { padding-top: 32px; padding-bottom: calc(var(--water) + 16px); }
+  .ocx--sympathy .ocx-hero.is-calm .ocx-hero-copy { padding-bottom: 0; }
+  .ocx--sympathy .ocx-calm-photo { width: min(66%, 320px); margin: 0 auto 34px; }
+  .ocx--sympathy .ocx-seal { top: auto; right: -34px; bottom: 34px; }
+  .ocx-water-flower { scale: 0.74; }
+  .ocx-water { --lift: -60px; } /* the copy sits just above the water */
+  .ocx-water > .ocx-water-flower:nth-last-child(n + 4):nth-last-child(-n + 6) { display: none; }
+  .ocx-water-light:nth-of-type(n + 8) { display: none; }
+  .ocx-water-hills { height: 56px; }
+}
+/* Desktop: the whole scene, water included, fits the screen below the 140px header. */
+@media (min-width: 900px) {
+  .ocx--sympathy .ocx-hero.is-calm { --water: clamp(124px, 19svh, 178px); height: clamp(500px, calc(100svh - 140px), 800px); }
+  .ocx--sympathy .ocx-hero.is-calm .ocx-hero-inner { height: 100%; min-height: 0; padding-top: 36px; }
+  .ocx--sympathy .ocx-hero.is-calm .ocx-hero-copy { max-width: 600px; padding-bottom: 52px; }
+  .ocx--sympathy .ocx-hero.is-calm .ocx-hero-title { font-size: clamp(38px, min(4.6vw, 8svh), 66px); }
+  .ocx--sympathy .ocx-hero.is-calm .ocx-hero-actions { gap: 10px; }
+  .ocx--sympathy .ocx-hero.is-calm .ocx-hero-actions .ocx-btn { padding-inline: 20px; white-space: nowrap; }
+  .ocx--sympathy .ocx-calm-photo { flex: none; align-self: flex-end; width: auto; height: min(100%, 47vw); }
+}
+@media (min-width: 900px) and (max-height: 820px) {
+  .ocx-water-flower { scale: 0.84; transform-origin: 50% 100%; }
+  .ocx--sympathy .ocx-seal { left: -48px; bottom: 36px; width: 112px; height: 112px; }
+}
+@media (prefers-reduced-motion: reduce) { .ocx-water *, .ocx-water-front * { animation: none !important; } }
+
+/* Falling petals (FallingPetals.jsx): behind all text, product cards and buttons. The layer spans
+   the page; the sticky view inside it keeps the petals on screen and never reaches the footer. */
+.ocx-petals { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.ocx-petals-view { position: sticky; top: 0; height: 100vh; height: 100svh; max-height: 100%; overflow: hidden; }
+.ocx-petal {
+  position: absolute;
+  top: -40px;
+  width: var(--size);
+  aspect-ratio: 24 / 30;
+  background: center / contain no-repeat;
+  filter: drop-shadow(0 2px 3px rgba(72, 68, 68, 0.26));
+  opacity: 0;
+  animation:
+    ocxPetalFall var(--fall) linear var(--delay) infinite,
+    ocxPetalSway var(--sway) ease-in-out var(--delay) infinite alternate;
+}
+.ocx-petal.is-white { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 30'%3E%3Cdefs%3E%3ClinearGradient id='p' x1='0' y1='0' x2='.6' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23cdc1c4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M12 1C20 4 24 13 20 21C18 26 15 29 12 29C7 28 1 21 2 13C3 7 7 3 12 1Z' fill='url(%23p)'/%3E%3Cpath d='M12 4C13 12 13 20 12 27' fill='none' stroke='%23cdc1c4' stroke-width='.7'/%3E%3C/svg%3E"); }
+.ocx-petal.is-ivory { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 30'%3E%3Cdefs%3E%3ClinearGradient id='p' x1='0' y1='0' x2='.6' y2='1'%3E%3Cstop offset='0' stop-color='%23fffaf0'/%3E%3Cstop offset='1' stop-color='%23d2c3ae'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M12 1C20 4 24 13 20 21C18 26 15 29 12 29C7 28 1 21 2 13C3 7 7 3 12 1Z' fill='url(%23p)'/%3E%3Cpath d='M12 4C13 12 13 20 12 27' fill='none' stroke='%23d2c3ae' stroke-width='.7'/%3E%3C/svg%3E"); }
+.ocx-petal.is-leaf { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 30'%3E%3Cpath d='M12 1C18 5 22 11 20 18C18 23 15 25 12 26C8 25 4 22 3.5 17C3 10 7 4 12 1Z' fill='%23a8483d'/%3E%3Cpath d='M12 4V29M12 11L17 8M12 11L7.5 8M12 17L18 13.5M12 17L6 13.5' fill='none' stroke='%237d2c2c' stroke-width='.9' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.ocx-petals.is-paused .ocx-petal { animation-play-state: paused; }
+@keyframes ocxPetalFall {
+  0% { opacity: 0; translate: 0 0; }
+  10% { opacity: 0.85; }
+  72% { opacity: 0.75; }
+  96%, 100% { opacity: 0; translate: var(--drift) 100vh; }
+}
+@keyframes ocxPetalSway {
+  from { transform: translateX(-18px) rotate(-50deg) rotateY(0deg); }
+  to { transform: translateX(22px) rotate(75deg) rotateY(55deg); }
+}
+@media (max-width: 767px) { .ocx-petal:nth-child(n + 9) { display: none; } }
+/* Content sits above the petals. */
+.ocx--sympathy .ocx-crumbs,
+.ocx--sympathy .ocx-section > .ocx-wrap { position: relative; z-index: 2; }
+
+/* Sections fade in slowly, opacity only. */
+.ocx-reveal { opacity: 0; transition: opacity 1.6s ease-out; }
+.ocx-reveal.is-visible { opacity: 1; }
+
+/* Added sections */
+.ocx--sympathy #ocx-shop { scroll-margin-top: 60px; }
+.ocx--sympathy .ocx-section.is-intro { padding-bottom: 24px; }
+.ocx-intro { max-width: 700px; margin: 0 auto; text-align: center; }
+.ocx-intro .ocx-head { margin-bottom: 24px; }
+.ocx-intro-text { font-size: 17px; line-height: 1.85; color: var(--ocx-muted); }
+.ocx-intro-text + .ocx-intro-text { margin-top: 16px; }
+
+/* Product groups: a short note beside each group of live products. */
+.ocx-group { padding: 40px 0; }
+.ocx-group:first-child { padding-top: 12px; }
+.ocx-group + .ocx-group { border-top: 1px solid var(--ocx-line); }
+.ocx-group-copy h3 { font-family: var(--ltf-font-serif); font-size: clamp(26px, 2.6vw, 34px); font-weight: 500; line-height: 1.15; }
+.ocx-group-copy p { margin-top: 10px; max-width: 46ch; font-size: 15px; line-height: 1.75; color: var(--ocx-muted); }
+.ocx-group .ocx-grid { margin-top: 24px; }
+@media (min-width: 900px) {
+  .ocx-group { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 56px; padding: 56px 0; }
+  .ocx-group-copy { align-self: start; position: sticky; top: 180px; }
+  .ocx-group .ocx-grid { margin-top: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 28px; }
+}
+
+.ocx--sympathy .ocx-inspire-img-el { filter: saturate(0.7); transition-duration: 2.4s; }
+.ocx--sympathy .ocx-inspire-card:hover .ocx-inspire-img-el { transform: scale(1.02); }
+.ocx--sympathy .ocx-inspire-card::after { background: linear-gradient(180deg, rgba(42, 54, 40, 0.05) 20%, rgba(42, 54, 40, 0.9) 88%); }
+
+/* Remembrance scene (RemembranceScene.jsx): dusk, a tree losing its red leaves, a guitarist beside an empty place. */
+.ocx--sympathy .ocx-section.is-remembrance {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: max(660px, 43vw);
+  overflow: hidden;
+  background: linear-gradient(180deg, #24302a 0%, #3a4a3d 55%, #55634f 100%);
+}
+.is-remembrance > .ocx-wrap { width: 100%; }
+.ocx-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ocx-verse { max-width: 520px; }
+.ocx-verse .ocx-eyebrow { margin-bottom: 22px; color: #c3d0b6; }
+.ocx-verse-line {
+  font-family: var(--ltf-font-serif);
+  font-size: clamp(24px, 2.5vw, 34px);
+  line-height: 1.5;
+  color: #f5f2ea;
+  opacity: 0;
+  filter: blur(5px);
+  transition: opacity 2.4s ease-out var(--at), filter 2.4s ease-out var(--at);
+}
+.ocx-verse-line.is-script { margin-top: 24px; white-space: pre-line; font-family: var(--ltf-font-script); font-size: clamp(32px, 3.6vw, 48px); line-height: 1.25; color: #e6cdb9; }
+.is-seen .ocx-verse-line { opacity: 1; filter: none; }
+
+.ocx-scene-tree { transform-origin: 1160px 566px; animation: ocxSceneSway 11s ease-in-out infinite alternate; }
+.ocx-scene-mist { animation: ocxSceneMist 24s ease-in-out infinite alternate; }
+.ocx-scene-glow { transform-box: fill-box; transform-origin: center; animation: ocxSceneGlow 4.6s ease-in-out infinite; }
+.ocx-scene-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: ocxSceneFlame 2.8s ease-in-out infinite; }
+.ocx-scene-fall { opacity: 0; animation: ocxSceneFall var(--fall) linear var(--delay) infinite; }
+.ocx-scene-leaf { transform-box: fill-box; transform-origin: center; animation: ocxSceneLeaf var(--sway) ease-in-out infinite alternate; }
+.ocx-scene-star { opacity: 0.35; animation: ocxSceneTwinkle var(--twinkle) ease-in-out var(--delay) infinite; }
+.ocx-scene-light { opacity: 0; animation: ocxSceneRise var(--fall) ease-in-out var(--delay) infinite; }
+.ocx-scene-music { opacity: 0; animation: ocxSceneMusic 12s ease-out var(--delay) infinite; }
+.ocx-scene-wild { animation: ocxSceneWild var(--sway) ease-in-out infinite alternate; }
+/* The guitarist: slow breath, bowed head, a quiet strum. Origins are in the figure's own units. */
+.ocx-man-breath { animation: ocxManBreath 5.2s ease-in-out infinite; }
+.ocx-man-head { transform-origin: 0 -144px; animation: ocxManHead 7.6s ease-in-out infinite alternate; }
+.ocx-man-strum { transform-origin: -46px -95px; animation: ocxManStrum 2.6s ease-in-out infinite; }
+.ocx-man-strings { animation: ocxManStrings 2.6s ease-out infinite; }
+.is-remembrance:not(.is-active) .ocx-scene * { animation-play-state: paused; }
+@keyframes ocxSceneSway { from { transform: rotate(-0.35deg); } to { transform: rotate(0.45deg); } }
+@keyframes ocxSceneMist { from { transform: translateX(-110px); } to { transform: translateX(110px); } }
+@keyframes ocxSceneGlow { 0%, 100% { opacity: 0.7; } 35% { opacity: 1; } 60% { opacity: 0.8; } }
+@keyframes ocxSceneFlame { 0%, 100% { transform: scale(1) rotate(-2deg); } 45% { transform: scale(0.94, 1.12) rotate(2deg); } 70% { transform: scale(1.03, 0.95); } }
+@keyframes ocxSceneMusic {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.5); }
+  15% { opacity: 0.9; }
+  65% { opacity: 0.6; }
+  100% { opacity: 0; transform: translate(var(--wind), var(--rise)) rotate(-50deg) scale(1.25); }
+}
+@keyframes ocxSceneWild { from { transform: rotate(-5deg); } to { transform: rotate(6deg); } }
+@keyframes ocxManBreath { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.4px); } }
+@keyframes ocxManHead { from { transform: rotate(-9deg); } to { transform: rotate(-3deg); } }
+@keyframes ocxManStrum { 0%, 100% { transform: rotate(-9deg); } 40% { transform: rotate(13deg); } 60% { transform: rotate(10deg); } }
+@keyframes ocxManStrings { 0%, 20% { opacity: 0.45; } 40% { opacity: 1; } 100% { opacity: 0.45; } }
+@keyframes ocxSceneTwinkle { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.85; } }
+@keyframes ocxSceneRise {
+  0% { opacity: 0; transform: translate(0, 0); }
+  20% { opacity: 0.95; }
+  60% { opacity: 0.7; }
+  100% { opacity: 0; transform: translate(var(--wind), var(--rise)); }
+}
+@keyframes ocxSceneFall {
+  0% { opacity: 0; transform: translate(0, 0); }
+  6% { opacity: 1; }
+  78% { opacity: 1; transform: translate(var(--wind), var(--drop)); }
+  92%, 100% { opacity: 0; transform: translate(var(--wind), var(--drop)); }
+}
+@keyframes ocxSceneLeaf { from { transform: translateX(-12px) rotate(-60deg); } to { transform: translateX(14px) rotate(70deg); } }
+@media (max-width: 899px) {
+  .ocx--sympathy .ocx-section.is-remembrance { align-items: flex-start; min-height: 780px; padding-top: 56px; }
+  .ocx-scene { top: auto; bottom: 0; height: 430px; -webkit-mask-image: linear-gradient(transparent, #000 90px); mask-image: linear-gradient(transparent, #000 90px); }
+  .ocx-verse { max-width: 440px; }
+}
+
+.ocx--sympathy .ocx-section.is-closing { background: linear-gradient(160deg, #2f4f3a 0%, #33402f 55%, #2a3628 100%); }
+.ocx-closing { max-width: 640px; margin: 0 auto; text-align: center; }
+.ocx-closing .ocx-h2 { color: #f5f2ea; font-weight: 500; font-style: italic; }
+.ocx-closing .ocx-hero-rule { height: 1px; margin: 26px auto; background: linear-gradient(90deg, transparent, #c3d0b6, transparent); }
+.ocx-closing .ocx-sub { color: #d9ddd1; font-size: 16px; line-height: 1.85; }
+.ocx--sympathy .ocx-closing .ocx-btn.is-ghost { margin-top: 32px; background: transparent; border-color: rgba(195, 208, 182, 0.5); color: #f5f2ea; backdrop-filter: none; }
+.ocx--sympathy .ocx-closing .ocx-btn.is-ghost:hover { border-color: #c3d0b6; color: #c3d0b6; }
+@media (max-width: 899px) { .ocx--sympathy .ocx-hero-actions .ocx-btn { padding: 0 16px; font-size: 13px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ocx-petals { display: none; }
+  .ocx-scene * { animation: none !important; }
+  .ocx-scene-music { opacity: 0; }
+  .ocx-verse-line { opacity: 1; filter: none; transition: none; }
+  .ocx-reveal { opacity: 1; transition: none; }
+  .ocx--sympathy .ocx-seal, .ocx--sympathy .ocx-seal-spin,
+  .ocx--sympathy .ocx-hero.is-calm .ocx-hero-copy,
+  .ocx--sympathy .ocx-calm-photo { animation: none !important; }
+  .ocx--sympathy .ocx-inspire-img-el { transition: none; }
 }
 
 /* ---------------- product sections: decorations in the side margins ---------------- */

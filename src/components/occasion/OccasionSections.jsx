@@ -226,7 +226,52 @@ export function ConsultBand({ copy }) {
   );
 }
 
-// Sympathy: quiet information cards (no imagery, no motion).
+// Funerals: a compassionate opening note.
+export function IntroMessage({ copy }) {
+  return (
+    <div className="ocx-intro">
+      <SectionHead kicker={copy.kicker} title={copy.title} />
+      {copy.text.map((paragraph) => (
+        <p key={paragraph} className="ocx-intro-text">
+          {paragraph}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+// Funerals: the live collection in named groups, each beside a short note.
+export function ProductGroups({ groups }) {
+  return (
+    <div className="ocx-groups">
+      {groups.map((group) => (
+        <div key={group.id} className="ocx-group">
+          <div className="ocx-group-copy">
+            <h3>{group.title}</h3>
+            <p>{group.text}</p>
+          </div>
+          <OccasionProductGrid products={group.products} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Funerals: closing words.
+export function ClosingMessage({ copy }) {
+  return (
+    <div className="ocx-closing">
+      <h2 className="ocx-h2">{copy.title}</h2>
+      <span className="ocx-hero-rule" aria-hidden="true" />
+      <p className="ocx-sub">{copy.text}</p>
+      <Link to="/contact-us" className="ocx-btn is-ghost">
+        <span>Contact Our Florists</span>
+      </Link>
+    </div>
+  );
+}
+
+// Quiet information cards (no imagery, no motion).
 export function CareCards({ items, numbered = false }) {
   return (
     <div className={`ocx-care${numbered ? ' is-numbered' : ''}`}>

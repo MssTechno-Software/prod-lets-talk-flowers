@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { FlyToIconOverlay } from './components/animations/FlyToIconOverlay.jsx';
 import { ScrollToTop } from './components/Common.jsx';
 import { ErrorBoundary } from './components/common/ErrorBoundary.jsx';
@@ -38,6 +38,7 @@ const FlowerGalleryPage = lazy(
   () => import('./pages/FlowerGalleryPage.jsx')
 );
 const OccasionLandingPage = lazy(() => import('./pages/OccasionLandingPage.jsx'));
+const WeddingsPage = lazy(() => import('./pages/WeddingsPage.jsx'));
 /** First-visit loader from the original site: shown until the page has loaded and painted. */
 function useInitialBoot() {
   const [booting, setBooting] = useState(true);
@@ -108,12 +109,15 @@ export default function App() {
             <Route path="/blog" element={<BlogPage />} />
             <Route path="/blog/:slug" element={<BlogPostPage />} />
             <Route path="/birthday" element={<OccasionLandingPage occasion="birthday" />} />
-            <Route path="/weddings" element={<OccasionLandingPage occasion="wedding" />} />
-            <Route path="/valentines" element={<OccasionLandingPage occasion="love" />} />
+            <Route path="/weddings" element={<WeddingsPage />} />
+            <Route path="/weddings/:experience" element={<WeddingsPage />} />
             <Route path="/sympathy-funerals" element={<OccasionLandingPage occasion="sympathy" />} />
             <Route path="/romance" element={<OccasionLandingPage occasion="romance" />} />
             <Route path="/anniversary" element={<OccasionLandingPage occasion="anniversary" />} />
             <Route path="/new-baby" element={<OccasionLandingPage occasion="newBaby" />} />
+            {/* Retired pages: old links and bookmarks go to the closest current page. */}
+            <Route path="/valentines" element={<Navigate to="/romance" replace />} />
+            <Route path="/congratulations" element={<Navigate to="/occasions" replace />} />
             {/* Category pages: /birthday, /occasions … and any other BigCommerce category URL */}
             <Route path="/:category" element={<CategoryPage />} />
             <Route path="/:category/:sub" element={<CategoryPage />} />

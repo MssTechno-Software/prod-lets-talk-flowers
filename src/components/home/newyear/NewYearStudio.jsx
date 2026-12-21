@@ -16,8 +16,8 @@ import { Fireworks, celebrationYear } from './Fireworks.jsx';
 //
 //  - A midnight editorial stage: fireworks over a champagne-lit night, three arched floral
 //    portraits, a gilded clock sweeping to midnight and two coupes raised in a toast.
-//  - Below it, the store's live Love & Romance products (BigCommerce category "valentines",
-//    the same source as the site's Love & Romance page), shown with the existing ProductCard
+//  - Below it, the store's live Romance products (BigCommerce category "valentines",
+//    the same source as the site's Romance page), shown with the existing ProductCard
 //    in the same four-card grid the Christmas Bouquets used.
 // =====================================================
 
@@ -213,11 +213,11 @@ export function NewYearStudio() {
   const load = useCallback(async () => {
     setState((s) => ({ ...s, status: 'loading' }));
     try {
-      // Existing live category lookup (unchanged): the Love & Romance collection.
+      // Existing live category lookup (unchanged): the Romance collection.
       const { products, available } = await getCategoryProducts(ROMANCE_CATEGORY);
       setState({ status: 'ready', products, available });
     } catch (error) {
-      console.error('Unable to load Love & Romance products:', error);
+      console.error('Unable to load Romance products:', error);
       setState((s) => ({ ...s, status: 'error' }));
     }
   }, []);
@@ -343,10 +343,10 @@ export function NewYearStudio() {
           <div className="nys-products-head">
             <div>
               <p className="nys-products-kicker">Begin the year with love</p>
-              <h3 className="nys-products-title">Love &amp; Romance</h3>
+              <h3 className="nys-products-title">Romance</h3>
             </div>
-            <Link to={`/${ROMANCE_CATEGORY}`} className="nys-products-link">
-              <span>Shop Love &amp; Romance</span>
+            <Link to="/romance" className="nys-products-link">
+              <span>Shop Romance</span>
               <ChevronRight size={16} />
             </Link>
           </div>
@@ -369,8 +369,8 @@ export function NewYearStudio() {
             <div className="nys-center">
               <p className="nys-empty-note">
                 {state.available
-                  ? 'Love & Romance arrangements are being refreshed online.'
-                  : 'Love & Romance arrangements aren’t available online right now.'}
+                  ? 'Romance arrangements are being refreshed online.'
+                  : 'Romance arrangements aren’t available online right now.'}
               </p>
               <Link to="/shop-all" className="nys-browse-btn">
                 <span>Browse All Flowers</span>

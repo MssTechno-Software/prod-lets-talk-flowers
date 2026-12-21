@@ -10,8 +10,8 @@ import NotFoundPage from './NotFoundPage.jsx';
 const OccasionRedesign = lazy(() => import('../components/occasion/OccasionRedesign.jsx'));
 
 /**
- * Occasion routes (/birthday, /weddings, /valentines, /sympathy-funerals, /romance, /anniversary,
- * /new-baby).
+ * Occasion routes (/birthday, /sympathy-funerals, /romance, /anniversary, /new-baby).
+ * Weddings have their own pages: see WeddingsPage.jsx.
  *
  * Source of truth: `websiteConfig.occasions[occasion]` via `isOccasionRedesignEnabled`.
  *  - false → the original listing, exactly what the generic `/:category` route renders for this

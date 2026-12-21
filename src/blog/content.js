@@ -248,7 +248,7 @@ export function excerptFromSummary(summary) {
 const TOPIC_LINKS = [
   { test: /wedding|bridal|bride|ceremony|reception/, links: [{ label: 'Wedding florals', path: '/weddings' }, { label: 'Weddings & events: request a custom quote', path: '/events' }] },
   { test: /meaning|symbol|language of flowers/, links: [{ label: 'Flower gallery: what each flower means', path: '/flower-gallery' }] },
-  { test: /sympathy|funeral|condolence|remembrance/, links: [{ label: 'Sympathy & funeral flowers', path: '/sympathy-funerals' }] },
+  { test: /sympathy|funeral|condolence|remembrance/, links: [{ label: 'Sympathy, funeral & condolence flowers', path: '/sympathy-funerals' }] },
   { test: /birthday|anniversar|celebrat|milestone|gift/, links: [{ label: 'Flowers for every occasion', path: '/occasions' }] },
   { test: /christmas|holiday|festive/, links: [{ label: 'Christmas & holiday flowers', path: '/christmas-holidays' }] },
 ];

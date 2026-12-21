@@ -5,6 +5,8 @@ import { MAIN_NAV_ITEMS } from '../../data/navigation.js';
 import { BUSINESS_INFO } from '../../data/site.js';
 import { useStore } from '../../store/StoreContext.jsx';
 import { BrandLogo } from '../common/BrandLogo.jsx';
+import { WEDDING_PHOTOS } from '../../data/weddingPhotos.js';
+import { SafeImage } from '../common/SafeImage.jsx';
 import { SearchBar } from './SearchBar.jsx';
 import { columnLinks, useNavCategoryProducts } from './useNavData.js';
 
@@ -17,6 +19,19 @@ function MobileGroup({ item, onClose }) {
         return (
           <div key={col.heading} className="ltf-mnav-col">
             <p className="ltf-mnav-colhead">{col.heading}</p>
+            {col.cards && (
+              <div className="ltf-mnav-photos">
+                {col.cards.map((card) => (
+                  <Link key={card.to} to={card.to} onClick={onClose} className="ltf-mega-photo">
+                    <SafeImage src={WEDDING_PHOTOS[card.image].src} wrapperClassName="ltf-mega-photo-img" />
+                    <span className="ltf-mega-photo-text">
+                      <span className="ltf-mega-photo-label">{card.label}</span>
+                      <span className="ltf-mega-photo-note">{card.note}</span>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
             <ul className="ltf-mnav-links">
               {links.map((link) => (
                 <li key={link.to + link.label}>

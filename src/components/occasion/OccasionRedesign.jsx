@@ -7,15 +7,22 @@ import { Breadcrumbs } from '../common/StateFeedback.jsx';
 import { categoryMeta, categoryTitle } from '../../seo/core.js';
 import { Seo } from '../../seo/Seo.jsx';
 import { useAsync } from '../../utils/useAsync.js';
+import { useReveal } from '../flower-gallery/useReveal.js';
+import { FallingPetals } from './FallingPetals.jsx';
 import { OccasionHero } from './OccasionHero.jsx';
+import { RemembranceScene } from './RemembranceScene.jsx';
+import { groupProducts } from './productGroups.js';
 import { orderSections } from './sectionOrder.js';
 import {
   COLLECTION_SORTS,
   CareCards,
+  ClosingMessage,
   ConsultBand,
   InspirationCards,
+  IntroMessage,
   Moments,
   OccasionProductGrid,
+  ProductGroups,
   ProductRail,
   ProductState,
   RoseLanguage,
@@ -36,6 +43,16 @@ import '../../styles/occasion-celebrations.css';
 
 const FAVOURITES = 4;
 const COLLECTION_STEP = 12;
+
+/** Fades a section in the first time it is reached (instant with reduced motion). */
+function Reveal({ children }) {
+  const [ref, visible] = useReveal({ threshold: 0.04 });
+  return (
+    <div ref={ref} className={`ocx-reveal${visible ? ' is-visible' : ''}`}>
+      {children}
+    </div>
+  );
+}
 
 function CompleteCollection({ config, featured }) {
   const [sort, setSort] = useState('featured');
@@ -77,13 +94,17 @@ function CompleteCollection({ config, featured }) {
           </label>
         </div>
         <ProductState state={state} count={8}>
-          <OccasionProductGrid products={products.slice(0, shown)} eager={4} />
+          {config.groups ? (
+            <ProductGroups groups={groupProducts(products.slice(0, shown), config.groups)} />
+          ) : (
+            <OccasionProductGrid products={products.slice(0, shown)} eager={4} />
+          )}
           <div className="ocx-more">
             {shown < products.length ? (
               <button type="button" className="ocx-btn is-outline" onClick={() => setShown((n) => n + COLLECTION_STEP)}>
                 Show More Arrangements ({products.length - shown} more)
               </button>
-            ) : (
+            ) : config.groups ? null : (
               <Link to="/shop-all" className="ocx-btn is-outline">
                 <span>Browse All Fresh Flowers</span>
                 <ChevronRight size={16} />
@@ -201,6 +222,14 @@ export function OccasionRedesign({ config }) {
         </div>
       </section>
     ),
+    remembrance: () => <RemembranceScene key="remembrance" copy={config.copy.remembrance} />,
+    closing: () => (
+      <section key="closing" className="ocx-section is-closing">
+        <div className="ocx-wrap">
+          <ClosingMessage copy={config.copy.closing} />
+        </div>
+      </section>
+    ),
     collection: () => <CompleteCollection key="collection" config={config} featured={featured} />,
   };
 
@@ -212,7 +241,18 @@ export function OccasionRedesign({ config }) {
       <div className="ocx-wrap ocx-crumbs">
         <Breadcrumbs items={[{ label: config.title }]} />
       </div>
-      {orderSections(config.sections).map((id) => blocks[id]?.())}
+      {config.intro && (
+        <section className="ocx-section is-intro">
+          <div className="ocx-wrap">
+            <IntroMessage copy={config.intro} />
+          </div>
+        </section>
+      )}
+      {orderSections(config.sections).map((id) => {
+        const block = blocks[id]?.();
+        return config.reveal && block ? <Reveal key={id}>{block}</Reveal> : block;
+      })}
+      {config.fallingPetals && <FallingPetals />}
     </div>
   );
 }

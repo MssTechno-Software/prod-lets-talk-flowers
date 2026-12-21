@@ -3,6 +3,7 @@ import { MEDIA } from '../../data/media.js';
 import { getCategory } from '../../data/navigation.js';
 import hydrangeaBouquetWebp from '../../assets/images/flower-gallery/hydrangeas/hydrangea-bouquet.webp';
 import babysBreathVaseWebp from '../../assets/images/flower-gallery/babys-breath/babys-breath-vase.webp';
+import whiteLotusWebp from '../../assets/images/flower-gallery/lotus/white-lotus.webp';
 
 // =====================================================
 // REDESIGNED OCCASION PAGES — per-occasion configuration.
@@ -78,48 +79,10 @@ export const OCCASION_PAGES = {
     ],
   },
 
-  love: {
-    key: 'love',
-    route: 'valentines',
-    sources: sourcesFor('valentines'),
-    title: 'Love Flowers',
-    hero: {
-      layout: 'banner',
-      image: HERO_IMAGES.heroValentines,
-      imageAlt: 'Red and pink roses with a glowing heart and love note',
-      eyebrow: 'SAY IT BEAUTIFULLY',
-      heading: ['Love Is', 'Always', 'in Bloom'],
-      text: 'Red roses, blush peonies and heartfelt arrangements, thoughtfully designed for the people who mean everything.',
-      cta: 'Explore Love Flowers',
-      secondary: { label: 'Romantic Red Roses', to: '/search?q=red' },
-      badges: ['Hand-Selected Roses', 'Same-Day Delivery', 'Personal Love Note'],
-    },
-    animation: {
-      petals: 16,
-      petalColors: ['#E2475E', '#F08BA0', '#F7C4CF', '#C42F48'],
-      hearts: 9,
-      sparkles: 16,
-      interactive: 'hearts', // tap a floating heart for a tiny heart burst
-    },
-    sections: ['favourites', 'roses', 'collection'],
-    copy: {
-      favourites: { kicker: 'Sent With Love', title: 'Flowers For The One You Love', text: 'Romantic arrangements, ready to be delivered with your note across Toronto & the GTA.' },
-      roses: { kicker: 'The Language of Roses', title: 'Every Colour Says Something' },
-      collection: { kicker: 'All Love & Romance', title: 'The Complete Love Collection' },
-    },
-    roses: [
-      { label: 'Red Roses', meaning: 'Passion, devotion & deep love', to: '/search?q=red', tone: '#B8243A' },
-      { label: 'Pink & Blush', meaning: 'Admiration, gratitude & joy', to: '/search?q=pink', tone: '#E58CA5' },
-      { label: 'White & Ivory', meaning: 'Pure, timeless & new beginnings', to: '/search?q=white', tone: '#E9DCCB' },
-    ],
-  },
-
   romance: {
     key: 'romance',
     route: 'romance',
-    // No separate BigCommerce romance category: Romance draws on the live romantic collections
-    // (Love & Romance + Anniversary), the same categories the navigation links to.
-    sources: [...sourcesFor('valentines'), ...sourcesFor('anniversary')],
+    sources: sourcesFor('romance'), // live Valentines + Anniversary products (navigation.js)
     title: 'Romance Flowers',
     hero: {
       layout: 'split',
@@ -151,10 +114,12 @@ export const OCCASION_PAGES = {
     moments: [
       { step: 'I', title: 'Date Night', text: 'A single statement bouquet waiting on the table.', to: '/search?q=red', cta: 'Red Roses' },
       { step: 'II', title: 'The Anniversary', text: 'Mark the years with something as lasting as the memories.', to: '/anniversary', cta: 'Anniversary Flowers' },
-      { step: 'III', title: 'Just Because', text: 'The most romantic flowers are the ones they never expected.', to: '/valentines', cta: 'Love & Romance' },
+      { step: 'III', title: 'Just Because', text: 'The most romantic flowers are the ones they never expected.', to: '/search?q=pink', cta: 'Blush & Pink' },
     ],
   },
 
+  // Product-led wedding page. Not routed: /weddings shows the three wedding experiences
+  // and the live wedding products (pages/WeddingsPage.jsx).
   wedding: {
     key: 'wedding',
     route: 'weddings',
@@ -196,39 +161,87 @@ export const OCCASION_PAGES = {
     ],
   },
 
+  // Sympathy, Funerals & Condolence page. The key and route stay `sympathy` / `sympathy-funerals` so existing links, the
+  // feature flag and the BigCommerce sources keep working.
   sympathy: {
     key: 'sympathy',
     route: 'sympathy-funerals',
     sources: sourcesFor('sympathy-funerals'),
-    title: 'Sympathy Flowers',
+    title: 'Sympathy, Funerals & Condolence',
     hero: {
       layout: 'calm',
       image: MEDIA.bannerSympathyWhite,
-      imageAlt: 'White lily and rose sympathy tribute on an easel',
-      eyebrow: 'WITH CARE AND COMFORT',
-      heading: ['Flowers That Speak', 'From the Heart'],
-      text: 'Gentle white lilies, roses and peaceful arrangements to honour a life and comfort those who loved them. Delivered with care to homes, funeral homes and places of worship.',
-      cta: 'Explore Sympathy Flowers',
+      imageAlt: 'White lilies, roses and hydrangeas in a funeral spray on an easel beside a chapel window',
+      eyebrow: 'IN LOVING MEMORY',
+      heading: ['Sympathy, Funeral &', 'Condolence Flowers'],
+      text: 'When words are hard to find, flowers can carry your love, respect and remembrance. Each tribute is arranged by hand and delivered with quiet care.',
+      cta: 'View Floral Tributes',
       secondary: { label: 'Speak With A Florist', phone: true },
       seal: { ring: 'IN LOVING MEMORY · FOREVER IN OUR HEARTS · ' },
     },
     animation: null, // respectful: no balloons, confetti, fireworks or celebration effects
-    sections: ['care', 'favourites', 'guide', 'collection'],
-    copy: {
-      care: { kicker: 'How We Can Help', title: 'Thoughtful Support, When It Matters' },
-      favourites: { kicker: 'Sympathy & Funeral Tributes', title: 'Peaceful Arrangements', text: 'Wreaths, sprays, standing tributes and home arrangements, each prepared with quiet care.' },
-      guide: { kicker: 'Choosing Sympathy Flowers', title: 'A Gentle Guide' },
-      collection: { kicker: 'All Sympathy & Funeral Flowers', title: 'The Complete Collection' },
+    heroWater: true, // candle-lit flowers floating on still water at dusk (HeroMemorialWater)
+    fallingPetals: true, // slow white and ivory petals and red leaves behind the sections below the hero (FallingPetals)
+    reveal: true, // sections fade in gently as they are reached
+    intro: {
+      kicker: 'With Sympathy',
+      title: 'A gentle way to say you are there',
+      text: [
+        'Losing someone leaves a silence that is difficult to speak into. Sending flowers is one of the oldest ways to honour a life, and to let a grieving family know they are not alone.',
+        'Whether you are arranging flowers for a service or sending comfort to a home, our florists will help you choose something fitting and take care of the details.',
+      ],
     },
+    sections: ['collection', 'remembrance', 'inspiration', 'guide', 'care', 'closing'],
+    copy: {
+      collection: { kicker: 'Floral Tributes', title: 'Sympathy & Funeral Flowers' },
+      remembrance: {
+        kicker: 'In Remembrance',
+        lines: ['One by one, the leaves let go.', 'He plays the song they used to share,', 'beside the place he keeps for them.'],
+        ending: 'The song fades.\nThe love remains.',
+      },
+      inspiration: { kicker: 'Comfort & Remembrance', title: 'In the Days That Follow', text: 'Grief continues long after the service. A quiet gesture, sent later, can mean a great deal.' },
+      guide: { kicker: 'Choosing With Care', title: 'What the Flowers Say' },
+      care: { kicker: 'How We Can Help', title: 'One Less Thing to Carry' },
+      closing: {
+        title: 'Those we love are never far from us',
+        text: 'They stay in the stories we tell, the habits we keep and the quiet moments in between. If you are grieving, we are so sorry for your loss. We are here to help whenever you are ready.',
+      },
+    },
+    // The live products, grouped by product name (see productGroups.js). Products that match no
+    // pattern belong to the group without one, so everything in BigCommerce is always shown.
+    groups: [
+      {
+        id: 'arrangements',
+        title: 'Funeral Arrangements',
+        text: 'Standing sprays and arrangements for the service, the chapel or the graveside, offered in honour of a life well loved.',
+      },
+      {
+        id: 'bouquets',
+        match: /bouquet|bunch|posy|hand[\s-]?tied/i,
+        title: 'Sympathy Bouquets',
+        text: 'Softer, smaller designs to send to the family home, with a handwritten card to carry your condolences.',
+      },
+      {
+        id: 'wreaths',
+        match: /wreath|heart|cross|garland/i,
+        title: 'Memorial Wreaths & Tributes',
+        text: 'A circle with no beginning and no end, the wreath has long stood for enduring love and eternal memory.',
+      },
+    ],
+    inspiration: [
+      { title: 'Comfort for the Home', text: 'A living orchid stays with the family for weeks, a calm presence in the days after.', to: '/search?q=orchid', cta: 'View Orchids', image: MEDIA.orchids },
+      { title: 'A Simple Condolence', text: 'A few white stems and an honest note are often all that is needed.', to: '/contact-us', cta: 'Ask a Florist', image: { src: babysBreathVaseWebp } },
+      { title: 'Dates of Remembrance', text: 'Flowers for a memorial, or a quiet date on the calendar when absence is felt most.', to: '/contact-us', cta: 'Plan a Remembrance', image: { src: whiteLotusWebp } },
+    ],
+    guide: [
+      { title: 'White Lilies', text: 'Peace, and the innocence restored to the soul. The flower most closely tied to funerals.' },
+      { title: 'White Roses', text: 'Reverence, respect and a love that does not fade.' },
+      { title: 'Chrysanthemums', text: 'Honour and remembrance, given for generations to those who have passed.' },
+    ],
     care: [
       { title: 'Funeral Home Delivery', text: 'Coordinated directly with Toronto & GTA funeral homes and places of worship.' },
       { title: 'Same-Day Where Possible', text: 'Order early in the day and we will do everything we can to deliver today.' },
       { title: 'A Personal Card', text: 'Your words, handwritten and placed with the arrangement.' },
-    ],
-    guide: [
-      { title: 'For The Service', text: 'Standing sprays, wreaths and casket arrangements are sent to the funeral home.' },
-      { title: 'For The Family', text: 'Vase arrangements and plants bring comfort to the home in the days after.' },
-      { title: 'White & Soft Tones', text: 'White lilies and roses are traditional; soft pastels feel gentle and warm.' },
     ],
   },
 
@@ -274,7 +287,7 @@ export const OCCASION_PAGES = {
     ],
     inspiration: [
       { title: 'Add a Floral Gift Card', text: 'Let them choose their favourite stems — delivered instantly.', to: '/gift-cards', cta: 'Shop Gift Cards', image: MEDIA.blushBouquet },
-      { title: 'Love & Romance', text: 'Red roses and romantic arrangements for date night and beyond.', to: '/valentines', cta: 'Explore Love Flowers', image: MEDIA.pinkBouquet },
+      { title: 'Romance', text: 'Red roses and romantic arrangements for date night and beyond.', to: '/romance', cta: 'Explore Romance', image: MEDIA.pinkBouquet },
       { title: 'Recreate Your Wedding Bouquet', text: 'Share a photo and our florists will design it again, years later.', to: '/contact-us', cta: 'Talk To A Florist', image: MEDIA.bridalBouquet },
     ],
   },

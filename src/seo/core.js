@@ -369,7 +369,7 @@ const HOME_AUDIENCE = {
   intro:
     "This site is for anyone in Toronto or the GTA who wants to send or buy fresh flowers. Use it when you need a same-day gift, flowers for a special occasion, or florals planned for an event. It's best for:",
   uses: [
-    'Birthdays, anniversaries and love & romance gifts',
+    'Birthdays, anniversaries and romantic gifts',
     'Sympathy and funeral flowers',
     'Weddings and events (custom quote)',
     'Christmas holiday and corporate holiday arrangements',
@@ -416,7 +416,7 @@ export const homeMeta = () =>
         { label: 'Shop by occasion', path: '/occasions' },
         { label: 'Christmas holidays', path: '/christmas-holidays' },
         { label: 'Weddings & events', path: '/events' },
-        { label: 'Sympathy & funerals', path: '/sympathy-funerals' },
+        { label: 'Sympathy, Funerals & Condolence', path: '/sympathy-funerals' },
         { label: 'Delivery areas', path: '/delivery-areas' },
         { label: 'About us', path: '/about-us' },
         { label: 'Contact & visit us', path: '/contact-us' },
@@ -565,9 +565,15 @@ export const CATEGORY_TITLES = {
   birthday: 'Birthday Flowers Toronto',
   anniversary: 'Anniversary Flowers Toronto',
   romance: 'Romantic Rose Bouquets Toronto',
-  valentines: 'Love & Valentine’s Flowers Toronto',
   weddings: 'Wedding Flowers Toronto',
-  'sympathy-funerals': 'Sympathy & Funeral Flowers Toronto',
+  'weddings/arches': 'Floral Wedding Arches Toronto',
+  'weddings/bridesmaids-bouquets': 'Bridesmaids Bouquets Toronto',
+  'weddings/ceremony-florals': 'Wedding Ceremony Flowers Toronto',
+  'weddings/vivaha': 'Hindu Wedding Flowers & Mandap Decor Toronto',
+  'weddings/nikah': 'Nikah & Muslim Wedding Flowers Toronto',
+  'weddings/christian': 'Christian & Church Wedding Flowers Toronto',
+  'weddings/mehndi': 'Mehndi Flowers & Floral Jewellery Toronto',
+  'sympathy-funerals': 'Sympathy, Funeral & Condolence Flowers Toronto',
   'christmas-holidays': 'Christmas Flowers Toronto',
 };
 
@@ -587,18 +593,20 @@ export function categoryMeta(path, live = null, products = []) {
     return page({
       title: 'Shop By Occasion',
       description:
-        'Flowers for every occasion from our Toronto studio: birthday, anniversary, congratulations, new baby, corporate, sympathy and holiday arrangements, delivered across Toronto & the GTA.',
+        'Flowers for every occasion from our Toronto studio: birthday, anniversary, romance, new baby, corporate, funeral and holiday arrangements, delivered across Toronto & the GTA.',
       path: '/occasions',
       crumbs: [{ name: 'Occasions' }],
       fallback: {
         title: 'Flowers for Every Occasion',
-        links: ['birthday', 'anniversary', 'congratulations', 'new-baby', 'corporate', 'valentines', 'christmas-holidays', 'sympathy-funerals']
+        links: ['birthday', 'anniversary', 'weddings', 'new-baby', 'corporate', 'romance', 'christmas-holidays', 'sympathy-funerals']
+          .filter((p) => getCategory(p))
           .map((p) => ({ label: getCategory(p)?.label ?? CATEGORIES[p]?.name ?? p, path: `/${p}` })),
       },
     });
   }
   const nav = getCategory(slug);
-  const name = live?.name || nav?.label || '';
+  const isWeddingPage = Boolean(nav) && slug.startsWith('weddings/'); // designed page: its own name and description
+  const name = (isWeddingPage ? nav.label : live?.name) || nav?.label || '';
   const visibleDescription =
     slug === 'sympathy-funerals'
       ? 'Thoughtful floral tributes to honour memories and express heartfelt condolences.'
@@ -609,6 +617,7 @@ export function categoryMeta(path, live = null, products = []) {
   const liveDescription = cleanDescription(String(live?.description ?? '').replace(/<[^>]*>/g, ' '));
   const title = categoryTitle(slug, name);
   const description =
+    (isWeddingPage && nav.description) ||
     seoDescription ||
     [
       name && `${name} — fresh flower arrangements handcrafted at our ${BUSINESS_INFO.street} studio in Toronto and delivered across the GTA.`,

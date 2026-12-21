@@ -1,5 +1,9 @@
 // Navigation labels, page copy and delivery areas.
 // Products, prices, category contents and category images always come from BigCommerce.
+import { isOccasionRedesignEnabled } from '../config/websiteConfig.js';
+
+/** `websiteConfig.occasions.wedding`: false = the original Weddings menu and product listing only. */
+const WEDDINGS_ENABLED = isOccasionRedesignEnabled('wedding');
 
 // ---------------------------------------------------------------------------
 // Delivery areas (header location picker). Delivery fees are calculated by BigCommerce at checkout.
@@ -37,16 +41,57 @@ export const CATEGORIES = {
   'shop-all': { name: 'Shop All', description: 'Every arrangement in the shop.', allProducts: true },
   birthday: { name: 'Birthday', description: 'Cheerful bouquets to make their day.' },
   anniversary: { name: 'Anniversary', description: 'Romantic arrangements to celebrate the years together.' },
-  congratulations: { name: 'Congratulations', description: 'Celebrate big news and new chapters.' },
+  // No BigCommerce category of its own: shows the live Valentines and Anniversary products.
+  romance: {
+    name: 'Romance',
+    description: 'Roses and romantic arrangements for the one you love.',
+    sources: [{ path: 'valentines', name: 'Valentines' }, { path: 'anniversary', name: 'Anniversary' }],
+  },
   'new-baby': { name: 'New Baby', description: 'Soft, sweet blooms to welcome the little one.' },
   corporate: { name: 'Corporate', description: 'Arrangements for offices, events and clients.' },
 
   thanksgiving: { name: 'Thanksgiving', description: 'Warm autumn tones for the harvest table.' },
-  valentines: { name: 'Valentines', description: 'Roses and romance for the one you love.' },
   easter: { name: 'Easter', description: 'Fresh spring flowers for Easter.' },
   'diwali-flowers': { name: 'Diwali Flowers', description: 'Vibrant flowers for the festival of lights.' },
   'eid-flowers': { name: 'Eid Flowers', description: 'Elegant arrangements to celebrate Eid.' },
   weddings: { name: 'Weddings', description: 'Bridal bouquets, ceremony and reception florals designed with you.' },
+  ...(WEDDINGS_ENABLED && {
+    // Wedding services: designed pages that also list the live BigCommerce subcategory.
+    'weddings/arches': {
+      name: 'Wedding Arches',
+      description: 'Floral wedding arches in Toronto: rose and blossom arches, garden greenery and flowering canopies for ceremonies and receptions.',
+    },
+    'weddings/bridesmaids-bouquets': {
+      name: 'Bridesmaids Bouquets',
+      description: 'Bridesmaids bouquets in Toronto: hand-tied posies in blush, lilac and garden brights, designed to match the bride and the dresses.',
+    },
+    'weddings/ceremony-florals': {
+      name: 'Ceremony Florals',
+      description: 'Wedding ceremony florals in Toronto: aisle and pew flowers, altar arrangements and signing table designs.',
+      sources: [{ path: 'weddings/cermony-florals', name: 'Ceremony Florals' }], // the category's URL in BigCommerce
+    },
+    // Wedding experiences (pages/WeddingsPage.jsx): editorial pages, no product listing of their own.
+    'weddings/vivaha': {
+      name: 'Vivaha',
+      description: 'Hindu wedding florals: mandap decorations, marigold and jasmine garlands, bridal flowers and traditional ceremony decor.',
+      sources: [],
+    },
+    'weddings/nikah': {
+      name: 'Nikah',
+      description: 'Muslim wedding florals: Nikah stage decorations, white bridal bouquets, floral arches and elegant arrangements.',
+      sources: [],
+    },
+    'weddings/christian': {
+      name: 'Christian Wedding',
+      description: 'Christian wedding florals: church and altar flowers, aisle decor, bridal bouquets, bridal party flowers and reception centrepieces.',
+      sources: [],
+    },
+    'weddings/mehndi': {
+      name: 'Mehndi',
+      description: 'Mehndi florals: floral jewellery, marigold decorations, stage backdrops and bridal accessories for the pre-wedding celebration.',
+      sources: [],
+    },
+  }),
   sympathy: { name: 'Sympathy', description: 'Gentle arrangements to honour a life and comfort those close to it.' },
   funerals: { name: 'Funerals', description: 'Wreaths, sprays and tributes for the service.' },
 };
@@ -66,7 +111,7 @@ export const CATEGORY_TABS = [
     items: [
       'birthday',
       'anniversary',
-      'congratulations',
+      'romance',
       'new-baby',
       'corporate',
     ].map(item),
@@ -76,20 +121,25 @@ export const CATEGORY_TABS = [
     href: '/holidays',
     group: true,
     description: 'Flowers for every celebration through the year.',
-    items: ['thanksgiving', 'valentines', 'easter', 'diwali-flowers', 'eid-flowers'].map(item),
+    items: ['thanksgiving', 'easter', 'diwali-flowers', 'eid-flowers'].map(item),
   },
-  { label: 'Weddings', href: '/weddings', category: 'weddings' },
+  ...Object.keys(CATEGORIES)
+    .filter((path) => /^weddings(\/|$)/.test(path))
+    .map((path) => ({ ...item(path), category: path })),
   {
-    label: 'Sympathy & Funerals',
+    label: 'Sympathy, Funerals & Condolence',
     href: '/sympathy-funerals',
     group: true,
-    description: 'Gentle arrangements to honour a life and comfort those close to it.',
+    description: 'Funeral flowers, condolence bouquets and memorial wreaths to honour a life and comfort those who grieve.',
     items: ['sympathy', 'funerals'].map(item),
   },
   { label: 'Shop All', href: '/shop-all', category: 'shop-all' },
 ];
 
-const toSource = (path) => ({ path, name: CATEGORIES[path].name, allProducts: Boolean(CATEGORIES[path].allProducts) });
+const WEDDING_LINKS = CATEGORY_TABS.filter((t) => t.href.startsWith('/weddings/'));
+
+const toSources = (path) =>
+  CATEGORIES[path].sources ?? [{ path, name: CATEGORIES[path].name, allProducts: Boolean(CATEGORIES[path].allProducts) }];
 
 /**
  * Describes the listing page at `path` ('birthday', 'occasions', …), or undefined if the app
@@ -106,19 +156,22 @@ export const getCategory = (path) => {
       description: group.description,
       parent: null,
       children,
-      sources: children.map((c) => toSource(c.path)),
+      sources: children.flatMap((c) => toSources(c.path)),
     };
   }
   const cat = CATEGORIES[path];
   if (!cat) return undefined;
-  const parentTab = CATEGORY_TABS.find((t) => t.group && t.items.some((i) => i.href === `/${path}`));
+  const parentTab = path.startsWith('weddings/')
+    ? { ...item('weddings'), items: WEDDING_LINKS }
+    : CATEGORY_TABS.find((t) => t.group && t.items.some((i) => i.href === `/${path}`));
+  const siblings = path === 'weddings' ? WEDDING_LINKS : (parentTab?.items ?? []);
   return {
     label: cat.name,
     path,
     description: cat.description,
     parent: parentTab ? { label: parentTab.label, path: parentTab.href.slice(1) } : null,
-    children: parentTab ? parentTab.items.map((i) => ({ label: i.label, path: i.href.slice(1) })) : [],
-    sources: [toSource(path)],
+    children: siblings.map((i) => ({ label: i.label, path: i.href.slice(1) })),
+    sources: toSources(path),
   };
 };
 
@@ -128,6 +181,28 @@ export const getCategory = (path) => {
 // A column's `live` entry fills it with products from that BigCommerce category (name + live price),
 // `offset`/`limit` pick which ones. `featuredCard.liveImage` uses the first product photo of that
 // category; `featuredCard.image` is a static brand photo.
+
+const WEDDING_SERVICES_COLUMN = {
+  heading: 'Wedding Services',
+  links: [
+    { label: 'All Wedding Florals', to: '/weddings' },
+    { label: 'Arches', to: WEDDINGS_ENABLED ? '/weddings/arches' : '/events#ceremony-and-reception' },
+    { label: 'Bridesmaids Bouquets', to: WEDDINGS_ENABLED ? '/weddings/bridesmaids-bouquets' : '/events#bridesmaids-bouquets' },
+    { label: 'Ceremony Florals', to: WEDDINGS_ENABLED ? '/weddings/ceremony-florals' : '/events#ceremony-and-reception' },
+    { label: 'Events & Custom Quotes', to: '/events', badge: 'Enquire Now' },
+  ],
+};
+
+// `cards` = photo links, one per wedding experience page (`image` = key in weddingPhotos.js).
+const WEDDING_EXPERIENCES_COLUMN = {
+  heading: 'Wedding Experiences',
+  cards: [
+    { label: 'Vivaha', note: 'Hindu Wedding', to: '/weddings/vivaha', image: 'garlandedCoupleSmall' },
+    { label: 'Nikah', note: 'Muslim Wedding', to: '/weddings/nikah', image: 'nikahSeatsSmall' },
+    { label: 'Christian', note: 'Church Wedding', to: '/weddings/christian', image: 'churchPewsSmall' },
+    { label: 'Mehndi', note: 'Pre-Wedding', to: '/weddings/mehndi', image: 'hennaMarigoldSmall' },
+  ],
+};
 
 export const MAIN_NAV_ITEMS = [
   {
@@ -196,15 +271,13 @@ export const MAIN_NAV_ITEMS = [
           { label: 'Birthday', to: '/birthday' },
           { label: 'Anniversary', to: '/anniversary' },
           { label: 'Romance', to: '/romance' },
-          { label: 'Congratulations', to: '/congratulations' },
-          { label: 'New Baby', to: '/new-baby' },
         ],
       },
       {
         heading: 'Thoughtful Gestures',
         links: [
           { label: 'Corporate', to: '/corporate' },
-          { label: 'Sympathy & Condolence', to: '/sympathy-funerals' },
+          { label: 'Sympathy, Funerals & Condolence', to: '/sympathy-funerals' },
           { label: 'Floral Gift Cards', to: '/gift-cards' },
         ],
       },
@@ -212,7 +285,6 @@ export const MAIN_NAV_ITEMS = [
         heading: 'Holidays',
         links: [
           { label: 'Thanksgiving', to: '/thanksgiving' },
-         { label: 'Love & Romance', to: '/valentines' },
           { label: 'Easter', to: '/easter' },
           { label: 'Diwali Flowers', to: '/diwali-flowers' },
           { label: 'Eid Flowers', to: '/eid-flowers' },
@@ -220,51 +292,29 @@ export const MAIN_NAV_ITEMS = [
       },
     ],
   },
-  
-{
-  id: 'weddings',
-  label: 'Weddings',
-  to: '/weddings',
-  hasDropdown: true,
-
-  featuredCard: {
-    title: 'Bespoke Wedding Florals',
-    subtitle:
-      'Bridal bouquets, Hindu Mandaps, Muslim Nikah stages & reception styling.',
-    cta: 'Explore Events & Request a Quote',
-    to: '/events',
-    image: 'weddingHinduMandap',
-  },
-
-  columns: [
-    {
-      heading: 'Wedding Services',
-      links: [
-        {
-          label: 'All Wedding Florals',
+  {
+    id: 'weddings',
+    label: 'Weddings',
+    to: '/weddings',
+    hasDropdown: true,
+    featuredCard: WEDDINGS_ENABLED
+      ? {
+          title: 'Celebrate Your Wedding',
+          subtitle: 'Beautiful floral experiences for every tradition, every ceremony and every unforgettable moment.',
+          cta: 'Explore Weddings',
           to: '/weddings',
-        },
-        {
-          label: 'Arches',
-          to: '/events#ceremony-and-reception',
-        },
-        {
-          label: 'Bridesmaids Bouquets',
-          to: '/events#bridesmaids-bouquets',
-        },
-        {
-          label: 'Ceremony Florals',
-          to: '/events#ceremony-and-reception',
-        },
-        {
-          label: 'Events & Custom Quotes',
+          image: 'weddingHinduMandap',
+        }
+      : {
+          title: 'Bespoke Wedding Florals',
+          subtitle: 'Bridal bouquets, Hindu Mandaps, Muslim Nikah stages & reception styling.',
+          cta: 'Explore Events & Request a Quote',
           to: '/events',
-          badge: 'Enquire Now',
+          image: 'weddingHinduMandap',
         },
-      ],
-    },
-  ],
-},
+    stacked: true, // one column per row
+    columns: [WEDDING_SERVICES_COLUMN, ...(WEDDINGS_ENABLED ? [WEDDING_EXPERIENCES_COLUMN] : [])],
+  },
   { id: 'sympathy', label: 'Sympathy', to: '/sympathy-funerals', hasDropdown: false },
   // Blog posts are published in BigCommerce Admin (Storefront › Blog) and listed live on /blog.
   { id: 'blog', label: 'Blogs', to: '/blog', hasDropdown: false },
@@ -311,10 +361,11 @@ export const FOOTER_COLUMNS = [
     heading: 'Events & Sympathy',
     links: [
       { label: 'Weddings & Events', to: '/weddings' },
-      // Hindu & Muslim wedding florals are services on the Events page (no BigCommerce category exists for them).
-      { label: 'Hindu Wedding Florals', to: '/events' },
-      { label: 'Muslim Wedding Florals', to: '/events' },
-      { label: 'Sympathy & Funerals', to: '/sympathy-funerals' },
+      // With the wedding experiences off, these florals are services on the Events page.
+      { label: 'Hindu Wedding Florals', to: WEDDINGS_ENABLED ? '/weddings/vivaha' : '/events' },
+      { label: 'Muslim Wedding Florals', to: WEDDINGS_ENABLED ? '/weddings/nikah' : '/events' },
+      ...(WEDDINGS_ENABLED ? [{ label: 'Christian Wedding Florals', to: '/weddings/christian' }] : []),
+      { label: 'Sympathy, Funerals & Condolence', to: '/sympathy-funerals' },
       { label: 'Personalized Quote', to: '/events' },
     ],
   },
