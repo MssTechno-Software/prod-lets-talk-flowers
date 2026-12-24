@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { Suspense, lazy, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { listProducts } from '../../api/catalog.js';
+import { isOccasionMusicEnabled } from '../../config/websiteConfig.js';
 import { PageTitle } from '../Common.jsx';
 import { Breadcrumbs } from '../common/StateFeedback.jsx';
 import { categoryMeta, categoryTitle } from '../../seo/core.js';
@@ -11,8 +12,9 @@ import { useReveal } from '../flower-gallery/useReveal.js';
 import BabyReveal from './BabyReveal.jsx';
 import { FallingPetals } from './FallingPetals.jsx';
 import { OccasionHero } from './OccasionHero.jsx';
+import { OccasionMusic } from './OccasionMusic.jsx';
+import { OCCASION_MUSIC } from './occasionMusic.js';
 import { StarField } from './StarField.jsx';
-import { FilmStory } from './FilmStory.jsx';
 import { RemembranceScene } from './RemembranceScene.jsx';
 import { groupProducts } from './productGroups.js';
 import { orderSections } from './sectionOrder.js';
@@ -45,9 +47,11 @@ import '../../styles/occasion-celebrations.css';
 // =====================================================
 
 const FAVOURITES = 4;
-// Animated film, fetched when its section is near.
-const loadProposal = () => import('./proposalScene.js');
 const COLLECTION_STEP = 12;
+// Animated story under the hero (Sympathy); on demand, as it needs framer-motion.
+const MemoryStory = lazy(() => import('./MemoryStory.jsx'));
+// He kneels with the bouquet, she says yes (Romance).
+const ProposalScene = lazy(() => import('./ProposalScene.jsx'));
 
 /** Fades a section in the first time it is reached (instant with reduced motion). */
 function Reveal({ children }) {
@@ -147,6 +151,7 @@ export function OccasionRedesign({ config }) {
   const products = featured.data?.products ?? [];
   const favourites = products.slice(0, FAVOURITES);
   const favouriteIds = useMemo(() => new Set(favourites.map((p) => p.id)), [favourites]);
+  const track = isOccasionMusicEnabled(config.key) ? OCCASION_MUSIC[config.key] : null;
 
   const blocks = {
     favourites: () => {
@@ -195,7 +200,11 @@ export function OccasionRedesign({ config }) {
         </div>
       </section>
     ),
-    proposal: () => <FilmStory key="proposal" copy={config.copy.proposal} load={loadProposal} />,
+    proposal: () => (
+      <Suspense key="proposal" fallback={<div className="ocx-propose-space" />}>
+        <ProposalScene copy={config.copy.proposal} />
+      </Suspense>
+    ),
     reveal: () => <BabyReveal key="reveal" copy={config.copy.reveal} />,
     services: () => (
       <section key="services" className="ocx-section is-services">
@@ -244,10 +253,17 @@ export function OccasionRedesign({ config }) {
     <div className={`ltf ocx-page ocx--${config.key}`}>
       <Seo meta={categoryMeta(config.route, featured.data?.category, products)} />
       <PageTitle title={categoryTitle(config.route, featured.data?.category?.name || config.title)} />
+      {/* before the content, so music that starts with the page can be stopped straight away */}
+      {track && <OccasionMusic occasion={config.key} track={track} />}
       <OccasionHero config={config} />
       <div className="ocx-wrap ocx-crumbs">
         <Breadcrumbs items={[{ label: config.title }]} />
       </div>
+      {config.story && (
+        <Suspense fallback={<div className="ocx-story-space" />}>
+          <MemoryStory copy={config.story} />
+        </Suspense>
+      )}
       {config.intro && (
         <section className="ocx-section is-intro">
           <div className="ocx-wrap">
@@ -260,7 +276,6 @@ export function OccasionRedesign({ config }) {
         return config.reveal && block ? <Reveal key={id}>{block}</Reveal> : block;
       })}
       {config.fallingPetals && <FallingPetals />}
-      {config.fallingHearts && <FallingPetals hearts />}
       {config.starField && <StarField />}
     </div>
   );

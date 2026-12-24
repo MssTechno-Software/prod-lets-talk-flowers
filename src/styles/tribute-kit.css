@@ -1,0 +1,5 @@
+/* Butterfly and petals drawn by tributeKit.jsx (Sympathy, Love & Romance). Sizes are in units of the scene they fly in. */
+.tr-flight { position: absolute; inset: 0; pointer-events: none; }
+.tr-butterfly { position: absolute; left: 0; top: 0; width: var(--butterfly, 13cqw); aspect-ratio: 1; margin: calc(var(--butterfly, 13cqw) / -2); filter: drop-shadow(0 0.8cqw 0.7cqw rgba(40, 48, 36, 0.28)); }
+.tr-butterfly b { display: block; width: 100%; height: 100%; background-size: 800% 200%; }
+.tr-petal { position: absolute; left: 0; top: 0; aspect-ratio: 1; background-size: 800% 300%; }

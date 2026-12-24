@@ -202,7 +202,8 @@ function Spray({ spray, className }) {
   );
 }
 
-export function HeroMemorialFlorals() {
+/** `sprays` off leaves only the faint leaves in the corners (beside the animated tribute). */
+export function HeroMemorialFlorals({ sprays = true }) {
   const ref = useRef(null);
   const paused = usePausedOffscreen(ref);
   return (
@@ -211,8 +212,12 @@ export function HeroMemorialFlorals() {
       {/* faint leaves in the upper corners, like shadows on a wall */}
       <svg className="ocx-tribute-shade is-left" viewBox="-70 -150 140 160"><use href="#ocx-tb-olive-leaf" /></svg>
       <svg className="ocx-tribute-shade is-right" viewBox="-70 -150 140 160"><use href="#ocx-tb-eucalyptus-leaf" /></svg>
-      <Spray spray={LEFT} className="is-left" />
-      <Spray spray={RIGHT} className="is-right" />
+      {sprays && (
+        <>
+          <Spray spray={LEFT} className="is-left" />
+          <Spray spray={RIGHT} className="is-right" />
+        </>
+      )}
     </div>
   );
 }

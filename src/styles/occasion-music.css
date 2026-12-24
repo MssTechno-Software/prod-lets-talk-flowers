@@ -1,0 +1,119 @@
+/* =====================================================
+   OCCASION MUSIC CONTROL (OccasionMusic.jsx). Every selector is under `.omx`.
+   Fixed at the right edge, below menus, dialogs and toasts (z 50+).
+   Folded: a slim tab in the page margin. Open: the player beside it.
+   ===================================================== */
+.omx {
+  --omx-accent: #b8576f;
+  --omx-ink: #3a2a2f;
+  --omx-line: rgba(184, 87, 111, 0.24);
+  position: fixed;
+  right: 0;
+  bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  width: 0;
+  height: 54px;
+  color: var(--omx-ink);
+  font-family: var(--ltf-font-sans, sans-serif);
+  animation: omxIn 700ms 700ms ease both;
+}
+.omx.is-birthday { --omx-accent: #a8486a; --omx-line: rgba(201, 160, 77, 0.45); }
+.omx.is-newBaby { --omx-accent: #4f7391; --omx-ink: #33424f; --omx-line: rgba(111, 147, 176, 0.36); }
+.omx.is-sympathy { --omx-accent: #4c6156; --omx-ink: #2d3a34; --omx-line: rgba(95, 111, 103, 0.3); }
+.omx.is-romance { --omx-accent: #85223d; --omx-ink: #3b1b24; --omx-line: rgba(212, 173, 115, 0.55); }
+@keyframes omxIn { from { opacity: 0; } }
+
+.omx button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.omx button:focus-visible, .omx input:focus-visible { outline: 2px solid var(--omx-accent); outline-offset: 2px; }
+
+/* ---------------- tab ---------------- */
+.omx .omx-tab {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 30px; /* inside the page margin: 32px here, 20px below 1024px */
+  height: 54px;
+  border-radius: 15px 0 0 15px;
+  background: var(--omx-accent);
+  color: #fff;
+  box-shadow: 0 10px 24px -10px rgba(40, 24, 28, 0.5);
+  transition: opacity 260ms 120ms ease, translate 320ms 120ms cubic-bezier(0.22, 0.8, 0.3, 1), filter 200ms ease;
+}
+.omx-tab:hover { filter: brightness(1.12); }
+.omx .omx-tab:focus-visible { outline-offset: 3px; }
+.omx.is-open .omx-tab { opacity: 0; translate: 10px 0; visibility: hidden; transition: opacity 160ms ease, translate 160ms ease, visibility 0s 160ms; }
+
+/* ---------------- player ---------------- */
+.omx-bar {
+  position: absolute;
+  right: 20px;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  height: 54px;
+  padding: 0 14px 0 5px;
+  border: 1px solid var(--omx-line);
+  border-radius: 27px;
+  background: rgba(255, 252, 249, 0.96);
+  box-shadow: 0 14px 34px -16px rgba(40, 24, 28, 0.42), 0 2px 6px -2px rgba(40, 24, 28, 0.12);
+  transition: opacity 260ms ease, translate 380ms cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+.omx:not(.is-open) .omx-bar { opacity: 0; translate: 26px 0; visibility: hidden; transition: opacity 220ms ease, translate 260ms ease, visibility 0s 260ms; }
+
+.omx .omx-play { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--omx-accent); color: #fff; transition: filter 200ms ease, scale 200ms ease; }
+.omx-play:hover { filter: brightness(1.12); }
+.omx-play:active { scale: 0.95; }
+.omx-note { position: absolute; top: -3px; right: -3px; box-sizing: content-box; padding: 3px; border-radius: 50%; background: #fff; color: var(--omx-accent); box-shadow: 0 1px 4px rgba(40, 24, 28, 0.22); }
+
+.omx-text { display: grid; gap: 1px; min-width: 0; padding: 0 12px 0 13px; text-align: left; white-space: nowrap; }
+.omx-text b { font-size: 12.5px; font-weight: 700; line-height: 1.25; }
+.omx-text i { overflow: hidden; text-overflow: ellipsis; font: italic 500 14px/1.2 var(--ltf-font-serif, serif); opacity: 0.84; }
+
+.omx-mute { display: grid; place-items: center; flex: none; width: 40px; height: 44px; margin-left: 4px; border-radius: 20px; }
+.omx-mute:hover, .omx.is-muted .omx-mute { color: var(--omx-accent); }
+
+/* ---------------- equalizer: moves only while music is heard ---------------- */
+.omx-eq { display: flex; align-items: center; justify-content: center; gap: 3px; flex: none; height: 22px; }
+.omx-eq i { width: 3px; height: 100%; border-radius: 3px; background: var(--omx-accent); transform: scaleY(0.16); transition: transform 400ms ease, opacity 300ms ease; }
+.omx-tab .omx-eq { gap: 2px; }
+.omx-tab .omx-eq i { background: #fff; }
+.omx.is-playing:not(.is-muted) .omx-eq i { animation: omxEq 1500ms ease-in-out infinite alternate; }
+.omx.is-playing:not(.is-muted) .omx-eq i:nth-child(2) { animation-duration: 1150ms; animation-delay: -420ms; }
+.omx.is-playing:not(.is-muted) .omx-eq i:nth-child(3) { animation-duration: 1720ms; animation-delay: -900ms; }
+.omx.is-playing:not(.is-muted) .omx-eq i:nth-child(4) { animation-duration: 1320ms; animation-delay: -250ms; }
+.omx.is-muted .omx-bar .omx-eq i { opacity: 0.45; }
+.omx.is-loading .omx-eq { animation: omxWait 1s ease-in-out infinite alternate; }
+@keyframes omxEq { 0% { transform: scaleY(0.24); } 35% { transform: scaleY(0.72); } 65% { transform: scaleY(0.42); } 100% { transform: scaleY(0.96); } }
+@keyframes omxWait { to { opacity: 0.35; } }
+
+/* ---------------- volume ---------------- */
+.omx input { appearance: none; flex: none; width: 82px; height: 32px; margin: 0 2px 0 0; background: none; cursor: pointer; }
+.omx input::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--omx-accent) var(--level), rgba(60, 40, 46, 0.18) var(--level)); }
+.omx input::-moz-range-track { height: 4px; border-radius: 4px; background: rgba(60, 40, 46, 0.18); }
+.omx input::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--omx-accent); }
+.omx input::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; margin-top: -5px; border: 2px solid #fff; border-radius: 50%; background: var(--omx-accent); box-shadow: 0 1px 4px rgba(40, 24, 28, 0.35); }
+.omx input::-moz-range-thumb { width: 11px; height: 11px; border: 2px solid #fff; border-radius: 50%; background: var(--omx-accent); box-shadow: 0 1px 4px rgba(40, 24, 28, 0.35); }
+
+.omx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 1023px) {
+  .omx { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  .omx .omx-tab { width: 20px; height: 60px; border-radius: 11px 0 0 11px; }
+  .omx-tab::before { content: ''; position: absolute; inset: -4px 0 -4px -7px; } /* easier to tap than it looks */
+  .omx-tab svg { width: 14px; }
+  .omx-tab .omx-eq i { width: 2.5px; }
+  .omx-tab .omx-eq i:last-child { display: none; }
+  .omx-bar { right: 12px; }
+  .omx input { width: 70px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .omx, .omx.is-loading .omx-eq, .omx.is-playing:not(.is-muted) .omx-eq i { animation: none; }
+  .omx, .omx * { transition: none !important; }
+  .omx.is-playing:not(.is-muted) .omx-eq i:nth-child(odd) { transform: scaleY(0.55); }
+  .omx.is-playing:not(.is-muted) .omx-eq i:nth-child(even) { transform: scaleY(0.9); }
+}
+@media print { .omx { display: none; } }

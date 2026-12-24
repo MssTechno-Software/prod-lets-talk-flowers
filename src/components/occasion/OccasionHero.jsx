@@ -11,9 +11,11 @@ import { OccasionAnimationLayer } from './OccasionAnimationLayer.jsx';
 // OCCASION HERO — three compositions chosen per occasion:
 //  banner : full-bleed editorial photograph, copy on its open side (Birthday, Love, Wedding,
 //           Anniversary, New Baby)
-//  split  : deep-toned stage with an arched photo collage (Romance)
+//  split  : deep-toned stage with an arched photo collage, or a full-width animated 3D garden when
+//           `hero.scene` is set (Romance, LoveScene.jsx)
 //  welcome: animated scene with theme choices (New Baby, NewBabyHero.jsx)
-//  calm   : quiet panel beside one photograph (Funerals)
+//  calm   : quiet panel beside one photograph, or beside an animated 3D tribute when `hero.scene`
+//           is set (Funerals, TributeScene.jsx)
 // =====================================================
 
 function Heading({ lines, as: Tag = 'h1' }) {
@@ -230,12 +232,21 @@ function BannerHero({ config }) {
   );
 }
 
+// Loaded on demand: needs framer-motion.
+const LoveScene = lazy(() => import('./LoveScene.jsx'));
+
 function SplitHero({ config }) {
   const { hero, animation } = config;
   const [main, second] = hero.images;
   return (
-    <section className="ocx-hero is-split">
-      <OccasionAnimationLayer recipe={animation} />
+    <section className={`ocx-hero is-split${hero.scene ? ' has-scene' : ''}`}>
+      {hero.scene ? (
+        <Suspense fallback={<div className="ocx-scene-space" />}>
+          <LoveScene label={hero.scene} />
+        </Suspense>
+      ) : (
+        <OccasionAnimationLayer recipe={animation} />
+      )}
       <div className="ocx-hero-inner">
         <div className="ocx-hero-copy">
           <p className="ocx-eyebrow">{hero.eyebrow}</p>
@@ -245,25 +256,30 @@ function SplitHero({ config }) {
           <Actions hero={hero} />
           {hero.quote && <p className="ocx-hero-quote">{hero.quote}</p>}
         </div>
-        <div className="ocx-collage" aria-hidden="false">
-          <div className="ocx-arch is-main">
-            <SafeImage src={main.src} webp={main.webp} alt={hero.imageAlt} wrapperClassName="ocx-arch-img" className="ocx-arch-img-el" loading="eager" fetchPriority="high" />
+        {!hero.scene && (
+          <div className="ocx-collage" aria-hidden="false">
+            <div className="ocx-arch is-main">
+              <SafeImage src={main.src} webp={main.webp} alt={hero.imageAlt} wrapperClassName="ocx-arch-img" className="ocx-arch-img-el" loading="eager" fetchPriority="high" />
+            </div>
+            <div className="ocx-arch is-second">
+              <SafeImage src={second.src} webp={second.webp} alt="" wrapperClassName="ocx-arch-img" className="ocx-arch-img-el" />
+            </div>
           </div>
-          <div className="ocx-arch is-second">
-            <SafeImage src={second.src} webp={second.webp} alt="" wrapperClassName="ocx-arch-img" className="ocx-arch-img-el" />
-          </div>
-        </div>
+        )}
       </div>
     </section>
   );
 }
 
+// Loaded on demand: needs framer-motion.
+const TributeScene = lazy(() => import('./TributeScene.jsx'));
+
 function CalmHero({ config }) {
   const { hero } = config;
   return (
-    <section className="ocx-hero is-calm">
-      {config.heroFlorals && <HeroMemorialFlorals />}
-      {config.fallingPetals && <FallingPetals />}
+    <section className={`ocx-hero is-calm${hero.scene ? ' has-scene' : ''}`}>
+      {config.heroFlorals && <HeroMemorialFlorals sprays={!hero.scene} />}
+      {config.fallingPetals && !hero.scene && <FallingPetals />}
       <div className="ocx-hero-inner">
         <div className="ocx-hero-copy">
           <p className="ocx-eyebrow">{hero.eyebrow}</p>
@@ -272,12 +288,20 @@ function CalmHero({ config }) {
           <p className="ocx-hero-text">{hero.text}</p>
           <Actions hero={hero} />
         </div>
-        <div className="ocx-calm-photo">
-          <SafeImage src={hero.image.src} webp={hero.image.webp} alt={hero.imageAlt} wrapperClassName="ocx-calm-img" className="ocx-calm-img-el" loading="eager" fetchPriority="high" />
-          <span className="ocx-calm-light" aria-hidden="true" />
-          {hero.seal && <RemembranceSeal seal={hero.seal} />}
-          {config.heroFlorals && <ArchFlorals />}
-        </div>
+        {hero.scene ? (
+          <div className="ocx-calm-scene">
+            <Suspense fallback={null}>
+              <TributeScene label={hero.scene} />
+            </Suspense>
+          </div>
+        ) : (
+          <div className="ocx-calm-photo">
+            <SafeImage src={hero.image.src} webp={hero.image.webp} alt={hero.imageAlt} wrapperClassName="ocx-calm-img" className="ocx-calm-img-el" loading="eager" fetchPriority="high" />
+            <span className="ocx-calm-light" aria-hidden="true" />
+            {hero.seal && <RemembranceSeal seal={hero.seal} />}
+            {config.heroFlorals && <ArchFlorals />}
+          </div>
+        )}
       </div>
     </section>
   );

@@ -181,6 +181,10 @@
   .ocx--romance .ocx-moment:hover::before { transform: scale(1.35); }
 }
 
+/* room for the proposal scene while it loads (ProposalScene.jsx) */
+.ocx-propose-space { min-height: 820px; }
+@media (min-width: 1000px) { .ocx-propose-space { min-height: clamp(560px, 50vw, 860px); } }
+
 /* ---------------- Wedding: champagne-gold shimmer ---------------- */
 .ocx--wedding .ocx-hero-frame { animation: ocxFrameGlow 7s ease-in-out infinite; }
 @keyframes ocxFrameGlow { 0%, 100% { border-color: rgba(198, 164, 99, 0.45); box-shadow: none; } 50% { border-color: rgba(214, 184, 122, 0.85); box-shadow: 0 0 22px rgba(214, 184, 122, 0.22), inset 0 0 22px rgba(214, 184, 122, 0.12); } }
@@ -460,6 +464,17 @@
   .ocx--sympathy .ocx-seal { left: -48px; bottom: 36px; width: 112px; height: 112px; }
 }
 @media (prefers-reduced-motion: reduce) { .ocx-tribute *, .ocx-tribute-front * { animation: none !important; } }
+
+/* With the animated tribute (TributeScene.jsx) in place of the photograph. */
+.ocx--sympathy .ocx-calm-scene { position: relative; width: min(100%, 520px); aspect-ratio: 1; margin: 0 auto; animation: ocxRemember 2.4s ease-out 200ms both; }
+.ocx-story-space { min-height: 640px; }
+@media (max-width: 899px) { .ocx--sympathy .ocx-hero.has-scene .ocx-hero-inner { padding-top: 8px; padding-bottom: 44px; gap: 52px; } }
+@media (min-width: 900px) {
+  .ocx--sympathy .ocx-hero.has-scene .ocx-hero-inner { gap: 20px; padding-top: 0; padding-bottom: 0; }
+  .ocx--sympathy .ocx-hero.has-scene .ocx-hero-copy { flex: 1 1 0; min-width: 0; padding-bottom: 0; }
+  .ocx--sympathy .ocx-calm-scene { flex: none; align-self: flex-end; width: min(calc(100svh - 160px), 48vw, 780px); min-width: 430px; margin: 0 -28px -4px 0; }
+}
+@media (prefers-reduced-motion: reduce) { .ocx--sympathy .ocx-calm-scene { animation: none; } }
 
 /* Falling petals (FallingPetals.jsx): behind all text, product cards and buttons. The layer spans
    the page; the sticky view inside it keeps the petals on screen and never reaches the footer. */
@@ -774,13 +789,6 @@
   .ocx--romance .ocx-moment:hover { translate: none; }
 }
 
-/* ---------------- Romance: falling love hearts over the whole page ---------------- */
-.ocx--romance { position: relative; }
-.ocx--romance .ocx-petals { z-index: 5; }
-.ocx-petal.is-heart-red { aspect-ratio: 1; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -13 24 22'%3E%3Cpath fill='%23C42F48' d='M0 7C-11-1-10-12-4-12C-1.5-12 0-10 0-8.5C0-10 1.5-12 4-12C10-12 11-1 0 7Z'/%3E%3C/svg%3E"); }
-.ocx-petal.is-heart-rose { aspect-ratio: 1; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -13 24 22'%3E%3Cpath fill='%23E2647E' d='M0 7C-11-1-10-12-4-12C-1.5-12 0-10 0-8.5C0-10 1.5-12 4-12C10-12 11-1 0 7Z'/%3E%3C/svg%3E"); }
-.ocx-petal.is-heart-blush { aspect-ratio: 1; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -13 24 22'%3E%3Cpath fill='%23F2A9B8' d='M0 7C-11-1-10-12-4-12C-1.5-12 0-10 0-8.5C0-10 1.5-12 4-12C10-12 11-1 0 7Z'/%3E%3C/svg%3E"); }
-
 /* Romance: real roses in the side gutter, framed by drifting petals and gold sparkles on both sides. */
 @media (min-width: 1024px) {
   .ocx--romance .ocx-section.is-favourites::before,
@@ -793,4 +801,29 @@
     background-size: contain, 100% auto, 100% 66%;
     background-position: center, center 30%, center 30%;
   }
+}
+
+/* Romance: the animated garden (LoveScene.jsx) behind the whole hero. The hero's own colours and sizes are
+   here, so nothing changes or moves when the scene arrives. */
+.ocx-hero.is-split.has-scene { background: #f6e9e2; color: #3d1a24; }
+.is-split.has-scene .ocx-hero-inner { pointer-events: none; }
+.is-split.has-scene .ocx-hero-copy { pointer-events: auto; }
+.ocx-hero.is-split.has-scene .ocx-eyebrow { color: #8a5a2c; }
+.ocx-hero.is-split.has-scene .ocx-hero-title { color: #4a1225; }
+.ocx-hero.is-split.has-scene .ocx-hero-line.is-1 { color: #a83a55; }
+.ocx-hero.is-split.has-scene .ocx-hero-text { color: #5f3f47; }
+.ocx-hero.is-split.has-scene .ocx-hero-quote { color: #85223d; }
+.ocx-hero.is-split.has-scene .ocx-btn.is-primary { background: #7a1f38; color: #fff; box-shadow: 0 14px 28px -14px rgba(94, 19, 40, 0.75); }
+.ocx-hero.is-split.has-scene .ocx-btn.is-primary:hover { background: #5e1328; }
+.ocx-hero.is-split.has-scene .ocx-btn.is-ghost { background: rgba(255, 252, 249, 0.82); border-color: rgba(133, 34, 61, 0.28); color: #5e1328; }
+.ocx-hero.is-split.has-scene .ocx-btn.is-ghost:hover { border-color: #85223d; color: #85223d; background: #fff; }
+.ocx-scene-space { height: clamp(370px, 104vw, 640px); }
+@media (max-width: 899px) {
+  .ocx-hero.is-split.has-scene .ocx-hero-inner { min-height: 0; padding-top: 4px; padding-bottom: 48px; }
+}
+@media (min-width: 900px) {
+  .ocx-hero.is-split.has-scene .ocx-hero-inner { min-height: clamp(560px, min(50vw, 100svh - 132px), 860px); padding-top: 40px; padding-bottom: 56px; }
+  .is-split.has-scene .ocx-hero-copy { max-width: min(40vw, 520px); }
+  .ocx-hero.is-split.has-scene .ocx-hero-title { font-size: clamp(44px, 5.6vw, 84px); }
+  .ocx-scene-space { display: none; }
 }

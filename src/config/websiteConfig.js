@@ -10,10 +10,19 @@ export const websiteConfig = {
   occasions: {
     birthday: true,
     wedding: false, // true: wedding experiences (Vivaha, Nikah, Christian, Mehndi) · false: the original Weddings menu and listing
-    sympathy: false, // Sympathy, Funerals & Condolence page (/sympathy-funerals)
-    romance: false, // Love & Romance page (/love-and-romance)
+    sympathy: true, // Sympathy, Funerals & Condolence page (/sympathy-funerals)
+    romance: true, // Love & Romance page (/love-and-romance)
     anniversary: false,
     newBaby: true,
+  },
+  // Background music of the occasion pages, page by page.
+  // true: the music plays by default and the small player is shown · false: no music and no player on that page.
+  // A page switched off in `occasions` above has no music either.
+  occasionMusic: {
+    birthday: true,
+    newBaby: true,
+    sympathy: true,
+    romance: true,
   },
 };
 
@@ -32,3 +41,4 @@ export function getActiveTheme(today = new Date()) {
 
 export const ACTIVE_HOME_THEME = getActiveTheme();
 export const isOccasionRedesignEnabled = (occasion) => Boolean(websiteConfig.occasions[occasion]);
+export const isOccasionMusicEnabled = (occasion) => isOccasionRedesignEnabled(occasion) && Boolean(websiteConfig.occasionMusic[occasion]);

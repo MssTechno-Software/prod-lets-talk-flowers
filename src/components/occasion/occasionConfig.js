@@ -88,6 +88,8 @@ export const OCCASION_PAGES = {
       layout: 'split',
       images: [MEDIA.liliesRoses, MEDIA.blushBouquet],
       imageAlt: 'Deep rose and burgundy hand-tied bouquet',
+      // the animated garden (LoveScene.jsx); without it the hero shows the two photographs above
+      scene: 'A young couple on a white bench beneath an arch of roses: he gives her a bouquet of roses; she takes it in both hands and smiles at him, happy',
       eyebrow: 'FOR YOUR LOVE STORY',
       heading: ['Make Every', 'Moment', 'Romantic'],
       text: 'Deep rose, burgundy and ivory blooms for date nights, anniversaries and every quiet "I love you" in between.',
@@ -105,7 +107,6 @@ export const OCCASION_PAGES = {
       heartColors: ['#E6B98A', '#F2A9B8', '#D9788D'],
       interactive: 'glow',
     },
-    fallingHearts: true, // love hearts drifting down the whole page
     sections: ['moments', 'proposal', 'favourites', 'popular', 'collection'],
     copy: {
       moments: { kicker: 'Love & Romance, Told In Flowers', title: 'Three Moments Worth Remembering' },
@@ -114,10 +115,9 @@ export const OCCASION_PAGES = {
         kicker: 'A Moment To Remember',
         title: 'Every Love Story Deserves a Beautiful Beginning.',
         text: 'From the nervous first question to the happiest yes, make life’s most beautiful moments unforgettable with flowers that express everything words cannot.',
-        note: 'Make this moment unforgettable.',
+        line: 'Every Love Story Begins With a Beautiful Yes.',
         cta: 'Find the Perfect Proposal Bouquet',
-        filmAlt: 'Animated story: a man walks through a rose garden with red roses, surprises his girlfriend, kneels to propose, and they embrace as petals fall',
-        finale: 'Every Love Story Begins With a Beautiful Yes.',
+        imageAlt: 'Animated scene: in a garden pavilion covered in roses, a man kneels and offers a bouquet of roses to the woman he loves; she takes it in both hands, smiles and says yes',
       },
       popular: { kicker: 'Customer Loved', title: 'Popular Romantic Bouquets', text: 'Our best-selling romantic bouquets, hand-tied every morning at 803 Danforth Ave.' },
       collection: { kicker: 'All Romantic Flowers', title: 'The Love & Romance Collection' },
@@ -189,11 +189,21 @@ export const OCCASION_PAGES = {
       cta: 'View Floral Tributes',
       secondary: { label: 'Speak With A Florist', phone: true },
       seal: { ring: 'IN LOVING MEMORY · FOREVER IN OUR HEARTS · ' },
+      // Animated 3D tribute in place of the photograph (TributeScene); the value is its text alternative.
+      scene: 'Animated scene: a wreath of white lilies and roses on a gold easel beneath a sunlit arch, with an urn of white flowers, drifting petals and a white butterfly',
     },
     animation: null, // respectful: no balloons, confetti, fireworks or celebration effects
     heroFlorals: true, // white flowers, green leaves and plain candles along the foot of the hero (HeroMemorialFlorals)
     fallingPetals: true, // slow white and ivory petals and red leaves in the hero and behind the sections below it (FallingPetals)
     reveal: true, // sections fade in gently as they are reached
+    // Animated garden below the hero (MemoryStory): one title per scene, the message closes the last one.
+    story: {
+      title: 'Love Lives in Every Memory',
+      text: 'Express your love, share your memories and honour those who will always be remembered.',
+      scenes: ['A Gentle Tribute', 'Memories Remain', 'A Message of Remembrance'],
+      message: 'Though they may be gone from sight, they are forever in our hearts.',
+      script: 'Let’s Talk Flowers',
+    },
     intro: {
       kicker: 'With Sympathy',
       title: 'A gentle way to say you are there',
