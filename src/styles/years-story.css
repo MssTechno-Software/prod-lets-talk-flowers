@@ -1,0 +1,94 @@
+/* "Every Turn, Another Year" (YearsStory.jsx), Anniversary page only. Loaded with that component.
+   The section is tall; its stage stays in view under the site header while the visitor scrolls. */
+
+.yr { --yr-top: 0px; position: relative; height: 640vh; height: 640svh; background: #fbe9e5; }
+.yr-stage { --yr-ink: #4a1225; --yr-soft: #6a3b49; --yr-gold: #a8762f; position: sticky; top: var(--yr-top); height: calc(100vh - var(--yr-top)); height: calc(100svh - var(--yr-top)); overflow: hidden; isolation: isolate; color: var(--yr-ink); }
+.yr-stage[data-mood='red'] { --yr-ink: #fff3e6; --yr-soft: #f3d3cd; --yr-gold: #f0c987; }
+.yr-stage[data-mood='silver'] { --yr-ink: #ffffff; --yr-soft: #dfe5f1; --yr-gold: #e6ebf5; }
+.yr-stage[data-mood='gold'] { --yr-ink: #4a2208; --yr-soft: #64401d; --yr-gold: #8c5a14; }
+.yr-scene { position: absolute; inset: 0; overflow: hidden; }
+
+/* ---------------- the light of each year: wall, floor and the soft pool of light they dance in ---------------- */
+.yr-mood { position: absolute; inset: 0; }
+.yr-mood::before { content: ''; position: absolute; inset: 85% 0 0; }
+.yr-mood::after { content: ''; position: absolute; left: 66%; top: 85%; width: min(92vh, 74vw); height: 23vh; translate: -50% -42%; border-radius: 50%; background: radial-gradient(closest-side, var(--pool), transparent); }
+.yr-mood.is-blush { --pool: rgba(255, 252, 248, 0.85); background: radial-gradient(ellipse 62% 78% at 66% 44%, #fffaf5 0%, #fdeae5 44%, #f3cdcb 100%); }
+.yr-mood.is-blush::before { background: linear-gradient(rgba(214, 142, 146, 0.42), rgba(247, 214, 209, 0.5)); }
+.yr-mood.is-red { --pool: rgba(255, 150, 120, 0.3); background: radial-gradient(ellipse 60% 78% at 66% 44%, #93243e 0%, #5b1128 46%, #2a0713 100%); }
+.yr-mood.is-red::before { background: linear-gradient(rgba(18, 2, 8, 0.62), rgba(70, 14, 32, 0.5)); }
+.yr-mood.is-silver { --pool: rgba(226, 236, 255, 0.4); background: radial-gradient(ellipse 60% 78% at 66% 44%, #93a5c6 0%, #566a91 46%, #232f4b 100%); }
+.yr-mood.is-silver::before { background: linear-gradient(rgba(14, 22, 42, 0.55), rgba(62, 80, 116, 0.5)); }
+.yr-mood.is-gold { --pool: rgba(255, 250, 226, 0.8); background: radial-gradient(ellipse 62% 78% at 66% 44%, #fff8e4 0%, #f8dfa8 46%, #d9a55a 100%); }
+.yr-mood.is-gold::before { background: linear-gradient(rgba(160, 98, 28, 0.46), rgba(240, 204, 138, 0.5)); }
+
+/* ---------------- the dial that counts the years ---------------- */
+.yr-dial { position: absolute; aspect-ratio: 1; translate: -50% -50%; opacity: 0; overflow: visible; color: var(--yr-gold); }
+.yr-dial circle { fill: none; stroke: currentColor; }
+.yr-dial-line { stroke-width: 0.6; opacity: 0.45; }
+.yr-dial-share { stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: var(--yr-share, 0.02) 1; rotate: -90deg; transform-origin: 50% 50%; }
+.yr-dial-ticks, .yr-dial-tens { rotate: var(--yr-turn, 0deg); transform-origin: 50% 50%; }
+.yr-dial-ticks { stroke-width: 5; stroke-dasharray: 0.09 0.91; opacity: 0.55; }
+.yr-dial-tens { stroke-width: 11; stroke-dasharray: 0.016 0.984; opacity: 0.85; }
+.yr-year { position: absolute; bottom: 2.6%; margin: 0; translate: -50%; opacity: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--yr-ink); }
+.yr-year b { display: inline-block; min-width: 1.5em; margin-left: 2px; font-family: var(--ltf-font-serif); font-size: 26px; font-weight: 600; letter-spacing: 0; line-height: 1; vertical-align: -3px; font-variant-numeric: lining-nums tabular-nums; }
+
+/* ---------------- the roses and the two who dance ---------------- */
+.yr-number { position: absolute; inset: 0; width: 100%; height: 100%; }
+.yr-couple { position: absolute; left: 0; top: 0; width: 320px; aspect-ratio: 560 / 876; opacity: 0; will-change: transform; }
+.yr-couple > canvas, .yr-couple > img { display: block; width: 100%; height: 100%; max-width: none; }
+
+/* ---------------- words ---------------- */
+.yr-words { position: absolute; left: max(5.5vw, 76px, calc(50vw - 628px)); top: 50%; z-index: 4; width: min(29vw, 410px); transform: translateY(-50%); }
+.yr-words:not(.is-0) { opacity: 0; }
+.yr .ocx-h2 { color: var(--yr-ink); font-size: clamp(32px, 3.7vw, 58px); text-wrap: balance; }
+.yr .ocx-kicker.is-left { color: var(--yr-gold); }
+.yr .ocx-sub { color: var(--yr-soft); text-wrap: pretty; }
+.yr-words.is-0 { left: 50%; top: 47%; width: min(86vw, 900px); transform: translate(-50%, -50%); text-align: center; }
+.yr-words.is-0 .ocx-h2 { font-size: clamp(46px, 7.4vw, 118px); line-height: 0.96; }
+.yr-words.is-0 .ocx-sub { margin-inline: auto; }
+.yr-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.yr-actions .ocx-btn.is-ghost { background: rgba(255, 252, 246, 0.78); }
+
+/* ---------------- controls: at the left edge; below the words on phones ---------------- */
+.yr-controls { position: absolute; left: 16px; top: 50%; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 3px 3px; border-radius: 24px; background: rgba(255, 248, 243, 0.86); transform: translateY(-50%); }
+.yr-steps { display: flex; flex-direction: column; }
+.yr-steps button { position: relative; width: 32px; height: 36px; padding: 0; border: 0; background: none; cursor: pointer; }
+.yr-steps button::before { content: ''; position: absolute; inset: 4px 14px; border-radius: 4px; background: rgba(74, 18, 37, 0.24); transition: background-color 300ms, scale 300ms; }
+.yr-steps button[aria-current]::before { scale: 1.5 1; background: #b04f6a; }
+.yr-steps button:hover::before { background: rgba(74, 18, 37, 0.5); }
+.yr-toggle { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; color: #5e1328; background: #fffaf6; cursor: pointer; }
+.yr-toggle:hover { background: #fff; }
+.yr-steps button:focus-visible, .yr-toggle:focus-visible { outline: 2px solid #85223d; outline-offset: 2px; }
+
+/* ---------------- phones and upright screens: the scene above, the words below ---------------- */
+@media (max-aspect-ratio: 11/10) {
+  .yr { height: 560vh; height: 560svh; }
+  .yr-number { height: 64%; }
+  .yr-mood::before { inset: 55% 0 0; }
+  .yr-mood::after { left: 50%; top: 55%; height: 14vh; width: 100vw; }
+  .yr-mood { background-size: 100% 100%; }
+  .yr-year { bottom: auto; top: 59.4%; }
+  .yr-words, .yr-words.is-0 { inset: 66% 22px auto; width: auto; transform: none; text-align: center; }
+  .yr-words.is-0 { top: 34%; }
+  .yr-words .ocx-sub { margin-inline: auto; }
+  .yr .ocx-h2 { font-size: clamp(30px, 8.4vw, 52px); }
+  .yr-words.is-0 .ocx-h2 { font-size: clamp(48px, 14vw, 92px); }
+  .yr-actions { justify-content: center; margin-top: 16px; }
+  .yr-controls { left: 50%; top: auto; bottom: 14px; flex-direction: row; gap: 6px; padding: 3px 4px 3px 12px; transform: translateX(-50%); }
+  .yr-steps { flex-direction: row; }
+  .yr-steps button { width: 40px; height: 32px; }
+  .yr-steps button::before { inset: 14px 4px; }
+  .yr-steps button[aria-current]::before { scale: 1 1.5; }
+}
+
+/* ---------------- one still picture (reduced motion, saving data) ---------------- */
+.yr.is-still { height: auto; background: #f8dfa8; }
+.is-still .yr-stage { position: static; height: auto; padding-bottom: 60px; overflow: visible; }
+.is-still .yr-scene { position: relative; height: min(76vw, 620px); }
+.is-still .yr-mood:not(.is-gold), .is-still .yr-dial { display: none; }
+.is-still .yr-mood::after { left: 50%; }
+.is-still .yr-number { height: 100%; }
+.is-still .yr-couple { left: 50%; top: auto; bottom: -2%; width: auto; height: 90%; translate: -50%; opacity: 1; }
+.is-still .yr-words, .is-still .yr-words.is-0 { position: static; width: auto; max-width: 640px; margin: 36px auto 0; padding: 0 20px; opacity: 1; transform: none; text-align: center; }
+.is-still .yr-words .ocx-sub { margin-inline: auto; }
+.is-still .yr-actions { justify-content: center; }

@@ -21,6 +21,7 @@
 .omx.is-newBaby { --omx-accent: #4f7391; --omx-ink: #33424f; --omx-line: rgba(111, 147, 176, 0.36); }
 .omx.is-sympathy { --omx-accent: #4c6156; --omx-ink: #2d3a34; --omx-line: rgba(95, 111, 103, 0.3); }
 .omx.is-romance { --omx-accent: #85223d; --omx-ink: #3b1b24; --omx-line: rgba(212, 173, 115, 0.55); }
+.omx.is-anniversary { --omx-accent: #87344c; --omx-ink: #3b1526; --omx-line: rgba(200, 161, 101, 0.6); }
 @keyframes omxIn { from { opacity: 0; } }
 
 .omx button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }

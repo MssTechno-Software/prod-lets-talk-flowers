@@ -1,0 +1,49 @@
+/* "Your Years, in Flowers" (YourYears.jsx), Anniversary page only. Loaded with that component. */
+
+.yy { --yy-glow: #fbdcdc; --yy-deep: #f3c9ca; position: relative; overflow: hidden; padding: clamp(56px, 7vw, 104px) 0; background: linear-gradient(#fffaf7, #fdf1ee); }
+.yy.is-red { --yy-glow: #fad9d8; --yy-deep: #dd8f98; }
+.yy.is-silver { --yy-glow: #cfd8ea; --yy-deep: #a9b8d4; }
+.yy.is-gold { --yy-glow: #fbe3b0; --yy-deep: #eec379; }
+.yy-wrap { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: center; gap: clamp(28px, 5vw, 84px); width: min(1256px, 100% - 40px); margin-inline: auto; }
+
+/* ---------------- the number ---------------- */
+.yy-stage { --yy-x: 0; --yy-y: 0; position: relative; aspect-ratio: 1.12; perspective: 1100px; }
+.yy-stage::before { content: ''; position: absolute; inset: 2% 4%; border-radius: 50%; background: radial-gradient(closest-side, var(--yy-glow), color-mix(in srgb, var(--yy-glow) 40%, transparent) 62%, transparent); transition: background-color 700ms; }
+.yy-stage::after { content: ''; position: absolute; inset: auto 16% 5%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, var(--yy-deep), transparent); }
+.yy-ring { position: absolute; left: 50%; top: 48%; width: 84%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; border: 2px solid rgba(200, 161, 101, 0.75); box-shadow: 0 0 0 7px rgba(255, 252, 246, 0.7), 0 0 0 8px rgba(200, 161, 101, 0.45); transform: rotateY(calc(var(--yy-x) * 26deg)) rotateX(calc(var(--yy-y) * -22deg)) translateZ(-60px); transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+.yy-stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; filter: drop-shadow(0 16px 16px rgba(74, 18, 37, 0.2)); transform: rotateY(calc(var(--yy-x) * 14deg)) rotateX(calc(var(--yy-y) * -12deg)) translateZ(20px); transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+
+/* ---------------- choosing ---------------- */
+.yy .ocx-h2 { color: #4a1225; }
+.yy-choose { margin-top: 26px; }
+.yy-choose label { display: block; font-size: 15px; color: #6a3b49; }
+.yy-choose label b { font-family: var(--ltf-font-serif); font-size: 27px; font-weight: 600; font-variant-numeric: lining-nums; color: #4a1225; }
+.yy-slide { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.yy-slide button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid rgba(176, 79, 106, 0.4); border-radius: 50%; color: #87344c; background: #fff; cursor: pointer; }
+.yy-slide button:hover:not(:disabled) { border-color: #87344c; background: #fff4f2; }
+.yy-slide button:disabled { opacity: 0.4; cursor: default; }
+.yy-slide input { flex: 1; min-width: 0; height: 44px; margin: 0; background: none; appearance: none; cursor: pointer; }
+.yy-slide input::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(90deg, #b04f6a, #c8a165) 0 / var(--yy-at) 100% no-repeat, #f0dcd8; }
+.yy-slide input::-moz-range-track { height: 6px; border-radius: 6px; background: linear-gradient(90deg, #b04f6a, #c8a165) 0 / var(--yy-at) 100% no-repeat, #f0dcd8; }
+.yy-slide input::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; margin-top: -10px; border: 5px solid #c8a165; border-radius: 50%; background: #fffaf2; box-shadow: 0 3px 10px rgba(74, 18, 37, 0.28); }
+.yy-slide input::-moz-range-thumb { width: 16px; height: 16px; border: 5px solid #c8a165; border-radius: 50%; background: #fffaf2; box-shadow: 0 3px 10px rgba(74, 18, 37, 0.28); }
+.yy-picks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.yy-picks button { min-width: 52px; min-height: 40px; padding: 0 14px; border: 1px solid #ecd2cd; border-radius: 20px; font-size: 14px; color: #6a3b49; background: rgba(255, 255, 255, 0.7); cursor: pointer; }
+.yy-picks button:hover { border-color: #b04f6a; }
+.yy-picks button[aria-pressed='true'] { border-color: #87344c; color: #fff; background: #87344c; }
+.yy :is(button, input):focus-visible { outline: 2px solid #87344c; outline-offset: 3px; }
+
+.yy-result { min-height: 158px; margin-top: 26px; padding-top: 22px; border-top: 1px solid #f0dcd8; }
+.yy-result p { margin: 0; }
+.yy-name { font-size: 14px; font-weight: 600; letter-spacing: 0.04em; color: #8a5a1c; }
+.yy-line { margin-top: 6px !important; font-family: var(--ltf-font-serif); font-size: clamp(24px, 2.3vw, 32px); font-style: italic; line-height: 1.2; color: #4a1225; text-wrap: balance; }
+.yy-hint { margin-top: 12px !important; font-size: 15px; line-height: 1.55; color: #6a3b49; }
+.yy-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0 0; }
+
+@media (max-width: 899px) {
+  .yy-wrap { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .yy-stage { width: min(100%, 560px); margin-inline: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yy-ring, .yy-stage canvas { transform: none; transition: none; }
+}

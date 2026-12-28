@@ -651,9 +651,9 @@
 /* ---------------- 8. Hero celebration layer: interactive balloons + flying year numerals ---------------- */
 /* Layer order inside a New Year slide: image < fireworks canvas (3) < balloons (4) < copy (5). */
 .nyc-layer { position: absolute; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; }
-/* let clicks / taps reach the balloons drifting behind the copy; the CTA stays clickable (New Year slides only) */
-.home-root.is-newyear .ltf-hero-slide--new-year .ltf-hero-content { pointer-events: none; }
-.home-root.is-newyear .ltf-hero-slide--new-year .ltf-hero-cta { pointer-events: auto; }
+/* let clicks / taps reach the balloons drifting behind the copy; the CTA stays clickable */
+.home-root.is-newyear .ltf-hero-slide.is-celebrating .ltf-hero-content { pointer-events: none; }
+.home-root.is-newyear .ltf-hero-slide.is-celebrating .ltf-hero-cta { pointer-events: auto; }
 
 .nyc-obj {
   position: absolute;
@@ -761,4 +761,76 @@
 .nya-layer .nya-obj .nyc-balloon-svg { filter: drop-shadow(0 4px 7px rgba(110, 70, 40, 0.16)); }
 @media (prefers-reduced-motion: reduce) {
   .nya-layer { display: none; }
+}
+
+/* ---------------- 11. Hero: live 3D slides (HeroScene.jsx), and a taller stage ---------------- */
+/* The scenes stand between the slide's picture and fade (1) and its fireworks (3). */
+.nyw-scene, .nyw-stage { position: absolute; inset: 0; }
+.nyw-scene { z-index: 2; }
+.nyw-stage { opacity: 0; transition: opacity 500ms ease; }
+.nyw-stage.is-on { opacity: 1; }
+.nyw-stage canvas { display: block; width: 100%; height: 100%; }
+.nyw-bare { position: absolute; right: 5%; bottom: 8%; display: flex; width: 44%; }
+.ltf .nyw-bare img { width: 25%; height: auto; }
+/* no balloon or globe to tap */
+.ltf-hero-slide--new-year.is-live:has(.nyw-bare) .ltf-hero-note { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ltf-hero-slide--new-year.is-live .ltf-hero-note { display: none; }
+}
+@media (min-width: 640px) {
+  .home-root.is-newyear .ltf-hero-slide { height: 350px; }
+  /* the table under the globe fades out before the words */
+  .nyw-scene.is-globe .nyw-stage { -webkit-mask-image: linear-gradient(90deg, transparent 36%, #000 54%); mask-image: linear-gradient(90deg, transparent 36%, #000 54%); }
+}
+@media (min-width: 1024px) {
+  .home-root.is-newyear .ltf-hero-slide { height: 400px; }
+}
+@media (min-width: 1280px) {
+  .home-root.is-newyear .ltf-hero-slide { height: 450px; }
+}
+/* between phone and desktop the words keep to the left of the scene */
+@media (min-width: 640px) and (max-width: 1279px) {
+  .ltf-hero-slide--new-year.is-live .ltf-hero-copy { max-width: 36vw; }
+}
+@media (min-width: 640px) and (max-width: 1151px) {
+  .ltf-hero-slide--new-year.is-live .ltf-hero-desc { display: none; }
+}
+/* phones: the words above, the whole picture or scene below them */
+@media (max-width: 639px) {
+  .home-root.is-newyear .ltf-hero-slide { --nyh-paper: 250, 246, 232; height: 476px; }
+  .home-root.is-newyear .ltf-hero-slide--valentines { --nyh-paper: 255, 239, 242; }
+  .home-root.is-newyear .ltf-hero-slide--just-because { --nyh-paper: 250, 238, 232; }
+  .home-root.is-newyear .ltf-hero-content { align-items: flex-start; padding-top: 20px; }
+  .home-root.is-newyear .ltf-hero-note { display: none; }
+  .home-root.is-newyear .ltf-hero-slide picture { inset: 46% 0 0; }
+  .home-root.is-newyear .ltf-hero-img { object-position: 96% 50%; }
+  .home-root.is-newyear .ltf-hero-fade { display: none; }
+  .home-root.is-newyear .ltf-hero-fade--mobile { display: block; background: linear-gradient(180deg, rgb(var(--nyh-paper)) 47%, rgba(var(--nyh-paper), 0) 66%) !important; }
+  .nyw-bare { right: 12%; bottom: 8%; width: 76%; }
+}
+
+/* ---------------- 12. Occasion cards tilt in 3D under the mouse, with golden light on the photo (NewYearBackdrop.jsx) ---------------- */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .cc-card.is-ny { --cc-x: 0.5; --cc-y: 0.5; perspective: 760px; }
+  .cc-card.is-ny .cc-box { transform-style: preserve-3d; transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1), translate 300ms ease, border-color 300ms ease, box-shadow 300ms ease; }
+  .cc-card.is-ny.is-tilted .cc-box {
+    transform: rotateX(calc((0.5 - var(--cc-y)) * 17deg)) rotateY(calc((var(--cc-x) - 0.5) * 21deg));
+    transition-duration: 140ms, 300ms, 300ms, 300ms;
+    box-shadow: calc((0.5 - var(--cc-x)) * 30px) calc(20px + (0.5 - var(--cc-y)) * 18px) 36px rgba(130, 90, 26, 0.26);
+  }
+  .cc-card.is-ny.is-tilted .cc-rosette { transform: translateZ(38px) rotate(25deg) scale(1.08); }
+  .cc-card.is-ny .cc-box-inner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 7;
+    opacity: 0;
+    background:
+      radial-gradient(circle at calc(var(--cc-x) * 100%) calc(var(--cc-y) * 100%), rgba(255, 246, 214, 0.62), rgba(255, 222, 140, 0.2) 34%, transparent 62%),
+      linear-gradient(115deg, transparent 30%, rgba(255, 236, 176, 0.42) 46%, rgba(255, 255, 255, 0.5) 50%, rgba(255, 214, 122, 0.36) 55%, transparent 70%) calc(120% - var(--cc-x) * 140%) 0 / 240% 100% no-repeat;
+    mix-blend-mode: soft-light;
+    transition: opacity 400ms ease;
+    pointer-events: none;
+  }
+  .cc-card.is-ny.is-tilted .cc-box-inner::after { opacity: 1; }
 }

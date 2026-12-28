@@ -1,7 +1,7 @@
 # Love & Romance page artwork
 
 Original 3D renders made for this site (no stock or third-party photographs; the people are built from
-MakeHuman CC0 data). The same couple appears in every picture. Films are silent H.264, 24 frames a second;
+MakeHuman CC0 data). The same couple appears in the hero and the proposal. Films are silent H.264, 24 frames a second;
 their end runs softly into their beginning, so they can repeat. To replace a file, keep its name, size and framing.
 
 Hero (`src/components/occasion/LoveScene.jsx`):
@@ -20,6 +20,16 @@ Hero (`src/components/occasion/LoveScene.jsx`):
 | --- | --- |
 | proposal.mp4 | the proposal in the rose pavilion, 2:1 |
 | proposal-start, proposal | its first frame, and the moment she says yes for reduced motion |
+
+"Love in Every Colour", the LGBTQ+ section (`src/components/occasion/ColourStory.jsx`):
+
+| File | Notes |
+| --- | --- |
+| colour-bouquet.bin | 46 transparent frames, 1100 x 688, in one file: six roses, then one bouquet; layout described in `framePack.js` |
+| colour-garden | the garden with the arch in green leaves, 2:1, 8.6 m wide |
+| colour-arch | only the roses of the arch in the six colours, transparent; its place in the garden is set in `colour-story.css` |
+| colour-her.mp4, colour-him.mp4 | the walk with the bouquet and the gift, one film for each couple; the colours are in the upper half, the transparency (grey) in the lower half; repeats from 7.333 s |
+| colour-her, colour-him | the last moment of each film, for visitors who prefer reduced motion |
 
 Shared by the scenes:
 

@@ -1,0 +1,31 @@
+/* The Anniversary hero, a dance in a bright ballroom (WaltzScene.jsx). Loaded with that component; the colours of the
+   hero itself are in occasion-celebrations.css, so nothing changes or moves when the scene arrives. */
+
+/* The picture is 2:1. The couple stands 67% from the left, their feet at 80.5% of its height. It always covers the
+   scene and keeps the feet in view. */
+.wz-scene { position: relative; isolation: isolate; height: clamp(380px, 112vw, 700px); container-type: size; overflow: hidden; pointer-events: none; background: #efe4d3; }
+.wz-world { --w: max(236cqh, 214cqw); position: absolute; left: calc(50cqw - var(--w) * 0.671); top: min(0px, 88cqh - var(--w) * 0.4025); width: var(--w); aspect-ratio: 2 / 1; transform-origin: 67.1% 58%; will-change: transform; }
+.wz-air { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.wz-plate { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; }
+/* the two of them, moved together: the film shows 4.95 of the picture's 7.6 metres, the still one 1.5 */
+.wz-couple { position: absolute; inset: 0; transform-origin: 67.1% 80.5%; }
+.wz-couple > canvas { position: absolute; left: 34.86%; top: 29.34%; display: block; width: 65.13%; height: 61.71%; max-width: none; }
+.wz-couple > img { position: absolute; left: 57.24%; top: 29.34%; display: block; width: 19.74%; height: auto; max-width: none; }
+.wz-couple > video { position: absolute; width: 1px; height: 1px; opacity: 0; }
+/* the chandelier hangs nearer to us than the wall; it swings from above */
+.wz-light { position: absolute; left: 56.6%; top: 0; width: 21%; transform-origin: 50% -60%; will-change: transform; }
+.wz-light img { display: block; width: 100%; height: auto; max-width: none; }
+.wz-light canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.wz-shade { position: absolute; inset: 0; background: linear-gradient(rgba(253, 247, 238, 0) 84%, #fdf7ee); }
+
+.wz-toggle { position: absolute; right: 16px; top: min(calc(112vw - 64px), 636px); z-index: 8; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; color: #6b2a3d; background: rgba(255, 252, 247, 0.9); box-shadow: 0 6px 16px -8px rgba(90, 50, 30, 0.5); cursor: pointer; }
+.wz-toggle:hover { background: #fff; }
+.wz-toggle:focus-visible { outline: 2px solid #87344c; outline-offset: 2px; }
+
+@media (min-width: 900px) {
+  .wz-scene { position: absolute; inset: 0; height: auto; }
+  .wz-world { --w: max(100cqw, 200cqh, min(112cqw, 224cqh)); left: min(0px, 69cqw - var(--w) * 0.671); top: min((100cqh - var(--w) / 2) * 0.25, 88cqh - var(--w) * 0.4025); }
+  /* a soft ivory light behind the words */
+  .wz-shade { background: linear-gradient(90deg, rgba(253, 247, 238, 0.95) 0%, rgba(253, 247, 238, 0.88) 26%, rgba(253, 247, 238, 0.55) 40%, rgba(253, 247, 238, 0) 54%); }
+  .wz-toggle { top: auto; right: 28px; bottom: 100px; } /* above the music control */
+}

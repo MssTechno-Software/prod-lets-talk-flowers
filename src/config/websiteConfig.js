@@ -11,8 +11,8 @@ export const websiteConfig = {
     birthday: true,
     wedding: false, // true: wedding experiences (Vivaha, Nikah, Christian, Mehndi) · false: the original Weddings menu and listing
     sympathy: true, // Sympathy, Funerals & Condolence page (/sympathy-funerals)
-    romance: true, // Love & Romance page (/love-and-romance)
-    anniversary: false,
+    romance: true, // the whole Love & Romance page (/love-and-romance), with "Love in Every Colour"
+    anniversary: true, // the whole Anniversary page (/anniversary), with the animated hero, "Every Turn, Another Year" and "Your Years, in Flowers"
     newBaby: true,
   },
   // Background music of the occasion pages, page by page.
@@ -23,6 +23,7 @@ export const websiteConfig = {
     newBaby: true,
     sympathy: true,
     romance: true,
+    anniversary: true,
   },
 };
 

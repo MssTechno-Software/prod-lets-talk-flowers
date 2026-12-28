@@ -67,6 +67,25 @@
   pointer-events: none;
   background: linear-gradient(90deg, transparent, rgba(200, 161, 101, 0.75) 30%, rgba(236, 201, 209, 0.9) 50%, rgba(200, 161, 101, 0.75) 70%, transparent);
 }
+/* Hero: the dance in the bright ballroom (WaltzScene.jsx). The colours and sizes are here, so nothing changes or
+   moves when the scene arrives. The words leave with --wz-go (0 … 1) while the camera walks up to the dancers. */
+.ocx--anniversary .ocx-hero.is-banner.has-scene { background: #fdf7ee; }
+.ocx--anniversary .ocx-hero.is-banner.has-scene:is(::before, ::after) { display: none; }
+.ocx--anniversary .has-scene .ocx-hero-inner { pointer-events: none; }
+.ocx--anniversary .has-scene .ocx-hero-copy { pointer-events: auto; }
+.ocx--anniversary .has-scene .ocx-eyebrow { color: #8a5a2c; }
+.ocx--anniversary .has-scene .ocx-hero-text { color: #5b4148; }
+.ocx-waltz-space { height: clamp(380px, 112vw, 700px); }
+@media (max-width: 899px) {
+  .ocx--anniversary .ocx-hero.is-banner.has-scene { display: block; min-height: 0; } /* the picture above, the words below, on tablets too */
+  .ocx--anniversary .ocx-hero.is-banner.has-scene .ocx-hero-inner { min-height: 0; padding-top: 12px; padding-bottom: 52px; }
+}
+@media (min-width: 900px) {
+  .ocx--anniversary .ocx-hero.is-banner.has-scene .ocx-hero-inner { min-height: clamp(580px, min(52vw, 100svh - 120px), 900px); padding-top: 40px; padding-bottom: 60px; }
+  .ocx--anniversary .has-scene .ocx-hero-copy { max-width: min(42vw, 560px); translate: 0 calc(var(--wz-go, 0) * -90px); opacity: calc(1 - var(--wz-go, 0) * 1.7); }
+  .ocx-waltz-space { display: none; }
+}
+
 .ocx--anniversary .ocx-btn.is-primary { background: linear-gradient(135deg, #bd5b76, var(--ocx-accent) 55%, #9c3f5a); }
 .ocx--anniversary .ocx-btn.is-primary:hover { background: var(--ocx-accent-deep); }
 .ocx--anniversary .ocx-btn.is-ghost:hover { border-color: var(--ocx-gold); color: var(--ocx-accent-deep); }

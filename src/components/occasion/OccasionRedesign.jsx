@@ -52,6 +52,11 @@ const COLLECTION_STEP = 12;
 const MemoryStory = lazy(() => import('./MemoryStory.jsx'));
 // He kneels with the bouquet, she says yes (Romance).
 const ProposalScene = lazy(() => import('./ProposalScene.jsx'));
+// "Love in Every Colour", the LGBTQ+ story under the hero (Romance).
+const ColourStory = lazy(() => import('./ColourStory.jsx'));
+// They dance, and with every number of roses they have grown older; then the visitor's own number (Anniversary).
+const YearsStory = lazy(() => import('./YearsStory.jsx'));
+const YourYears = lazy(() => import('./YourYears.jsx'));
 
 /** Fades a section in the first time it is reached (instant with reduced motion). */
 function Reveal({ children }) {
@@ -262,6 +267,17 @@ export function OccasionRedesign({ config }) {
       {config.story && (
         <Suspense fallback={<div className="ocx-story-space" />}>
           <MemoryStory copy={config.story} />
+        </Suspense>
+      )}
+      {config.colourStory && (
+        <Suspense fallback={<div className="ocx-colour-space" />}>
+          <ColourStory copy={config.colourStory} />
+        </Suspense>
+      )}
+      {config.years && (
+        <Suspense fallback={<div className="ocx-years-space" />}>
+          <YearsStory copy={config.years} />
+          <YourYears copy={config.yourYears} />
         </Suspense>
       )}
       {config.intro && (

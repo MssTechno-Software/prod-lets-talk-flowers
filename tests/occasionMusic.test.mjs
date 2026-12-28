@@ -13,8 +13,8 @@ function memoryStorage(initial = {}) {
   return { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, String(v)) };
 }
 
-test('Birthday, New Baby, Sympathy and Love & Romance each have their own music', () => {
-  assert.deepEqual(Object.keys(OCCASION_MUSIC).sort(), ['birthday', 'newBaby', 'romance', 'sympathy']);
+test('Birthday, New Baby, Sympathy, Love & Romance and Anniversary each have their own music', () => {
+  assert.deepEqual(Object.keys(OCCASION_MUSIC).sort(), ['anniversary', 'birthday', 'newBaby', 'romance', 'sympathy']);
   const tracks = Object.values(OCCASION_MUSIC);
   assert.equal(new Set(tracks.map((t) => t.src)).size, tracks.length, 'no shared file');
   assert.equal(new Set(tracks.map((t) => t.title)).size, tracks.length, 'no shared title');

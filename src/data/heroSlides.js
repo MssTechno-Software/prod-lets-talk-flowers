@@ -19,6 +19,8 @@ import heroNewYearBouquetWebp from '../assets/images/hero/hero_new_year_bouquet.
 import heroNewYearCleanBanner from '../assets/images/hero/hero_new_year_clean_banner.png';
 import heroNewYearCleanBannerWebp from '../assets/images/hero/hero_new_year_clean_banner.webp';
 
+import heroNewYearWelcomeWebp from '../assets/images/hero/hero_new_year_welcome.webp';
+
 import heroBirthday from '../assets/images/hero/hero_birthday.png';
 import heroBirthdayWebp from '../assets/images/hero/hero_birthday.webp';
 
@@ -61,6 +63,11 @@ export const HERO_IMAGES = {
   heroNewYearCleanBanner: {
     src: heroNewYearCleanBanner,
     webp: heroNewYearCleanBannerWebp,
+  },
+
+  // backdrop only: the balloons and roses in front of it are drawn live (HeroScene)
+  heroNewYearWelcome: {
+    src: heroNewYearWelcomeWebp,
   },
 
   heroBirthdayEditorial: {
@@ -260,10 +267,39 @@ export const SEASONAL_HERO_SLIDES = [
 
 // =====================================================
 // NEW YEAR THEME — fireworks celebration hero
-// Same layout and CTA destinations as the New Year slides above; celebration copy.
+// `scene`: a live 3D scene in front of the picture (components/home/newyear/HeroScene.jsx).
+// `fireworks`: fireworks and balloons on a slide that is not one of the golden New Year ones.
 // =====================================================
 
 export const NEW_YEAR_HERO_SLIDES = [
+  // Opening slide: the year as golden 3D balloons above opening roses
+  {
+    id: 'new-year-welcome',
+    scene: 'balloons',
+    image: 'heroNewYearWelcome',
+    eyebrow: 'HAPPY NEW YEAR, TORONTO',
+    heading: 'A Whole New Year, In Bloom',
+    description:
+      'A year of fresh mornings begins here. Start the first one with champagne roses, hand-tied at 803 Danforth Ave and delivered across Toronto & the GTA.',
+    cta: 'Shop New Year Flowers',
+    to: '/shop-all',
+    footerNote: 'Tap a golden balloon and watch it dance',
+  },
+
+  // Toronto at midnight in a crystal globe
+  {
+    id: 'new-year-globe',
+    scene: 'globe',
+    image: 'heroNewYearWelcome',
+    eyebrow: 'MIDNIGHT IN TORONTO',
+    heading: 'Shake Up The New Year',
+    description:
+      'Gold confetti, a ring of roses and fireworks that open like flowers. Send a little of our midnight to someone you love, anywhere in Toronto & the GTA.',
+    cta: 'Send New Year Flowers',
+    to: '/shop-all',
+    footerNote: 'Tap the globe to set off the fireworks',
+  },
+
   {
     id: 'new-year',
     image: 'heroNewYearBouquet',
@@ -274,6 +310,20 @@ export const NEW_YEAR_HERO_SLIDES = [
     cta: 'Explore New Year Flowers',
     to: '/shop-all',
     footerNote: 'Midnight-Ready Centrepieces · Same-Day Toronto & GTA Delivery',
+  },
+
+  // The love slides in their own rose colours, with words for the New Year
+  {
+    id: 'valentines',
+    fireworks: true,
+    image: 'heroValentines',
+    eyebrow: 'NEW YEAR · WITH ALL MY LOVE',
+    heading: 'Begin The Year With Love',
+    description:
+      'The first flowers of the year belong to the person beside you at midnight. Red roses and soft blush blooms, hand-tied to say what a kiss leaves out.',
+    cta: 'Shop Love & Romance',
+    to: '/love-and-romance',
+    footerNote: 'Red Roses · Blush Bouquets · Same-Day Toronto Delivery',
   },
 
   {
@@ -288,8 +338,18 @@ export const NEW_YEAR_HERO_SLIDES = [
     footerNote: 'Champagne Golds · Ivory Blooms · Hand-Tied Daily',
   },
 
-  // The existing romantic slides, unchanged (same objects as the seasonal carousel).
-  ...SEASONAL_HERO_SLIDES.filter((slide) => slide.id === 'valentines' || slide.id === 'just-because'),
+  {
+    id: 'just-because',
+    fireworks: true,
+    image: 'heroJustBecause',
+    eyebrow: 'THE FIRST BOUQUET OF THE YEAR',
+    heading: 'Another Year, Side By Side',
+    description:
+      'For the one who laughed at your resolutions and stayed for every one of them. Start the new year with roses, a ribbon and a card that says it for you.',
+    cta: 'Find Their Bouquet',
+    to: '/love-and-romance',
+    footerNote: 'Romantic Roses · Heartfelt Gifts · Hand-Tied Daily',
+  },
 ];
 
 

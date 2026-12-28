@@ -1,5 +1,7 @@
 
 import {
+  Suspense,
+  lazy,
   useCallback,
   useEffect,
   useRef,
@@ -28,6 +30,9 @@ import {
   ORIGINAL_HERO_SLIDES,
   SEASONAL_HERO_SLIDES,
 } from '../../data/heroSlides.js';
+
+// New Year: the live 3D slides, downloaded only when such a slide exists
+const HeroScene = lazy(() => import('./newyear/HeroScene.jsx'));
 
 
 // =====================================================
@@ -963,9 +968,11 @@ export function HeroCarousel() {
             const isNewYearSlide = slide.id.startsWith('new-year');
             const isValentinesSlide = slide.id === 'valentines';
             const isJustBecauseSlide = slide.id === 'just-because';
+            // New Year: every slide celebrates, the love slides included
+            const isCelebrating = effects.fireworks && (isNewYearSlide || slide.fireworks);
 
             const slideThemeClass = isNewYearSlide
-              ? 'ltf-hero-slide--new-year'
+              ? `ltf-hero-slide--new-year${slide.scene ? ' is-live' : ''}`
               : isValentinesSlide
                 ? 'ltf-hero-slide--valentines'
                 : isJustBecauseSlide
@@ -988,7 +995,7 @@ export function HeroCarousel() {
               <article
                 key={`${originalIndex}-${position}`}
                 aria-hidden={!isActive}
-                className={`ltf-hero-slide ${slideThemeClass}`}
+                className={`ltf-hero-slide ${slideThemeClass}${isCelebrating ? ' is-celebrating' : ''}`}
                 style={{
                   flex: `0 0 ${slideWidth}px`,
                 }}
@@ -1042,19 +1049,27 @@ export function HeroCarousel() {
 
                 {effects.christmasLights && <ChristmasLights />}
 
+                {/* NEW YEAR: a live 3D scene, on the slides that have one */}
+
+                {slide.scene && !isClone && (
+                  <Suspense fallback={null}>
+                    <HeroScene name={slide.scene} active={isActive} />
+                  </Suspense>
+                )}
+
                 {/* NEW YEAR: live fireworks behind the slide content (canvas z 3 < content z 5),
                     spread across upper-left, upper-middle, upper-right and the right background.
                     Only the visible slide runs a canvas. */}
 
-                {effects.fireworks && isNewYearSlide && isActive && !isClone && (
+                {isCelebrating && isActive && !isClone && (
                   <Fireworks
                     className="nyh-fireworks"
-                    palette="celebration"
+                    palette={slide.fireworks ? 'romance' : 'celebration'}
                     blend="dual"
-                    density={1.15}
+                    density={slide.fireworks ? 1.35 : 1.15}
                     glitter={40}
                     startDelay={150}
-                    scale={1.7}
+                    scale={slide.fireworks ? 2 : 1.7}
                     rise={0.28}
                     zones={NEW_YEAR_HERO_ZONES}
                     mobileZones={NEW_YEAR_HERO_MOBILE_ZONES}
@@ -1064,7 +1079,7 @@ export function HeroCarousel() {
 
                 {/* NEW YEAR: interactive balloons + flying year numerals (active New Year slide only) */}
 
-                {effects.fireworks && isNewYearSlide && isActive && !isClone && (
+                {isCelebrating && isActive && !isClone && (
                   <CelebrationLayer fireworksApi={fireworksApi} />
                 )}
 
@@ -1145,7 +1160,7 @@ export function HeroCarousel() {
       {/* NEW YEAR: a few balloons joining from outside the slide (hero-clipped; New Year slides only) */}
 
       {effects.fireworks && (
-        <OutsideBalloons active={Boolean(slides[activeRealIndex]?.id.startsWith('new-year'))} />
+        <OutsideBalloons active={Boolean(slides[activeRealIndex]?.id.startsWith('new-year') || slides[activeRealIndex]?.fireworks)} />
       )}
 
       {/* SLIDE INDICATORS */}

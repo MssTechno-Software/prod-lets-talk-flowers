@@ -8,6 +8,7 @@ export const OCCASION_MUSIC = {
   newBaby: { src: '/audio/newbaby-bgm.mp3', title: 'First Little Star' },
   sympathy: { src: '/audio/sympathy-bgm.mp3', title: 'Still Near' },
   romance: { src: '/audio/romance-bgm.mp3', title: 'Two Chairs in the Garden' },
+  anniversary: { src: '/audio/anniversary-bgm.mp3', title: 'One Song, All Our Years' },
 };
 
 const STORE_KEY = 'ltf-music';

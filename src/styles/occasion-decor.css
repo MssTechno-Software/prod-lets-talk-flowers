@@ -181,6 +181,16 @@
   .ocx--romance .ocx-moment:hover::before { transform: scale(1.35); }
 }
 
+/* room for "Love in Every Colour" while it loads (ColourStory.jsx) */
+.ocx-colour-space { min-height: 640vh; }
+@media (max-aspect-ratio: 11/10) { .ocx-colour-space { min-height: 560vh; } }
+@media (prefers-reduced-motion: reduce) { .ocx-colour-space { min-height: 1100px; } }
+
+/* room for the two animated Anniversary sections while they load (YearsStory.jsx, YourYears.jsx) */
+.ocx-years-space { min-height: 720vh; background: #fbe9e5; }
+@media (max-aspect-ratio: 11/10) { .ocx-years-space { min-height: 700vh; } }
+@media (prefers-reduced-motion: reduce) { .ocx-years-space { min-height: 2200px; } }
+
 /* room for the proposal scene while it loads (ProposalScene.jsx) */
 .ocx-propose-space { min-height: 820px; }
 @media (min-width: 1000px) { .ocx-propose-space { min-height: clamp(560px, 50vw, 860px); } }

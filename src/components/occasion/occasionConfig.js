@@ -122,6 +122,30 @@ export const OCCASION_PAGES = {
       popular: { kicker: 'Customer Loved', title: 'Popular Romantic Bouquets', text: 'Our best-selling romantic bouquets, hand-tied every morning at 803 Danforth Ave.' },
       collection: { kicker: 'All Romantic Flowers', title: 'The Love & Romance Collection' },
     },
+    // "Love in Every Colour" (ColourStory.jsx), below the hero
+    colourStory: {
+      imageAlt: 'Animated scene in a rose garden: a woman walks up with a rainbow bouquet and gives it to the woman she loves, a man walks up and gives one to the man he loves; both are taken with a smile, and an arch of roses in the colours of the rainbow blooms above the two couples',
+      colours: [
+        { name: 'Red', meaning: 'Life' },
+        { name: 'Orange', meaning: 'Healing' },
+        { name: 'Yellow', meaning: 'Sunlight' },
+        { name: 'Green', meaning: 'Nature' },
+        { name: 'Blue', meaning: 'Serenity' },
+        { name: 'Violet', meaning: 'Spirit' },
+      ],
+      parts: [
+        { kicker: 'For the LGBTQ+ Community', title: 'Love in Every Colour', text: 'Six roses, six meanings, and room for every love story.' },
+        { kicker: 'One Bouquet', title: 'Every colour, tied together', text: 'Side by side, six colours become one hand-tied bouquet with a rainbow ribbon.' },
+        { kicker: 'For Her, From Her', title: 'She brought every colour', text: 'A short walk, a full bouquet, and the smile she was hoping for.' },
+        { kicker: 'For Him, From Him', title: 'He didn’t need a reason', text: 'Just an armful of roses, and the person he loves waiting for him.' },
+        {
+          title: 'Love is love',
+          text: 'Every couple, every family and every love story is welcome here.',
+          cta: 'Shop Romantic Flowers',
+          secondary: { label: 'Ask for a Rainbow Bouquet', to: '/contact-us' },
+        },
+      ],
+    },
     moments: [
       { step: 'I', title: 'Date Night', text: 'A single statement bouquet waiting on the table.', to: '/search?q=red', cta: 'Red Roses' },
       { step: 'II', title: 'The Anniversary', text: 'Mark the years with something as lasting as the memories.', to: '/anniversary', cta: 'Anniversary Flowers' },
@@ -282,6 +306,34 @@ export const OCCASION_PAGES = {
       secondary: { label: 'Romantic Red Roses', to: '/search?q=red' },
       badges: ['Hand-Selected Roses', 'Same-Day Toronto Delivery', 'Free Gift Message'],
       keepsake: { top: 'Happy', bottom: 'Anniversary' },
+      // the animated hero (WaltzScene.jsx): without this line the photograph above is shown
+      scene: 'Two people walk towards each other, embrace and dance under a crystal chandelier, in a bright ballroom with ivory walls, tall arched windows on a garden, and urns of ivory and blush roses',
+    },
+    // scroll story under the hero (YearsStory.jsx)
+    years: {
+      imageAlt: 'A couple dancing in front of numbers made of roses: 1, 10, 25 and 50. With every number they have grown older together.',
+      parts: [
+        { kicker: 'Anniversary flowers', title: 'Every Turn, Another Year', text: 'Two people, one song, and all the years it plays.' },
+        { kicker: 'The first year', title: 'It began with a dance.', text: 'New keys, two cups, and a song that is only yours. Blush roses, for the year everything began.' },
+        { kicker: 'Ten years', title: 'You still know the steps.', text: 'Through late nights, moving boxes and burnt toast, the music never stopped. Red roses, for a love that has only grown.' },
+        { kicker: 'Twenty-five years', title: 'Silver looks good on you.', text: 'A quarter of a century of the same hand in yours. White roses, for everything you have built together.' },
+        { kicker: 'Fifty years', title: 'Still your favourite dance.', text: 'Golden roses, for two people who would do it all again.', cta: 'Shop Anniversary Flowers', secondary: { label: 'Talk To A Florist', to: '/contact-us' } },
+      ],
+    },
+    // "Your Years, in Flowers" (YourYears.jsx)
+    yourYears: {
+      kicker: 'Make It Yours',
+      title: 'Your Years, in Flowers',
+      text: 'How long have you been dancing? Choose your number and watch it bloom.',
+      start: 7,
+      picks: [1, 5, 10, 25, 40, 50],
+      flowers: {
+        blush: { text: 'We suggest soft blush and pink roses: tender, romantic and full of beginnings.', to: '/search?q=pink', cta: 'See Blush & Pink' },
+        red: { text: 'We suggest deep red roses, the classic for a love that knows itself well.', to: '/search?q=red', cta: 'See Red Roses' },
+        silver: { text: 'We suggest white and ivory roses: elegant, generous and quietly grand.', to: '/search?q=white', cta: 'See White & Ivory' },
+        gold: { text: 'We suggest our most generous designs, for a milestone that deserves a full table.', to: '/shop-all?sort=price-desc', cta: 'See Signature Designs' },
+      },
+      secondary: { label: 'Recreate Your Wedding Bouquet', to: '/contact-us' },
     },
     animation: {
       // drifting rose petals in blush · rose · champagne, with soft candle-light and gold glints

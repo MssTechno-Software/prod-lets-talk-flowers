@@ -21,6 +21,8 @@ const PALETTES = {
   gilded: ['#C8922E', '#B57A1F', '#DDA94A', '#C98A6E', '#A8781F', '#E3B860'],
   // hero: champagne, warm gold, soft pink, rose gold, a subtle festive red and ivory
   celebration: ['#FFE3A0', '#F2B84B', '#F7A8C4', '#E9A48C', '#E35468', '#FFF1D6', '#F6C65B', '#F29BB0'],
+  // the love slides: deep rose, ruby and gold, to be seen on pink
+  romance: ['#E0245E', '#F2B84B', '#C2185B', '#FFD36B', '#D81B4A', '#E8A020'],
 };
 
 // deeper partner tone for each colour: the halo drawn in 'dual' mode so bursts also read on light imagery
@@ -29,6 +31,7 @@ const DEEP = {
   '#FFD98A': '#B98B38', '#FFFFFF': '#D4A548',
   '#FFE3A0': '#C8922E', '#F2B84B': '#A8701A', '#F7A8C4': '#C2577A', '#E9A48C': '#B76E5A',
   '#E35468': '#A8243A', '#FFF1D6': '#C9A04A', '#F29BB0': '#B9506E',
+  '#E0245E': '#8E0F3A', '#C2185B': '#7A0C36', '#FFD36B': '#B57A1F', '#D81B4A': '#8A0E2C', '#E8A020': '#9A5F10',
 };
 const deepOf = (c) => DEEP[c] || c;
 
@@ -43,7 +46,7 @@ function prefersReducedMotion() {
 /**
  * @param {object} props
  * @param {string} [props.className]
- * @param {'champagne'|'gilded'} [props.palette]
+ * @param {'champagne'|'gilded'|'celebration'|'romance'} [props.palette]
  * @param {'lighter'|'source-over'|'dual'} [props.blend]  additive glow on dark, normal on light,
  *   'dual' = deep-gold halo (normal) + bright additive core, for scenes that mix dark sky and light imagery
  * @param {number} [props.density]  1 = default launch rate / burst size

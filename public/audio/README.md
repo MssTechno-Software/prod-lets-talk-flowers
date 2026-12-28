@@ -1,6 +1,6 @@
 # Occasion page music
 
-Four original instrumentals composed for Let's Talk Flowers. No existing song, melody or recording was used.
+Five original instrumentals composed for Let's Talk Flowers. No existing song, melody or recording was used.
 Played by `src/components/occasion/OccasionMusic.jsx`; the list of tracks is in `occasionMusic.js` beside it.
 
 | File | Page | Title | Character |
@@ -9,6 +9,7 @@ Played by `src/components/occasion/OccasionMusic.jsx`; the list of tracks is in 
 | newbaby-bgm.mp3 | New Baby | First Little Star | F major lullaby in three, 74 bpm: music box, soft piano, warm strings, harp |
 | sympathy-bgm.mp3 | Sympathy, Funeral & Condolence | Still Near | D major, 58 bpm: slow piano, gentle strings |
 | romance-bgm.mp3 | Love & Romance | Two Chairs in the Garden | A major, 74 bpm: fingerpicked guitar, warm piano, violins and cello |
+| anniversary-bgm.mp3 | Anniversary | One Song, All Our Years | E flat major waltz, 100 bpm: piano, harp, bells, violin and cello as two voices |
 
 ## Rights
 

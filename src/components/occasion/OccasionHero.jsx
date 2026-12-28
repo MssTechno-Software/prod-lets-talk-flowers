@@ -10,7 +10,8 @@ import { OccasionAnimationLayer } from './OccasionAnimationLayer.jsx';
 // =====================================================
 // OCCASION HERO — three compositions chosen per occasion:
 //  banner : full-bleed editorial photograph, copy on its open side (Birthday, Love, Wedding,
-//           Anniversary, New Baby)
+//           Anniversary, New Baby), or an animated dance in a ballroom when `hero.scene` is set
+//           (Anniversary, WaltzScene.jsx)
 //  split  : deep-toned stage with an arched photo collage, or a full-width animated 3D garden when
 //           `hero.scene` is set (Romance, LoveScene.jsx)
 //  welcome: animated scene with theme choices (New Baby, NewBabyHero.jsx)
@@ -205,15 +206,27 @@ function Badges({ badges }) {
   );
 }
 
+// Loaded on demand, with its own styles.
+const WaltzScene = lazy(() => import('./WaltzScene.jsx'));
+
 function BannerHero({ config }) {
   const { hero, animation, key } = config;
+  const { scene } = hero;
   return (
-    <section className="ocx-hero is-banner">
-      <div className="ocx-hero-media">
-        <SafeImage src={hero.image.src} webp={hero.image.webp} alt={hero.imageAlt} wrapperClassName="ocx-hero-img" className="ocx-hero-img-el" loading="eager" fetchPriority="high" />
-        <div className="ocx-hero-wash" />
-      </div>
-      <OccasionAnimationLayer recipe={animation} />
+    <section className={`ocx-hero is-banner${scene ? ' has-scene' : ''}`}>
+      {scene ? (
+        <Suspense fallback={<div className="ocx-waltz-space" />}>
+          <WaltzScene label={hero.scene} />
+        </Suspense>
+      ) : (
+        <>
+          <div className="ocx-hero-media">
+            <SafeImage src={hero.image.src} webp={hero.image.webp} alt={hero.imageAlt} wrapperClassName="ocx-hero-img" className="ocx-hero-img-el" loading="eager" fetchPriority="high" />
+            <div className="ocx-hero-wash" />
+          </div>
+          <OccasionAnimationLayer recipe={animation} />
+        </>
+      )}
       {key === 'wedding' && <div className="ocx-hero-frame" aria-hidden="true" />}
       <div className="ocx-hero-inner">
         <div className="ocx-hero-copy">
@@ -225,7 +238,7 @@ function BannerHero({ config }) {
           <Badges badges={hero.badges} />
         </div>
         {hero.stamp && <BirthdayStamp stamp={hero.stamp} />}
-        {hero.keepsake && <AnniversaryKeepsake keepsake={hero.keepsake} />}
+        {hero.keepsake && !scene && <AnniversaryKeepsake keepsake={hero.keepsake} />}
         {hero.moon && <WelcomeMoon moon={hero.moon} />}
       </div>
     </section>

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { celebrationYear } from './Fireworks.jsx';
 
 // =====================================================
@@ -8,6 +8,7 @@ import { celebrationYear } from './Fireworks.jsx';
 // Champagne bunting with gilded sequins across the top, soft golden glows, twinkling
 // sparkles and a slow drift of gold glitter. Decorative layers are aria-hidden and
 // animations stop with "reduce motion".
+// Occasion cards inside it tilt in 3D under the mouse (styles: ltf-newyear.css, section 12).
 // =====================================================
 
 const SEQUINS = [6, 14, 22, 30, 38, 46, 54, 62, 70, 78, 86, 94];
@@ -38,6 +39,24 @@ export function NewYearBackdrop({ children, className = '', as: Tag = 'section' 
     for (let x = 0.5; x <= 100; x += 0.5) d += ` L${x},${x % 20 === 0 ? 8 : swagY(x)}`;
     return d;
   }, []);
+
+  // the occasion card under the mouse, and where on it the mouse is: 0 … 1 across and down
+  const tilted = useRef(null);
+  const settle = () => {
+    tilted.current?.classList.remove('is-tilted');
+    tilted.current = null;
+  };
+  const tilt = (e) => {
+    const card = e.pointerType === 'mouse' ? e.target.closest('.cc-card.is-ny') : null;
+    if (card !== tilted.current) settle();
+    if (!card) return;
+    const area = card.getBoundingClientRect();
+    const box = card.querySelector('.cc-box').offsetHeight;
+    card.style.setProperty('--cc-x', ((e.clientX - area.left) / area.width).toFixed(3));
+    card.style.setProperty('--cc-y', Math.min(1, Math.max(0, (e.clientY - area.top) / box)).toFixed(3));
+    card.classList.add('is-tilted');
+    tilted.current = card;
+  };
 
   return (
     <Tag className={`ltf nyb-section ${className}`}>
@@ -94,7 +113,7 @@ export function NewYearBackdrop({ children, className = '', as: Tag = 'section' 
       </div>
 
       <div className="nyb-goldline" aria-hidden="true" />
-      <div className="xbg-content nyb-content">{children}</div>
+      <div className="xbg-content nyb-content" onPointerMove={tilt} onPointerLeave={settle}>{children}</div>
     </Tag>
   );
 }

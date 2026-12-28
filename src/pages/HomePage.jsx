@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, Gift, Phone, Sparkles } from 'lucide-react';
 import { getHomeProducts } from '../api/bigcommerce.js';
@@ -34,6 +34,10 @@ import { MEDIA } from '../data/media.js';
 import { BUSINESS_INFO } from '../data/site.js';
 import { HomeThemeProvider, useHomeTheme } from '../theme/HomeThemeProvider.jsx';
 import { useAsync } from '../utils/useAsync.js';
+
+// New Year 3D sections: downloaded only while the New Year theme is active
+const FirstMinute = lazy(() => import('../components/home/newyear/FirstMinute.jsx'));
+const WishForTheYear = lazy(() => import('../components/home/newyear/WishForTheYear.jsx'));
 
 const WEDDINGS_ENABLED = isOccasionRedesignEnabled('wedding');
 const THANK_YOU_CARD = { id: 'thank-you', name: 'Thank You', image: MEDIA.orchids.src, to: '/thank-you' };
@@ -569,6 +573,13 @@ function HomePageContent() {
       {/* New Year only: a rare balloon drifting through the page once the hero is out of view */}
       {isNewYearTheme && <AmbientBalloons />}
 
+      {/* New Year only: midnight as a 3D story that runs with the scrolling */}
+      {isNewYearTheme && (
+        <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
+          <FirstMinute />
+        </Suspense>
+      )}
+
       {/* CHRISTMAS SANTA FLOWER WORKSHOP · NEW YEAR: THE MIDNIGHT BLOOM ATELIER (same position) */}
       {isChristmasTheme && <ChristmasWorkshop />}
       {isNewYearTheme && <NewYearStudio />}
@@ -657,6 +668,13 @@ function HomePageContent() {
         />
       ) : (
         <ShopAllFlowersSection />
+      )}
+
+      {/* New Year only: choose a wish, and the year blooms in its colour */}
+      {isNewYearTheme && (
+        <Suspense fallback={<div style={{ minHeight: '80vh' }} />}>
+          <WishForTheYear />
+        </Suspense>
       )}
 
       {/* 4. BEST SELLERS & COLLECTION FILTERS */}

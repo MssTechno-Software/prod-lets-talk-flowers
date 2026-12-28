@@ -1,0 +1,89 @@
+/* "The First Minute" (FirstMinute.jsx), New Year homepage only. Loaded with that component.
+   The section is tall; its stage stays in view under the site header while the visitor scrolls. */
+
+.nym { --nym-top: 0px; position: relative; height: 520vh; height: 520svh; background: #f1e6d2; }
+.nym-stage { --nym-ink: #3d2a12; --nym-soft: #6a5537; --nym-gold: #95681c; position: sticky; top: var(--nym-top); height: calc(100vh - var(--nym-top)); height: calc(100svh - var(--nym-top)); overflow: hidden; isolation: isolate; color: var(--nym-ink); }
+
+/* ---------------- beyond the wall: Toronto (public/newyear); the wall itself is part of the 3D scene ---------------- */
+.nym-sky, .nym-sky > div { position: absolute; inset: 0; }
+.nym-sky { z-index: 0; }
+.nym-sky > div { transform-origin: 50% 100%; }
+.nym-sky > div::before { content: ''; position: absolute; inset: 0 -22%; background: #fbdccb url('/newyear/toronto.webp') 50% 100% / cover no-repeat; }
+/* the colour of the wall until the scene has been drawn */
+.nym-sky::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 80% 90% at 66% 40%, #f7efdf, #e9dcc5); transition: opacity 300ms ease 600ms; }
+.nym-sky:has(+ .is-on)::after { opacity: 0; }
+
+.nym-scene { position: absolute; inset: 0; z-index: 1; opacity: 0; transition: opacity 900ms ease; touch-action: pan-y; }
+.nym-scene.is-on { opacity: 1; }
+.nym-scene canvas { display: block; width: 100%; height: 100%; }
+
+/* ---------------- words ---------------- */
+.nym-time { position: absolute; left: max(5.5vw, 76px, calc(50vw - 628px)); bottom: 8%; z-index: 2; margin: 0; font-family: var(--ltf-font-serif); font-size: clamp(30px, 3.4vw, 50px); font-weight: 600; line-height: 1; letter-spacing: 0.02em; font-variant-numeric: lining-nums tabular-nums; }
+.nym-time span { background: linear-gradient(100deg, #8f6219 0%, #cb9a3e 45%, #8f6219 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.nym-words { position: absolute; left: max(5.5vw, 76px, calc(50vw - 628px)); top: 46%; z-index: 3; width: min(31vw, 440px); transform: translateY(-50%); }
+.nym-words:not(.is-0) { opacity: 0; }
+.nym-kicker { margin: 0 0 14px; font-size: 12px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--nym-gold); }
+.nym-title { margin: 0; font-family: var(--ltf-font-serif); font-size: clamp(36px, 4.3vw, 66px); font-weight: 600; line-height: 1.02; letter-spacing: -0.01em; text-wrap: balance; }
+.nym-text { margin: 18px 0 0; max-width: 40ch; font-size: clamp(15px, 1.15vw, 17px); line-height: 1.65; color: var(--nym-soft); text-wrap: pretty; }
+.nym-hint { display: inline-flex; align-items: center; gap: 8px; margin: 26px 0 0; font-size: 13px; font-weight: 600; color: var(--nym-gold); }
+.nym-hint svg { animation: nymNudge 1.8s ease-in-out infinite; }
+@keyframes nymNudge { 0%, 100% { translate: 0 -2px; } 50% { translate: 0 4px; } }
+.nym-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0 0; }
+.nym-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 24px; border-radius: 999px; font-size: 15px; font-weight: 700; color: #fffdf5; background: linear-gradient(135deg, #a87d2a, #74561a); box-shadow: 0 12px 28px rgba(120, 84, 22, 0.28); transition: transform 220ms ease, box-shadow 220ms ease; }
+.nym-btn:hover { transform: translateY(-2px); box-shadow: 0 16px 34px rgba(120, 84, 22, 0.34); }
+.nym-btn.is-ghost { color: #6b4a12; background: rgba(255, 252, 244, 0.86); box-shadow: inset 0 0 0 1px rgba(168, 125, 42, 0.5); }
+.nym :is(a, button):focus-visible { outline: 2px solid #74561a; outline-offset: 3px; }
+
+/* ---------------- controls ---------------- */
+.nym-controls { position: absolute; right: 24px; bottom: 20px; z-index: 6; display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 251, 241, 0.9); box-shadow: 0 6px 20px rgba(110, 78, 24, 0.14); }
+.nym-steps { display: flex; }
+.nym-controls button { display: inline-grid; place-items: center; min-width: 36px; height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: none; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: #6b5227; cursor: pointer; transition: background-color 200ms ease, color 200ms ease; }
+.nym-controls button:hover { background: rgba(201, 160, 74, 0.2); }
+.nym-steps button[aria-current] { color: #fffdf5; background: #8f6a20; }
+.nym-controls .nym-toggle { padding: 0; }
+
+/* ---------------- phones and upright screens: the scene above, the words below ---------------- */
+@media (max-aspect-ratio: 11/10) {
+  .nym { height: 460vh; height: 460svh; }
+  .nym-words, .nym-words.is-0 { inset: 66% 22px auto; width: auto; transform: none; text-align: center; }
+  .nym-kicker { margin-bottom: 8px; font-size: 11px; }
+  .nym-title { font-size: clamp(30px, 8.4vw, 54px); }
+  .nym-text { margin: 10px auto 0; font-size: 15px; line-height: 1.5; }
+  .nym-hint { margin-top: 12px; }
+  .nym-actions { justify-content: center; gap: 8px; margin-top: 14px; }
+  .nym-btn { min-height: 44px; padding: 0 18px; font-size: 14px; }
+  .nym-time { left: 50%; top: 14px; bottom: auto; font-size: 26px; translate: -50%; }
+  .nym-controls { right: auto; left: 50%; bottom: 10px; translate: -50%; }
+  /* the last words stand on soft light, in front of the city */
+  .nym-words.is-3 { top: 59%; }
+  .nym-words.is-3::before { content: ''; position: absolute; inset: -46px -22px -400px; z-index: -1; background: linear-gradient(180deg, rgba(255, 246, 232, 0), rgba(255, 246, 232, 0.9) 60px); }
+}
+@media (max-width: 479px) {
+  .nym-actions { flex-wrap: nowrap; }
+  .nym-btn { gap: 4px; padding: 0 14px; font-size: 13px; white-space: nowrap; }
+}
+/* ---------------- a phone on its side ---------------- */
+@media (max-height: 520px) and (min-aspect-ratio: 11/10) {
+  .nym-time { display: none; }
+  .nym-words { top: 44%; width: 38vw; }
+  .nym-kicker { margin-bottom: 6px; font-size: 10px; }
+  .nym-title { font-size: 28px; }
+  .nym-text { margin-top: 8px; font-size: 13.5px; line-height: 1.45; }
+  .nym-hint, .nym-actions { margin-top: 10px; }
+  .nym-btn { min-height: 40px; padding: 0 16px; font-size: 13px; }
+  .nym-controls { bottom: 10px; }
+}
+
+/* ---------------- one still picture (reduced motion, saving data) and no WebGL ---------------- */
+.nym.is-still { height: auto; background: linear-gradient(180deg, #fbecd0, #fffaf0 60%, #fcf8ef); }
+.is-still .nym-stage { position: static; height: auto; padding: 0 0 64px; overflow: visible; }
+.is-bare .nym-stage { padding-top: 32px; }
+.is-still .nym-sky { display: none; }
+.is-still .nym-scene { position: relative; inset: auto; height: min(84vw, 620px); }
+.is-still .nym-words, .is-still .nym-words.is-0 { position: static; width: auto; max-width: 640px; margin: 40px auto 0; padding: 0 20px; opacity: 1; transform: none; text-align: center; }
+.is-still .nym-text { margin-inline: auto; }
+.is-still .nym-actions { justify-content: center; }
+@media (prefers-reduced-motion: reduce) {
+  .nym-hint svg { animation: none; }
+  .nym-btn { transition: none; }
+}

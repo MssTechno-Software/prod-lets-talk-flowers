@@ -1,0 +1,99 @@
+/* "A Wish for the Year" (WishForTheYear.jsx), New Year homepage only. Loaded with that component.
+   Layers: the room 0, the table 0, its reflection 1, the roses 2, words and card 3. */
+
+.wfy { --wfy-x: 0; --wfy-y: 0; --wfy-tone: #f6e2b4; --wfy-deep: #8a5f1a; position: relative; isolation: isolate; overflow: hidden; background: #fbf4e6; color: #3d2a12; }
+.wfy.is-love { --wfy-tone: #f5cfcb; --wfy-deep: #9a2334; }
+.wfy.is-peace { --wfy-tone: #e6e6e6; --wfy-deep: #5d6166; }
+.wfy.is-new { --wfy-tone: #f9d9d6; --wfy-deep: #a24c61; }
+
+/* ---------------- the room: a bright wall with daylight from a window, and a polished table ---------------- */
+.wfy-room { position: absolute; inset: 0; z-index: 0; background: linear-gradient(180deg, #fffaf0, #f8eedc 70%); }
+.wfy-room::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 46% 62% at 72% 40%, var(--wfy-tone), transparent 72%); transition: opacity 900ms ease; opacity: 0.85; }
+.wfy-room::after { content: ''; position: absolute; left: 52%; top: -14%; width: 40%; height: 74%; opacity: 0.5; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.95) 0 28%, transparent 28% 33.4%); -webkit-mask-image: repeating-linear-gradient(180deg, #000 0 30%, transparent 30% 34%); mask-image: repeating-linear-gradient(180deg, #000 0 30%, transparent 30% 34%); transform: skew(-16deg, 6deg); filter: blur(9px); }
+.wfy-table { position: absolute; left: -100vw; right: -100vw; top: calc(100% - 22px); z-index: 0; height: 1400px; background: linear-gradient(180deg, #fdf5e6 0, #f6e9d3 3px, #f3e2c8 60px, #fbf1df 420px); box-shadow: 0 -12px 30px rgba(160, 118, 60, 0.12); }
+.wfy-mirror { position: absolute; left: 0; z-index: 1; width: 100%; height: 110px; opacity: 0.34; filter: blur(1.6px); -webkit-mask-image: linear-gradient(#000, transparent 92%); mask-image: linear-gradient(#000, transparent 92%); pointer-events: none; }
+.wfy-roses { position: absolute; inset: 0; z-index: 2; display: block; width: 100%; height: 100%; pointer-events: none; }
+
+.wfy-wrap { display: grid; grid-template-columns: minmax(0, 5.6fr) minmax(0, 6.4fr); gap: clamp(28px, 3.6vw, 64px); align-items: center; padding-top: clamp(56px, 6vw, 88px); padding-bottom: clamp(56px, 6vw, 84px); }
+
+/* ---------------- words and choices ---------------- */
+.wfy-copy { position: relative; z-index: 3; }
+.wfy-kicker { margin: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #8a6a2d; }
+.wfy-title { margin: 0; font-family: var(--ltf-font-serif); font-size: clamp(36px, 4.3vw, 62px); font-weight: 600; line-height: 1.02; letter-spacing: -0.01em; font-variant-numeric: lining-nums; }
+.wfy-text { max-width: 44ch; margin: 16px 0 0; font-size: clamp(15px, 1.15vw, 17px); line-height: 1.65; color: #6a5537; text-wrap: pretty; }
+.wfy-wishes { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; margin: 26px 0 0; padding: 0; border: 0; }
+.wfy-wish { position: relative; display: inline-flex; align-items: center; gap: 7px; min-height: 52px; padding: 3px 16px 3px 4px; border-radius: 999px; font-size: 15px; font-weight: 600; color: #4c3a1f; background: rgba(255, 255, 255, 0.82); box-shadow: inset 0 0 0 1px rgba(168, 125, 42, 0.32); cursor: pointer; transition: box-shadow 220ms ease, transform 220ms ease; }
+.wfy-wish:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px #b98b38, 0 8px 18px rgba(120, 84, 22, 0.14); }
+.wfy-wish input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.wfy-wish:has(input:checked) { box-shadow: inset 0 0 0 2px #a87d2a, 0 8px 20px rgba(120, 84, 22, 0.18); }
+.wfy-wish:has(input:focus-visible) { outline: 2px solid #74561a; outline-offset: 3px; }
+/* one rose, cut out of the picture of a 0; its neighbours fade away */
+.wfy-rose { flex: none; width: 46px; height: 46px; filter: drop-shadow(0 2px 2px rgba(92, 52, 26, 0.3)); transition: rotate 700ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+.wfy-rose::before { content: ''; display: block; width: 100%; height: 100%; background: 58.48% 94.30% / 569.6% auto no-repeat; -webkit-mask-image: radial-gradient(closest-side, #000 86%, transparent 95%); mask-image: radial-gradient(closest-side, #000 86%, transparent 95%); }
+.is-near .is-gold > .wfy-rose::before { background-image: url('/anniversary/gold-0.webp'); }
+.is-near .is-red > .wfy-rose::before { background-image: url('/anniversary/red-0.webp'); }
+.is-near .is-silver > .wfy-rose::before { background-image: url('/anniversary/silver-0.webp'); }
+.is-near .is-blush > .wfy-rose::before { background-image: url('/anniversary/blush-0.webp'); }
+.wfy-wish:hover .wfy-rose, .wfy-wish:has(input:checked) .wfy-rose { rotate: 60deg; }
+
+.wfy-name { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 20px; font-size: 15px; color: #6a5537; }
+.ltf .wfy-name input { flex: 1; min-width: 0; max-width: 250px; height: 46px; padding: 0 2px; border: 0; border-bottom: 1px solid rgba(138, 95, 26, 0.55); border-radius: 0; font-family: var(--ltf-font-serif); font-size: 21px; font-style: italic; color: #3d2a12; background: none; }
+.wfy-name input::placeholder { color: #8d7650; opacity: 1; }
+.ltf .wfy-name input:focus { border-bottom-color: #74561a; outline: none; box-shadow: 0 1px 0 #74561a; }
+.wfy-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0 0; }
+.wfy-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; font-size: 15px; font-weight: 700; color: #fffdf5; background: linear-gradient(135deg, #a87d2a, #74561a); box-shadow: 0 12px 28px rgba(120, 84, 22, 0.26); cursor: pointer; transition: transform 220ms ease, box-shadow 220ms ease; }
+.wfy-btn:hover { transform: translateY(-2px); box-shadow: 0 16px 34px rgba(120, 84, 22, 0.34); }
+.wfy-btn.is-ghost { color: #6b4a12; background: rgba(255, 252, 244, 0.86); box-shadow: inset 0 0 0 1px rgba(168, 125, 42, 0.5); }
+.wfy-btn:focus-visible { outline: 2px solid #74561a; outline-offset: 3px; }
+.wfy-said { min-height: 20px; margin: 10px 0 0; font-size: 13px; font-weight: 600; color: #8a6a2d; }
+
+/* ---------------- the year, and the card in front of it ---------------- */
+.wfy-spot { position: relative; height: clamp(180px, 20.5vw, 300px); }
+.wfy-stand { position: relative; z-index: 3; width: min(100%, 430px); margin: 34px auto 0; perspective: 1100px; }
+.wfy-stand::before { content: ''; position: absolute; inset: auto -3% -16px; height: 34px; border-radius: 50%; background: radial-gradient(closest-side, rgba(92, 52, 26, 0.42), transparent); }
+/* the golden foot that holds the card */
+.wfy-stand::after { content: ''; position: absolute; left: 50%; bottom: -9px; width: 148px; height: 16px; border-radius: 8px; translate: -50%; background: linear-gradient(180deg, #fff3c9 0, #e3b95e 22%, #a87420 62%, #6d470f 90%, #c99a45 100%); box-shadow: 0 6px 8px rgba(92, 52, 26, 0.3); }
+.wfy-card { position: relative; height: 218px; transform-origin: 50% 100%; transform-style: preserve-3d; transform: rotateX(calc(7deg + var(--wfy-y) * -9deg)) rotateY(calc(var(--wfy-turn) + var(--wfy-x) * 20deg)); transition: transform 1100ms cubic-bezier(0.3, 0.9, 0.25, 1); }
+.wfy-side { --wfy-foil: #a87420, #f8e3a4 30%, #b98330 48%, #fff2c6 62%, #9a6a1c 82%, #e8c676; position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 24px 34px 24px 116px; border-radius: 5px; color: #40301b; background: linear-gradient(115deg, #fffefa, #fbf3e3 58%, #f4e7cf); box-shadow: 0 1px 0 #fff inset, 0 0 0 1px rgba(150, 110, 50, 0.16), 0 18px 34px rgba(110, 72, 28, 0.24); backface-visibility: hidden; }
+.wfy-side.is-back { transform: rotateY(180deg); }
+/* a frame of real foil: its light moves with the pointer */
+.wfy-side::before { content: ''; position: absolute; inset: 11px; padding: 2.5px; border-radius: 3px; background: linear-gradient(115deg, var(--wfy-foil)) calc(50% + var(--wfy-x) * 90%) 50% / 260% 100%; -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
+/* the grain of cotton paper */
+.wfy-side::after { content: ''; position: absolute; inset: 0; border-radius: 5px; opacity: 0.5; background: repeating-linear-gradient(28deg, rgba(150, 118, 70, 0.05) 0 1px, transparent 1px 3px), repeating-linear-gradient(118deg, rgba(255, 255, 255, 0.35) 0 1px, transparent 1px 4px); pointer-events: none; }
+.wfy-side .wfy-rose { position: absolute; left: 24px; top: 50%; z-index: 1; width: 90px; height: 90px; margin-top: -45px; filter: drop-shadow(3px 8px 6px rgba(92, 52, 26, 0.36)); rotate: calc(var(--wfy-x) * 14deg); }
+.wfy-side p { margin: 0; }
+.wfy-happy { font-family: 'Great Vibes', var(--ltf-font-serif), cursive; font-size: 33px; line-height: 1.15; background: linear-gradient(115deg, #8a5f1a, #c9973a 34%, #8f6219 52%, #d3a54c 66%, #85591a) calc(50% + var(--wfy-x) * 90%) 50% / 240% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.wfy-line { margin-top: 6px !important; font-family: var(--ltf-font-serif); font-size: 20px; font-style: italic; font-weight: 500; line-height: 1.24; overflow-wrap: anywhere; text-wrap: pretty; }
+.wfy-with { margin-top: 9px !important; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; font-variant-numeric: lining-nums; color: var(--wfy-deep); }
+
+@media (max-width: 899px) {
+  .wfy-wrap { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .wfy-copy { display: contents; }
+  .wfy-copy > * { position: relative; z-index: 3; }
+  /* first the heading, then the year and its card, then the choices */
+  .wfy-kicker, .wfy-title, .wfy-text { order: -1; text-align: center; margin-inline: auto; }
+  .wfy-text { max-width: 36ch; }
+  .wfy-spot { height: clamp(116px, min(34vw, 48vh), 270px); margin-top: 28px; }
+  .wfy-stand { margin-top: 26px; }
+  .wfy-wishes { order: 1; justify-content: center; margin-top: 44px; }
+  .wfy-name { order: 2; justify-content: center; }
+  .ltf .wfy-name input { flex: 0 1 200px; }
+  .wfy-actions { order: 3; justify-content: center; }
+  .wfy-said { order: 4; text-align: center; }
+  .wfy-room::before { background: radial-gradient(ellipse 90% 34% at 50% 34%, var(--wfy-tone), transparent 72%); }
+  .wfy-room::after { left: 24%; width: 74%; height: 46%; }
+}
+@media (max-width: 479px) {
+  .wfy-wishes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .wfy-wish { padding-right: 8px; font-size: 14px; line-height: 1.2; }
+  .wfy-card { height: 204px; }
+  .wfy-side { padding: 20px 22px 20px 98px; }
+  .wfy-side .wfy-rose { left: 22px; width: 72px; height: 72px; margin-top: -36px; }
+  .wfy-happy { font-size: 28px; }
+  .wfy-line { font-size: 18px; }
+  .wfy-btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wfy-card { transform: rotateY(var(--wfy-turn)); transition: none; }
+  .wfy :is(.wfy-rose, .wfy-wish, .wfy-btn), .wfy-room::before { transition: none; }
+}
