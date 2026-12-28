@@ -14,7 +14,7 @@ import {
 
 import { PageTitle } from '../components/Common.jsx';
 import { Seo } from '../seo/Seo.jsx';
-import { DELIVERY_H1, staticPageMeta } from '../seo/core.js';
+import { STATIC_PAGES, DELIVERY_H1, staticPageMeta } from '../seo/core.js';
 import { SafeImage } from '../components/common/SafeImage.jsx';
 import {
   Breadcrumbs,
@@ -291,7 +291,7 @@ export function ContactPage() {
 export function DeliveryPage() {
   return (
     <div className="ltf pg-wrap is-narrow animate-fade-up">
-      <PageTitle title="Delivery Areas" />
+      <PageTitle title={STATIC_PAGES['/delivery-areas'].title} />
       <Seo meta={staticPageMeta('/delivery-areas')} />
       {/* The page's single h1 for search engines and screen readers (visually hidden; the visible heading is an h2). */}
       <h1 className="ltf-sr-only">{DELIVERY_H1}</h1>

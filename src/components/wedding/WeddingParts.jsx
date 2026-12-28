@@ -32,8 +32,10 @@ export function WeddingVisual({ item, loading = 'lazy', className = '' }) {
 
 /** Large link cards to the wedding experiences (landing page, and the foot of each page). */
 export function ExperienceCards({ experiences, compact = false }) {
+  // As many columns as there are cards: pages can be switched off one by one.
+  const columns = { '--cards': Math.min(experiences.length, compact ? 3 : 4), '--pair': Math.min(experiences.length, 2) };
   return (
-    <div className={`wed-cards${compact ? ' is-compact' : ''}${experiences.length === 2 ? ' is-pair' : ''}`}>
+    <div className={`wed-cards${compact ? ' is-compact' : ''}${experiences.length === 2 ? ' is-pair' : ''}`} style={columns}>
       {experiences.map((x, i) => (
         <Reveal key={x.key} delay={i * 140}>
           <Link to={`/weddings/${x.key}`} className={`wed-card wed--${x.key}`}>

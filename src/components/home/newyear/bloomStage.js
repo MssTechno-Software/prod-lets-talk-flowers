@@ -1,6 +1,6 @@
 // =====================================================
-// BLOOM STAGE — a small WebGL renderer for the 3D scenes of the New Year homepage
-// (HeroScene, FirstMinute). No library: only what these scenes need.
+// BLOOM STAGE — a small WebGL renderer for the 3D scenes of the New Year homepage (HeroScene, FirstMinute)
+// and of the Corporate page (occasion/TowerScene, FloorsStory, RoseBox). No library: only what they need.
 //
 //  solid()   polished gold, foil, porcelain, glass, champagne and a panelled wall, lit by a bright room
 //            with tall windows that is calculated in the shader (no picture to download)
@@ -126,9 +126,26 @@ in vec3 at, normal;
 in vec2 spot;
 uniform vec3 base;
 uniform float metal, rough, alpha, iris;
-uniform int look; // 0 plain · 1 with a picture · 2 glass · 3 the wall · 4 champagne · 5 only the shadow that falls here
+uniform int look; // 0 plain · 1 with a picture · 2 glass · 3 the wall · 4 champagne · 5 only the shadow that falls here · 6 windows · 7 wood · 8 marble
 uniform sampler2D picture;
 out vec4 ink;
+
+#ifdef OFFICE
+uniform vec4 grid; // windows, planks or slabs: how wide and high one is, the frame between them, and the share of lit windows
+uniform vec4 fade; // melts into the light around: the middle (x, z), where that begins and where it ends (0: nowhere)
+float chance(vec2 p) { return fract(sin(dot(floor(p), vec2(127.1, 311.7))) * 43758.5453); }
+float cloud(vec2 p) {
+  vec2 f = fract(p);
+  f *= f * (3. - 2. * f);
+  return mix(mix(chance(p), chance(p + vec2(1., 0.)), f.x), mix(chance(p + vec2(0., 1.)), chance(p + 1.), f.x), f.y);
+}
+/** 1 inside a cell of the grid, 0 on the frame between two; a soft middle tone where cells are too small to see. */
+float cell(vec2 q, vec2 frame) {
+  vec2 f = fract(q), w = fwidth(q) * .8 + 1e-4;
+  vec2 e = smoothstep(frame - w, frame + w, f) * (1. - smoothstep(1. - frame - w, 1. - frame + w, f));
+  return mix((1. - 2. * frame.x) * (1. - 2. * frame.y), e.x * e.y, clamp(1.5 - max(w.x, w.y) * 2.2, 0., 1.));
+}
+#endif
 
 #ifdef SPECIAL
 // A classic panelled wall: how its surface tilts at this point (xy), and how deep the groove is (z).
@@ -202,10 +219,38 @@ void main() {
     b = texture(picture, spot).rgb;
     b *= b;
   }
+  float a = alpha;
+#ifdef OFFICE
+  vec3 pane = vec3(0.);
+  float glass = 0.;
+  if (look == 6 && abs(n.y) < .5) {
+    vec2 q = spot / grid.xy;
+    glass = cell(q, grid.zz / grid.xy);
+    float own = chance(q);
+    pane = base * vec3(.6, .6, .58) + step(own, grid.w) * vec3(.24, .16, .07);
+    if (iris < 1.) pane = mix(room(normalize(r + (own - .5) * .1), .05) * vec3(.34, .4, .41) + vec3(.07, .1, .11) + step(own, grid.w) * vec3(.62, .4, .17), pane, iris); // a model's windows are only hinted at
+  } else if (look == 7) {
+    float board = chance(spot / grid.xy);
+    vec2 g = spot + board * 7.;
+    float grain = cloud(g * vec2(1.6, 30.)) * .55 + cloud(g * vec2(5., 110.)) * .45;
+    grain += .35 * sin(g.y * 46. + cloud(g * vec2(1.1, 4.)) * 11.);
+    b *= (.8 + .24 * grain) * (.9 + .2 * board) * mix(.55, 1., cell(spot / grid.xy, grid.zz / grid.xy));
+  } else if (look == 8) {
+    vec2 g = spot * .8 + floor(spot / grid.xy) * 3.1;
+    float v = cloud(g * 1.7) + .5 * cloud(g * 3.9) + .25 * cloud(g * 9.);
+    b *= 1. - .17 * pow(1. - abs(sin((g.x + g.y * .6) * 1.5 + v * 3.6)), 9.) - .05 * v;
+    b *= mix(.8, 1., cell(spot / grid.xy, grid.zz / grid.xy));
+  }
+  if (fade.w > 0.) a *= 1. - smoothstep(fade.z, fade.w, length(at.xz - fade.xy));
+  if (a < .003) discard;
+#endif
   vec3 f = mix(vec3(.045), b, metal);
   f += (1. - f) * pow(1. - facing, 5.) * (1. - rough) * .8;
   vec3 c = b * (1. - metal) * daylight(n, sun) + room(r, rough) * f * (.62 + .38 * sun);
-  ink = vec4(tone(c) * alpha, alpha);
+#ifdef OFFICE
+  c = mix(c, pane, glass);
+#endif
+  ink = vec4(tone(c) * a, a);
 }`,
 ];
 
@@ -449,8 +494,8 @@ const NOTHING = `${HEAD}
 void main() {}`;
 /** What a program needs to throw a shadow: only where things are. */
 const casting = ([vertex]) => [vertex.replace(HEAD, `${HEAD}#define CAST\n`), NOTHING];
-/** Glass, the wall and champagne are a program of their own: the balloons need not wait for them. */
-const special = ([vertex, fragment]) => [vertex, fragment.replace(HEAD, `${HEAD}#define SPECIAL\n`)];
+/** Materials with a program of their own, prepared only for the scenes that need them: [its place in the list, its name] */
+const EXTRA = { special: [6, 'SPECIAL'], office: [7, 'OFFICE'] }; // glass, the wall and champagne · windows, wood, marble and mist
 const MAP = 1024; // the size of the shadow picture
 
 export const GOLD = { base: [1, 0.7, 0.3], metal: 1, rough: 0.09 };
@@ -463,7 +508,7 @@ let line = Promise.resolve();
 /** Makes scenes one after the other, with a pause between them so what is already playing keeps running smoothly. */
 export function inTurn(make) {
   const mine = line.then(make);
-  line = mine.then(() => later(1200), () => {});
+  line = mine.then((made) => (made ? later(1200) : null), () => {}); // no pause after a scene nobody waits for any more
   return mine;
 }
 
@@ -507,13 +552,26 @@ class Desk {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     this.programs = [];
-    this.prepare();
+    this.extra = {};
+    this.ready = this.finish(this.begin([SOLID, PETALS, FOIL, DOTS, casting(SOLID), casting(PETALS)])).then((made) => {
+      made.forEach((program, i) => {
+        this.programs[i] = program;
+      });
+    });
   }
 
-  /** `ready` resolves when the first six programs can be used, `complete` when all can. */
-  prepare() {
+  /** Resolves when the materials of EXTRA called `kind` can be used. */
+  need(kind) {
+    const [place, name] = EXTRA[kind];
+    this.extra[kind] ??= this.finish(this.begin([[SOLID[0], SOLID[1].replace(HEAD, `${HEAD}#define ${name}\n`)]])).then(([program]) => {
+      this.programs[place] = program;
+    });
+    return this.extra[kind];
+  }
+
+  begin(sources) {
     const { gl } = this;
-    const started = [SOLID, PETALS, FOIL, DOTS, casting(SOLID), casting(PETALS), special(SOLID)].map(([vertex, fragment]) => {
+    return sources.map(([vertex, fragment]) => {
       const id = gl.createProgram();
       for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
         const shader = gl.createShader(type);
@@ -525,13 +583,11 @@ class Desk {
       gl.linkProgram(id);
       return id;
     });
-    this.ready = this.finish(started.slice(0, 6));
-    this.complete = this.ready.then(() => this.finish(started.slice(6)));
-    this.complete.catch(() => {}); // reported by the scenes that wait for it
   }
 
   async finish(started) {
     const { gl } = this;
+    const made = [];
     const parallel = gl.getExtension('KHR_parallel_shader_compile');
     if (parallel) while (!this.lost && started.some((id) => !gl.getProgramParameter(id, parallel.COMPLETION_STATUS_KHR))) await later(20);
     for (const id of started) {
@@ -541,9 +597,10 @@ class Desk {
         const name = gl.getActiveUniform(id, i).name.replace('[0]', '');
         at[name] = gl.getUniformLocation(id, name);
       }
-      this.programs.push({ id, at });
+      made.push({ id, at });
       if (parallel) await breath();
     }
+    return made;
   }
 
   buffer(data, faces = false) {
@@ -602,21 +659,23 @@ class Desk {
 
 /** One scene: its own canvas on the page and the things it draws. */
 export class Stage {
-  /** Resolves when the scene can be drawn; `special`: with glass, the wall or champagne in it. Rejects when the browser has no WebGL 2, so the page can show its still version. */
-  static async open(host, options = {}) {
+  /** Resolves when the scene can be drawn; `needs`: names from EXTRA. Rejects when the browser has no WebGL 2, so the page can show its still version. */
+  static async open(host, { needs = [], ...options } = {}) {
     desk ??= new Desk();
     const own = desk;
-    await (options.special ? own.complete : own.ready);
+    await Promise.all([own.ready, ...needs.map((kind) => own.need(kind))]);
     return new Stage(own, host, options);
   }
 
-  constructor(own, host, { sharpest = 1.5 } = {}) {
+  /** `sharpest`: pixels of the picture for one of the page, `most`: millions of them in the whole picture */
+  constructor(own, host, { sharpest = 1.5, most = Infinity } = {}) {
     this.desk = own;
     this.gl = own.gl;
     this.canvas = document.createElement('canvas');
     this.pen = this.canvas.getContext('2d');
     this.host = host;
     this.sharpest = sharpest;
+    this.most = most * 1e6;
     this.quality = 1; // goes down on slow devices, see pace()
     this.slow = 0;
     this.kept = []; // what has to be thrown away in the end
@@ -666,7 +725,9 @@ export class Stage {
   bunch(plan, across = 6, along = 6) {
     const sheet = this.desk.sheet(across, along);
     const parts = [[1, 4, 0], [2, 4, 4], [3, 4, 8], [4, 2, 12]];
-    return { vao: this.layout([[sheet.points, 2, [[0, 2, 0]]], [this.buffer(plan), 14, parts, true]], sheet.faces), faces: sheet.count, count: plan.length / 14 };
+    const plans = this.buffer(plan);
+    const laid = (one) => ({ vao: this.layout([[one.points, 2, [[0, 2, 0]]], [plans, 14, parts, true]], one.faces), faces: one.count });
+    return { ...laid(sheet), count: plan.length / 14, dark: laid(this.desk.sheet(2, 3)) }; // `dark`: simpler petals, for the shadows
   }
 
   loose(plan) {
@@ -679,10 +740,10 @@ export class Stage {
     };
   }
 
-  picture(source) {
+  picture(source, again = null) {
     const { gl } = this;
-    const id = gl.createTexture();
-    this.kept.push(() => gl.deleteTexture(id));
+    const id = again ?? gl.createTexture(); // `again`: a picture made before, drawn anew
+    if (!again) this.kept.push(() => gl.deleteTexture(id));
     gl.bindTexture(gl.TEXTURE_2D, id);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
     gl.generateMipmap(gl.TEXTURE_2D);
@@ -697,14 +758,14 @@ export class Stage {
   measure() {
     this.width = Math.max(1, this.host.clientWidth);
     this.height = Math.max(1, this.host.clientHeight);
-    const ratio = Math.min(window.devicePixelRatio || 1, this.sharpest) * this.quality;
+    const ratio = Math.min(window.devicePixelRatio || 1, this.sharpest, Math.sqrt(this.most / (this.width * this.height))) * this.quality;
     this.canvas.width = Math.round(this.width * ratio);
     this.canvas.height = Math.round(this.height * ratio);
   }
 
   /** Keeps the movement smooth: draws fewer pixels when frames keep coming late. */
   pace(milliseconds) {
-    this.slow = milliseconds > 30 ? this.slow + 1 : Math.max(0, this.slow - 1);
+    this.slow = milliseconds > 30 ? this.slow + Math.min(4, milliseconds / 30) : Math.max(0, this.slow - 1);
     if (this.slow < 40 || this.quality < 0.7) return;
     this.quality *= 0.85;
     this.slow = 0;
@@ -773,7 +834,7 @@ export class Stage {
 
   use(index) {
     const { gl } = this;
-    const program = this.desk.programs[this.casting ? (index % 6) + 4 : index];
+    const program = this.desk.programs[this.casting ? (index === 1 ? 5 : 4) : index];
     if (this.now !== program) {
       this.now = program;
       gl.useProgram(program.id);
@@ -791,11 +852,14 @@ export class Stage {
     return program.at;
   }
 
-  /** `look`: 'glass', 'wall', 'wine' or 'shadow' for the special materials; `soft`: how blurred shadows on it are. */
-  solid(mesh, model, { base = [1, 1, 1], metal = 0, rough = 0.3, alpha = 1, picture = null, iris = 0, look = '', soft = 0.0035 } = {}) {
+  /**
+   * `look`: 'glass', 'wall', 'wine' or 'shadow', or with `office` 'windows', 'wood', 'marble' or ''; `soft`: how blurred
+   * shadows on it are; `grid` and `fade`: see the shader.
+   */
+  solid(mesh, model, { base = [1, 1, 1], metal = 0, rough = 0.3, alpha = 1, picture = null, iris = 0, look = '', soft = 0.0035, office = false, grid = [1, 1, 0, 0], fade = [0, 0, 0, 0] } = {}) {
     if (alpha <= 0.002) return;
     const { gl } = this;
-    const at = this.use(look && look !== 'shadow' ? 6 : 0);
+    const at = this.use(office ? 7 : look && look !== 'shadow' ? 6 : 0);
     const clear = look === 'glass' || look === 'shadow' || alpha < 0.98;
     gl.uniformMatrix4fv(at.model, false, model);
     gl.uniform3fv(at.base, base);
@@ -804,7 +868,11 @@ export class Stage {
     gl.uniform1f(at.alpha, alpha);
     gl.uniform1f(at.iris, iris);
     gl.uniform1f(at.soft, soft);
-    gl.uniform1i(at.look, picture ? 1 : { glass: 2, wall: 3, wine: 4, shadow: 5 }[look] || 0);
+    gl.uniform1i(at.look, picture ? 1 : { glass: 2, wall: 3, wine: 4, shadow: 5, windows: 6, wood: 7, marble: 8 }[look] || 0);
+    if (office && !this.casting) {
+      gl.uniform4fv(at.grid, grid);
+      gl.uniform4fv(at.fade, fade);
+    }
     if (picture && !this.casting) gl.bindTexture(gl.TEXTURE_2D, picture);
     gl.depthMask(!clear);
     gl.bindVertexArray(mesh.vao);
@@ -822,8 +890,9 @@ export class Stage {
     gl.uniform1f(at.reach, reach);
     gl.uniform1i(at.dye, colour);
     gl.uniform1f(at.alpha, alpha);
-    gl.bindVertexArray(bunch.vao);
-    gl.drawElementsInstanced(gl.TRIANGLES, bunch.faces, gl.UNSIGNED_SHORT, 0, bunch.count);
+    const { vao, faces } = this.casting ? bunch.dark : bunch;
+    gl.bindVertexArray(vao);
+    gl.drawElementsInstanced(gl.TRIANGLES, faces, gl.UNSIGNED_SHORT, 0, bunch.count);
   }
 
   /** `whirl`: how far the pieces have been carried round inside a ball; `age` then says how far they have sunk. */

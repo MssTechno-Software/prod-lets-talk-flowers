@@ -964,6 +964,68 @@
   .home-gift-text { text-align: left; }
 }
 
+/* ---------------- Questions & answers (HomeFaq.jsx) ----------------
+   --faq-accent follows the home page theme: olive for Christmas, gold for New Year, rose every day. */
+.home-faq {
+  --faq-accent: #5a6216;
+  --faq-line: #e6dfd0;
+  padding: 56px 0;
+  background: linear-gradient(180deg, #ffffff 0%, #fbf7ef 100%);
+}
+.home-root.is-newyear .home-faq { --faq-accent: #8f6a24; --faq-line: #eadfc6; }
+.home-root.is-default .home-faq { --faq-accent: var(--dft-rose-deep); --faq-line: var(--dft-line); }
+.home-faq .home-kicker { color: var(--faq-accent); }
+.home-faq-grid { display: grid; gap: 32px; }
+.home-faq-h2 { font-family: var(--ltf-font-serif); font-size: 34px; line-height: 1.12; font-weight: 600; color: #292b23; text-wrap: balance; }
+.home-faq-h2 em { color: var(--faq-accent); }
+.home-faq-text { margin-top: 14px; max-width: 46ch; font-size: 15px; line-height: 1.7; color: #55594f; }
+.home-faq-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 22px; }
+.home-faq-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 22px;
+  border-radius: 9999px;
+  background: var(--faq-accent);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  transition: filter 150ms var(--ltf-ease);
+}
+.home-faq-btn:hover { filter: brightness(0.9); }
+.home-faq-link { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700; color: var(--faq-accent); }
+.home-faq-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.home-faq-list { border-top: 1px solid var(--faq-line); }
+.home-faq-item { border-bottom: 1px solid var(--faq-line); interpolate-size: allow-keywords; }
+.home-faq-item::details-content { height: 0; overflow: clip; transition: height 260ms var(--ltf-ease), content-visibility 260ms allow-discrete; }
+.home-faq-item[open]::details-content { height: auto; }
+.home-faq-q { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 4px; cursor: pointer; list-style: none; }
+.home-faq-q::-webkit-details-marker { display: none; }
+.home-faq-q h3 { font-size: 16px; line-height: 1.4; font-weight: 600; color: #292b23; }
+.home-faq-q:hover h3 { color: var(--faq-accent); }
+.home-faq-q:focus-visible { outline: 2px solid var(--faq-accent); outline-offset: 2px; border-radius: 6px; }
+.home-faq-plus { flex: none; color: var(--faq-accent); transition: transform 260ms var(--ltf-ease); }
+.home-faq-item[open] .home-faq-plus { transform: rotate(45deg); }
+.home-faq-a { padding: 0 4px 22px; font-size: 15px; line-height: 1.7; color: #55594f; }
+.home-faq-a p { max-width: 68ch; }
+.home-faq-a ol { margin: 12px 0 0; padding-left: 20px; list-style: decimal; }
+.home-faq-a li + li { margin-top: 4px; }
+.home-faq-a li::marker { color: var(--faq-accent); font-weight: 700; }
+.home-faq-a table { width: 100%; margin-top: 14px; border-collapse: collapse; font-size: 14px; }
+.home-faq-a th { padding: 8px 12px 8px 0; text-align: left; font-weight: 700; color: #292b23; border-bottom: 1px solid var(--faq-line); }
+.home-faq-a td { padding: 7px 12px 7px 0; border-bottom: 1px solid var(--faq-line); }
+.home-faq-a tr:last-child td { border-bottom: 0; }
+@media (min-width: 1024px) {
+  .home-faq { padding: 84px 0; }
+  .home-faq-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 72px; align-items: start; }
+  .home-faq-lead { position: sticky; top: 160px; }
+  .home-faq-h2 { font-size: 46px; }
+  .home-faq-q h3 { font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-faq-item::details-content, .home-faq-plus { transition: none; }
+}
+
 /* ---------------- Newsletter (editorial signup card) ---------------- */
 .nl-section {
   padding: 56px 16px;

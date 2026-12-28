@@ -272,21 +272,7 @@ export const SEASONAL_HERO_SLIDES = [
 // =====================================================
 
 export const NEW_YEAR_HERO_SLIDES = [
-  // Opening slide: the year as golden 3D balloons above opening roses
-  {
-    id: 'new-year-welcome',
-    scene: 'balloons',
-    image: 'heroNewYearWelcome',
-    eyebrow: 'HAPPY NEW YEAR, TORONTO',
-    heading: 'A Whole New Year, In Bloom',
-    description:
-      'A year of fresh mornings begins here. Start the first one with champagne roses, hand-tied at 803 Danforth Ave and delivered across Toronto & the GTA.',
-    cta: 'Shop New Year Flowers',
-    to: '/shop-all',
-    footerNote: 'Tap a golden balloon and watch it dance',
-  },
-
-  // Toronto at midnight in a crystal globe
+  // Opening slide: Toronto at midnight in a crystal globe
   {
     id: 'new-year-globe',
     scene: 'globe',
@@ -298,6 +284,20 @@ export const NEW_YEAR_HERO_SLIDES = [
     cta: 'Send New Year Flowers',
     to: '/shop-all',
     footerNote: 'Tap the globe to set off the fireworks',
+  },
+
+  // The year as golden 3D balloons above opening roses
+  {
+    id: 'new-year-welcome',
+    scene: 'balloons',
+    image: 'heroNewYearWelcome',
+    eyebrow: 'HAPPY NEW YEAR, TORONTO',
+    heading: 'A Whole New Year, In Bloom',
+    description:
+      'A year of fresh mornings begins here. Start the first one with champagne roses, hand-tied at 803 Danforth Ave and delivered across Toronto & the GTA.',
+    cta: 'Shop New Year Flowers',
+    to: '/shop-all',
+    footerNote: 'Tap a golden balloon and watch it dance',
   },
 
   {

@@ -12,7 +12,7 @@ import { Breadcrumbs, EmptyState, ErrorState } from '../components/common/StateF
 import { CategoryCard } from '../components/shop/CategoryCard.jsx';
 import { ProductCard } from '../components/shop/ProductCard.jsx';
 import { GetWellSection } from '../components/shop/GetWellSection.jsx';
-import { isOccasionRedesignEnabled } from '../config/websiteConfig.js';
+import { isWeddingEnabled } from '../config/websiteConfig.js';
 import { getCategory } from '../data/navigation.js';
 import { MEDIA } from '../data/media.js';
 import { useAsync } from '../utils/useAsync.js';
@@ -44,7 +44,7 @@ const OCCASION_IMAGES = {
 const OCCASION_CARDS = [
   { id: 'birthday', name: 'Birthday', image: OCCASION_IMAGES.birthday.src, to: '/birthday' },
   { id: 'anniversary', name: 'Anniversary', image: OCCASION_IMAGES.anniversary.src, to: '/anniversary' },
-  ...(isOccasionRedesignEnabled('wedding')
+  ...(isWeddingEnabled('homeCard')
     ? [{ id: 'weddings', name: 'Weddings', image: OCCASION_IMAGES.weddings.src, to: '/weddings' }]
     : []),
   {
@@ -145,7 +145,7 @@ function PriceFilter({ maxPrice, setMaxPrice }) {
 function OccasionsLandingPage() {
   return (
     <div className="ltf pg-white animate-fade-up">
-      <PageTitle title="Shop By Occasion" />
+      <PageTitle title={categoryTitle('occasions')} />
       <Seo meta={categoryMeta('occasions')} />
 
       <main className="pg-wrap occasions-landing">

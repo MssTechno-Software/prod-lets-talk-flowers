@@ -16,7 +16,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://nominatim.openstreetmap.org https://letstalkflowers.ca https://checkout.letstalkflowers.ca https://*.mybigcommerce.com; frame-src https://www3.moneris.com https://www.google.com https://maps.google.com https://letstalkflowers.ca https://checkout.letstalkflowers.ca https://*.mybigcommerce.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://nominatim.openstreetmap.org https://letstalkflowers.ca https://checkout.letstalkflowers.ca https://*.mybigcommerce.com; frame-src https://www3.moneris.com https://www.google.com https://maps.google.com https://letstalkflowers.ca https://checkout.letstalkflowers.ca https://*.mybigcommerce.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
         },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "X-Frame-Options", "value": "DENY" },

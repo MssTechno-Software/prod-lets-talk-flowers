@@ -1,24 +1,28 @@
 // Navigation labels, page copy and delivery areas.
 // Products, prices, category contents and category images always come from BigCommerce.
-import { isOccasionRedesignEnabled } from '../config/websiteConfig.js';
-
-/** `websiteConfig.occasions.wedding`: false = the original Weddings menu and product listing only. */
-const WEDDINGS_ENABLED = isOccasionRedesignEnabled('wedding');
+import { isWeddingEnabled, isWeddingPageEnabled } from '../config/websiteConfig.js';
 
 // ---------------------------------------------------------------------------
-// Delivery areas (header location picker). Delivery fees are calculated by BigCommerce at checkout.
+// Delivery areas: header location picker, delivery page, contact page, home FAQ and structured data.
+// Taken from the shipping zones that are switched ON in BigCommerce (Settings > Shipping, 28 December 2026);
+// `zoneLabel` is the name of the zone there. Change this list when zones are switched on or off, together with
+// public/llms.txt and '/delivery-areas' in src/seo/core.js. `postalCode` is only a sample from the area.
+// Delivery fees are calculated by BigCommerce at checkout.
 
 export const DELIVERY_LOCATIONS = [
-  { city: 'Toronto (Danforth & Downtown)', province: 'ON', postalCode: 'M4J 1L2', zoneLabel: 'Same-Day Studio Delivery' },
-  { city: 'North York', province: 'ON', postalCode: 'M2N 5N7', zoneLabel: 'Same-Day Toronto Delivery' },
-  { city: 'Scarborough', province: 'ON', postalCode: 'M1P 4P5', zoneLabel: 'Same-Day Toronto Delivery' },
-  { city: 'Etobicoke', province: 'ON', postalCode: 'M9A 1A1', zoneLabel: 'Same-Day Toronto Delivery' },
-  { city: 'Mississauga', province: 'ON', postalCode: 'L5B 3C2', zoneLabel: 'GTA Express Delivery' },
-  { city: 'Markham', province: 'ON', postalCode: 'L3R 9W3', zoneLabel: 'GTA Express Delivery' },
-  { city: 'Vaughan', province: 'ON', postalCode: 'L4K 5Z5', zoneLabel: 'GTA Express Delivery' },
-  { city: 'Richmond Hill', province: 'ON', postalCode: 'L4C 3B5', zoneLabel: 'GTA Express Delivery' },
-  { city: 'Oakville', province: 'ON', postalCode: 'L6H 1A1', zoneLabel: 'GTA Express Delivery' },
-  { city: 'Brampton', province: 'ON', postalCode: 'L6T 4E5', zoneLabel: 'GTA Express Delivery' },
+  { city: 'Toronto (Downtown & Financial District)', province: 'ON', postalCode: 'M5H 2N2', zoneLabel: 'Toronto - Downtown Core / Financial District' },
+  { city: 'Toronto (Midtown)', province: 'ON', postalCode: 'M4P 1E4', zoneLabel: 'Toronto - East York & Midtown' },
+  { city: 'Toronto (West End & High Park)', province: 'ON', postalCode: 'M6R 2Z3', zoneLabel: 'Toronto - West End / York / High Park' },
+  { city: 'East York', province: 'ON', postalCode: 'M4C 5R1', zoneLabel: 'Toronto - East York & Midtown' },
+  { city: 'York', province: 'ON', postalCode: 'M6M 1V1', zoneLabel: 'Toronto - West End / York / High Park' },
+  { city: 'North York', province: 'ON', postalCode: 'M2N 5N7', zoneLabel: 'Toronto - North York / Willowdale / Downsview' },
+  { city: 'Scarborough', province: 'ON', postalCode: 'M1P 4P5', zoneLabel: 'Toronto - Scarborough' },
+  { city: 'Etobicoke', province: 'ON', postalCode: 'M9A 1A1', zoneLabel: 'Toronto - Etobicoke' },
+  { city: 'Mississauga', province: 'ON', postalCode: 'L5B 3C2', zoneLabel: 'Peel - Mississauga' },
+  { city: 'Markham', province: 'ON', postalCode: 'L3R 9W3', zoneLabel: 'Markham Postal Codes' },
+  { city: 'Vaughan', province: 'ON', postalCode: 'L4K 5Z5', zoneLabel: 'Vaughan Postal Codes' },
+  { city: 'Pickering', province: 'ON', postalCode: 'L1V 6K7', zoneLabel: 'Pickering Postal Codes' },
+  { city: 'Ajax', province: 'ON', postalCode: 'L1S 2H9', zoneLabel: 'Ajax Postal Codes' },
 ];
 
 /** City names only (used by the delivery-areas page). */
@@ -30,6 +34,50 @@ export const SEARCH_PLACEHOLDER = "Search 'Holly', 'Girl Pinks', 'Blossom', 'Chr
 // Category pages. key = URL path in this app = the category's BigCommerce URL.
 // Only the page title/intro text lives here; the products shown are the live BigCommerce category
 // contents. If BigCommerce doesn't return the category, the page says so — no product lists here.
+
+/** The designed wedding pages, each with its own switch in `websiteConfig.weddings`. */
+const WEDDING_PAGES = {
+  // Wedding services: designed pages that also list the live BigCommerce subcategory.
+  'weddings/arches': {
+    name: 'Wedding Arches',
+    description: 'Floral wedding arches in Toronto: rose and blossom arches, garden greenery and flowering canopies for ceremonies and receptions.',
+  },
+  'weddings/bridesmaids-bouquets': {
+    name: 'Bridesmaids Bouquets',
+    description: 'Bridesmaids bouquets in Toronto: hand-tied posies in blush, lilac and garden brights, designed to match the bride and the dresses.',
+  },
+  'weddings/ceremony-florals': {
+    name: 'Ceremony Florals',
+    description: 'Wedding ceremony florals in Toronto: aisle and pew flowers, altar arrangements and signing table designs.',
+    sources: [{ path: 'weddings/cermony-florals', name: 'Ceremony Florals' }], // the category's URL in BigCommerce
+  },
+  // Wedding experiences (pages/WeddingsPage.jsx): editorial pages, no product listing of their own.
+  'weddings/vivaha': {
+    name: 'Vivaha',
+    description: 'Hindu wedding florals: mandap decorations, marigold and jasmine garlands, bridal flowers and traditional ceremony decor.',
+    sources: [],
+  },
+  'weddings/nikah': {
+    name: 'Nikah',
+    description: 'Muslim wedding florals: Nikah stage decorations, white bridal bouquets, floral arches and elegant arrangements.',
+    sources: [],
+  },
+  'weddings/christian': {
+    name: 'Christian Wedding',
+    description: 'Christian wedding florals: church and altar flowers, aisle decor, bridal bouquets, bridal party flowers and reception centrepieces.',
+    sources: [],
+  },
+  'weddings/mehndi': {
+    name: 'Mehndi',
+    description: 'Mehndi florals: floral jewellery, marigold decorations, stage backdrops and bridal accessories for the pre-wedding celebration.',
+    sources: [],
+  },
+};
+const ENABLED_WEDDING_PAGES = Object.fromEntries(
+  Object.entries(WEDDING_PAGES).filter(([path]) => isWeddingPageEnabled(path.replace('weddings/', ''))),
+);
+/** `path` while that wedding page is on, else the page that offers the same service. */
+const weddingLink = (path, otherwise) => (ENABLED_WEDDING_PAGES[path] ? `/${path}` : otherwise);
 
 export const CATEGORIES = {
   'christmas-holidays': {
@@ -55,45 +103,22 @@ export const CATEGORIES = {
   'diwali-flowers': { name: 'Diwali Flowers', description: 'Vibrant flowers for the festival of lights.' },
   'eid-flowers': { name: 'Eid Flowers', description: 'Elegant arrangements to celebrate Eid.' },
   weddings: { name: 'Weddings', description: 'Bridal bouquets, ceremony and reception florals designed with you.' },
-  ...(WEDDINGS_ENABLED && {
-    // Wedding services: designed pages that also list the live BigCommerce subcategory.
-    'weddings/arches': {
-      name: 'Wedding Arches',
-      description: 'Floral wedding arches in Toronto: rose and blossom arches, garden greenery and flowering canopies for ceremonies and receptions.',
-    },
-    'weddings/bridesmaids-bouquets': {
-      name: 'Bridesmaids Bouquets',
-      description: 'Bridesmaids bouquets in Toronto: hand-tied posies in blush, lilac and garden brights, designed to match the bride and the dresses.',
-    },
-    'weddings/ceremony-florals': {
-      name: 'Ceremony Florals',
-      description: 'Wedding ceremony florals in Toronto: aisle and pew flowers, altar arrangements and signing table designs.',
-      sources: [{ path: 'weddings/cermony-florals', name: 'Ceremony Florals' }], // the category's URL in BigCommerce
-    },
-    // Wedding experiences (pages/WeddingsPage.jsx): editorial pages, no product listing of their own.
-    'weddings/vivaha': {
-      name: 'Vivaha',
-      description: 'Hindu wedding florals: mandap decorations, marigold and jasmine garlands, bridal flowers and traditional ceremony decor.',
-      sources: [],
-    },
-    'weddings/nikah': {
-      name: 'Nikah',
-      description: 'Muslim wedding florals: Nikah stage decorations, white bridal bouquets, floral arches and elegant arrangements.',
-      sources: [],
-    },
-    'weddings/christian': {
-      name: 'Christian Wedding',
-      description: 'Christian wedding florals: church and altar flowers, aisle decor, bridal bouquets, bridal party flowers and reception centrepieces.',
-      sources: [],
-    },
-    'weddings/mehndi': {
-      name: 'Mehndi',
-      description: 'Mehndi florals: floral jewellery, marigold decorations, stage backdrops and bridal accessories for the pre-wedding celebration.',
-      sources: [],
-    },
-  }),
+  ...ENABLED_WEDDING_PAGES,
   sympathy: { name: 'Sympathy', description: 'Gentle arrangements to honour a life and comfort those close to it.' },
   funerals: { name: 'Funerals', description: 'Wreaths, sprays and tributes for the service.' },
+};
+
+/**
+ * Old addresses and the page that replaced each one. The app redirects them (App.jsx, WeddingsPage),
+ * the server answers 301 (server/seoPage.js) and the sitemap leaves them out.
+ */
+export const MOVED_PATHS = {
+  '/valentines': '/love-and-romance',
+  '/romance': '/love-and-romance',
+  '/congratulations': '/occasions',
+  '/thank-you': '/thanksgiving',
+  // The category's URL in BigCommerce is misspelled.
+  ...(isWeddingPageEnabled('ceremony-florals') && { '/weddings/cermony-florals': '/weddings/ceremony-florals' }),
 };
 
 const item = (path) => ({ label: CATEGORIES[path].name, href: `/${path}` });
@@ -137,6 +162,8 @@ export const CATEGORY_TABS = [
 ];
 
 const WEDDING_LINKS = CATEGORY_TABS.filter((t) => t.href.startsWith('/weddings/'));
+// The original /weddings listing shows BigCommerce's own subcategories (see CategoryPage), not the new pages.
+const WEDDINGS_PAGE_LINKS = isWeddingEnabled('mainPage') ? WEDDING_LINKS : [];
 
 const toSources = (path) =>
   CATEGORIES[path].sources ?? [{ path, name: CATEGORIES[path].name, allProducts: Boolean(CATEGORIES[path].allProducts) }];
@@ -164,7 +191,7 @@ export const getCategory = (path) => {
   const parentTab = path.startsWith('weddings/')
     ? { ...item('weddings'), items: WEDDING_LINKS }
     : CATEGORY_TABS.find((t) => t.group && t.items.some((i) => i.href === `/${path}`));
-  const siblings = path === 'weddings' ? WEDDING_LINKS : (parentTab?.items ?? []);
+  const siblings = path === 'weddings' ? WEDDINGS_PAGE_LINKS : (parentTab?.items ?? []);
   return {
     label: cat.name,
     path,
@@ -182,13 +209,18 @@ export const getCategory = (path) => {
 // `offset`/`limit` pick which ones. `featuredCard.liveImage` uses the first product photo of that
 // category; `featuredCard.image` is a static brand photo.
 
+// The Weddings menu follows `websiteConfig.weddings.megaMenu`. Off: the original menu, whichever wedding
+// pages are on. On: the new menu, which lists only the pages that are on.
+const NEW_WEDDING_MENU = isWeddingEnabled('megaMenu');
+const menuLink = (path, otherwise) => (NEW_WEDDING_MENU ? weddingLink(path, otherwise) : otherwise);
+
 const WEDDING_SERVICES_COLUMN = {
   heading: 'Wedding Services',
   links: [
     { label: 'All Wedding Florals', to: '/weddings' },
-    { label: 'Arches', to: WEDDINGS_ENABLED ? '/weddings/arches' : '/events#ceremony-and-reception' },
-    { label: 'Bridesmaids Bouquets', to: WEDDINGS_ENABLED ? '/weddings/bridesmaids-bouquets' : '/events#bridesmaids-bouquets' },
-    { label: 'Ceremony Florals', to: WEDDINGS_ENABLED ? '/weddings/ceremony-florals' : '/events#ceremony-and-reception' },
+    { label: 'Arches', to: menuLink('weddings/arches', '/events#ceremony-and-reception') },
+    { label: 'Bridesmaids Bouquets', to: menuLink('weddings/bridesmaids-bouquets', '/events#bridesmaids-bouquets') },
+    { label: 'Ceremony Florals', to: menuLink('weddings/ceremony-florals', '/events#ceremony-and-reception') },
     { label: 'Events & Custom Quotes', to: '/events', badge: 'Enquire Now' },
   ],
 };
@@ -201,8 +233,9 @@ const WEDDING_EXPERIENCES_COLUMN = {
     { label: 'Nikah', note: 'Muslim Wedding', to: '/weddings/nikah', image: 'nikahSeatsSmall' },
     { label: 'Christian', note: 'Church Wedding', to: '/weddings/christian', image: 'churchPewsSmall' },
     { label: 'Mehndi', note: 'Pre-Wedding', to: '/weddings/mehndi', image: 'hennaMarigoldSmall' },
-  ],
+  ].filter((card) => weddingLink(card.to.slice(1))),
 };
+const SHOW_EXPERIENCES = NEW_WEDDING_MENU && WEDDING_EXPERIENCES_COLUMN.cards.length > 0;
 
 export const MAIN_NAV_ITEMS = [
   {
@@ -298,7 +331,7 @@ export const MAIN_NAV_ITEMS = [
     label: 'Weddings',
     to: '/weddings',
     hasDropdown: true,
-    featuredCard: WEDDINGS_ENABLED
+    featuredCard: NEW_WEDDING_MENU
       ? {
           title: 'Celebrate Your Wedding',
           subtitle: 'Beautiful floral experiences for every tradition, every ceremony and every unforgettable moment.',
@@ -314,7 +347,7 @@ export const MAIN_NAV_ITEMS = [
           image: 'weddingHinduMandap',
         },
     stacked: true, // one column per row
-    columns: [WEDDING_SERVICES_COLUMN, ...(WEDDINGS_ENABLED ? [WEDDING_EXPERIENCES_COLUMN] : [])],
+    columns: [WEDDING_SERVICES_COLUMN, ...(SHOW_EXPERIENCES ? [WEDDING_EXPERIENCES_COLUMN] : [])],
   },
   { id: 'sympathy', label: 'Sympathy', to: '/sympathy-funerals', hasDropdown: false },
   // Blog posts are published in BigCommerce Admin (Storefront › Blog) and listed live on /blog.
@@ -362,10 +395,10 @@ export const FOOTER_COLUMNS = [
     heading: 'Events & Sympathy',
     links: [
       { label: 'Weddings & Events', to: '/weddings' },
-      // With the wedding experiences off, these florals are services on the Events page.
-      { label: 'Hindu Wedding Florals', to: WEDDINGS_ENABLED ? '/weddings/vivaha' : '/events' },
-      { label: 'Muslim Wedding Florals', to: WEDDINGS_ENABLED ? '/weddings/nikah' : '/events' },
-      ...(WEDDINGS_ENABLED ? [{ label: 'Christian Wedding Florals', to: '/weddings/christian' }] : []),
+      // While its wedding page is off, each of these florals is a service on the Events page.
+      { label: 'Hindu Wedding Florals', to: weddingLink('weddings/vivaha', '/events') },
+      { label: 'Muslim Wedding Florals', to: weddingLink('weddings/nikah', '/events') },
+      ...(isWeddingPageEnabled('christian') ? [{ label: 'Christian Wedding Florals', to: '/weddings/christian' }] : []),
       { label: 'Sympathy, Funerals & Condolence', to: '/sympathy-funerals' },
       { label: 'Personalized Quote', to: '/events' },
     ],

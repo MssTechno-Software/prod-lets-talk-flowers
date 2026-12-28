@@ -1,3 +1,4 @@
+import { isWeddingPageEnabled } from '../../config/websiteConfig.js';
 import { HERO_IMAGES } from '../../data/heroSlides.js';
 import { MEDIA } from '../../data/media.js';
 import { WEDDING_PHOTOS as PHOTO } from '../../data/weddingPhotos.js';
@@ -5,8 +6,8 @@ import { WEDDING_PHOTOS as PHOTO } from '../../data/weddingPhotos.js';
 // =====================================================
 // WEDDING EXPERIENCES — content of /weddings/vivaha, /nikah, /christian and /mehndi.
 //
-// The on/off switch is `websiteConfig.occasions.wedding`; names, routes and menu links are in
-// data/navigation.js. Palettes are the `.wed--<key>` classes in styles/weddings.css.
+// Every page has its own on/off switch in `websiteConfig.weddings`; names, routes and menu links are
+// in data/navigation.js. Palettes are the `.wed--<key>` classes in styles/weddings.css.
 //  layout     : how the five sections are composed (alternate · arches · aisle · mosaic)
 //  animation  : recipe for the shared OccasionAnimationLayer (hero only)
 //  sections   : `position` / `zoom` choose the crop of the photograph
@@ -233,6 +234,9 @@ export const WEDDING_SERVICES = {
     ],
   },
 };
+
+/** The pages of a group that are switched on, without the page `except` (for "see the others" cards). */
+export const enabledPages = (pages, except) => Object.values(pages).filter((p) => p.key !== except && isWeddingPageEnabled(p.key));
 
 export const WEDDING_LANDING = {
   image: PHOTO.archFlorals,

@@ -17,8 +17,11 @@ export const BUSINESS_INFO = {
   phoneHref: 'tel:+14372472958',
   email: 'info@letstalkflowers.ca',
   emailHref: 'mailto:info@letstalkflowers.ca',
+  // As on the Google listing on 28 December 2026 (its regular week; holidays are not listed here). `Closed` for a day
+  // without hours. Change public/llms.txt together with this.
   hours: [
-    { days: 'Monday – Saturday', time: '9:30 AM – 7:00 PM' },
-    { days: 'Sunday', time: '10:00 AM – 5:00 PM' },
+    { days: 'Monday – Friday', time: '10:00 AM – 6:00 PM' },
+    { days: 'Saturday', time: '12:00 PM – 6:00 PM' },
+    { days: 'Sunday', time: 'Closed' },
   ],
 };

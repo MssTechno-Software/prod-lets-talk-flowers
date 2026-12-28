@@ -127,7 +127,7 @@ const to24h = (t) => {
 
 /**
  * BUSINESS_INFO.hours ("Monday – Saturday", "9:30 AM – 7:00 PM") → OpeningHoursSpecification[].
- * Rows that can't be read are skipped rather than guessed.
+ * Rows that can't be read are skipped rather than guessed, and so are closed days.
  */
 export function parseOpeningHours(hours = BUSINESS_INFO.hours) {
   const out = [];
@@ -291,12 +291,16 @@ const page = ({ title, description, path, noindex = false, type = 'website', ima
 
 // ---------------------------------------------------------------------------------------------
 // Home page answers (AEO): a short summary, who the site is for, and FAQs with direct answers.
-// Rendered only in the home page's <noscript> summary and FAQPage JSON-LD, so the app's look and
-// flow never change. Every fact comes from src/data (site.js, policies.js, navigation.js).
+// The summary and the FAQs are shown on the home page (components/home/HomeFaq.jsx) and repeated in
+// its <noscript> summary and FAQPage JSON-LD. Every fact comes from src/data (site.js, policies.js,
+// navigation.js).
 
 const DELIVERY_ZONES = DELIVERY_LOCATIONS.map((l) => ({ city: l.city, zone: l.zoneLabel }));
-const DELIVERY_CITY_LIST = DELIVERY_LOCATIONS.map((l) => l.city.replace(/\s*\(.*\)$/, ''));
-const HOURS_TEXT = BUSINESS_INFO.hours.map((h) => `${h.days}: ${h.time}`).join('; ');
+const OUTSIDE_TORONTO = DELIVERY_LOCATIONS.map((l) => l.city.replace(/\s*\(.*\)$/, '')).filter((city) => city !== 'Toronto');
+const CLOSED_DAYS = BUSINESS_INFO.hours.filter((h) => h.time === 'Closed').map((h) => h.days);
+const HOURS_TEXT =
+  BUSINESS_INFO.hours.filter((h) => h.time !== 'Closed').map((h) => `${h.days}: ${h.time}`).join('; ') +
+  (CLOSED_DAYS.length ? `, and closed on ${CLOSED_DAYS.join(' and ')}` : '');
 
 export const HOME_SUMMARY =
   `Let's Talk Flowers is a Toronto florist at ${BUSINESS_INFO.street} that hand-designs fresh bouquets and floral gifts and delivers them across Toronto and the GTA — the same day when you order before 2:00 PM EST.`;
@@ -304,7 +308,7 @@ export const HOME_SUMMARY =
 export const HOME_FAQ = [
   {
     question: "What is Let's Talk Flowers?",
-    answer: `Let's Talk Flowers is a local flower shop and florist studio at ${BUSINESS_INFO.address}. It means fresh, hand-selected blooms designed by hand in the studio and delivered chilled in water — never shipped in cardboard boxes.`,
+    answer: `Let's Talk Flowers is a local flower shop and florist studio at ${BUSINESS_INFO.address}. We hand-select fresh blooms, design every arrangement in the studio and deliver it chilled in water, never shipped in a cardboard box.`,
   },
   {
     question: 'Where is your flower shop in Toronto?',
@@ -316,7 +320,7 @@ export const HOME_FAQ = [
   },
   {
     question: 'Which areas do you deliver flowers to?',
-    answer: `We deliver across Toronto and the GTA, including ${DELIVERY_CITY_LIST.join(', ')}.`,
+    answer: `We deliver across Toronto and the GTA, including ${OUTSIDE_TORONTO.slice(0, -1).join(', ')} and ${OUTSIDE_TORONTO.at(-1)}.`,
     table: {
       caption: 'Delivery zones by area',
       head: ['Area', 'Delivery zone'],
@@ -440,24 +444,24 @@ export const STATIC_PAGES = {
     crumb: 'Contact & Visit Us',
   },
   '/delivery-areas': {
-    title: 'Delivery Areas',
+    title: 'Flower Delivery Areas in Toronto & the GTA',
     description:
-      "Flower delivery from our Danforth Ave studio across Toronto and the GTA, including East York, North York, Scarborough, Etobicoke, Mississauga, Markham, Vaughan, Richmond Hill, Oakville and Brampton. Delivery fees are calculated at checkout.",
+      "Flower delivery from our Danforth Ave studio across Toronto and the GTA, including East York, York, North York, Scarborough, Etobicoke, Mississauga, Markham, Vaughan, Pickering and Ajax. Delivery fees are calculated at checkout.",
     crumb: 'Delivery Price & Time',
   },
   '/events': {
-    title: 'Weddings & Cultural Events',
+    title: 'Wedding & Event Florist in Toronto',
     description:
       'Bespoke wedding and event florals in Toronto: bridal and bridesmaids bouquets, ceremony and reception styling, Hindu mandaps and Muslim nikah stages. Request a custom quote.',
     crumb: 'Weddings & Events',
   },
   '/gift-cards': {
-    title: 'Floral Gift Cards',
+    title: 'Floral Gift Cards in Toronto',
     description: `Floral gift cards from Let's Talk Flowers, redeemable in-store at ${BUSINESS_INFO.street}, Toronto. Online gift cards aren't available yet — contact the studio by phone or email to arrange one.`,
     crumb: 'Floral Gift Cards',
   },
   '/flower-gallery': {
-    title: 'Flower Gallery',
+    title: 'Flower Gallery: Flowers & Their Meanings',
     description:
       'A guide to flowers and their meanings: roses, peonies, orchids, lilies, hydrangeas, dahlias, carnations and more — what each flower and colour symbolizes.',
     crumb: 'Flower Gallery',
@@ -564,7 +568,16 @@ export const CATEGORY_TITLES = {
   'shop-all': 'Shop All Flowers & Bouquets in Toronto',
   birthday: 'Birthday Flowers Toronto',
   anniversary: 'Anniversary Flowers Toronto',
-  'love-and-romance': 'Romantic Rose Bouquets Toronto',
+  'love-and-romance': 'Valentine’s & Romantic Rose Bouquets Toronto',
+  'new-baby': 'New Baby Flowers Toronto',
+  corporate: 'Corporate Flowers Toronto',
+  occasions: 'Flowers for Every Occasion in Toronto',
+  holidays: 'Holiday Flowers Toronto',
+  thanksgiving: 'Thanksgiving Flowers Toronto',
+  easter: 'Easter Flowers Toronto',
+  'diwali-flowers': 'Diwali Flowers Toronto',
+  'eid-flowers': 'Eid Flowers Toronto',
+  'our-summer-collection': 'Summer Flowers & Bouquets Toronto',
   weddings: 'Wedding Flowers Toronto',
   'weddings/arches': 'Floral Wedding Arches Toronto',
   'weddings/bridesmaids-bouquets': 'Bridesmaids Bouquets Toronto',
@@ -574,6 +587,8 @@ export const CATEGORY_TITLES = {
   'weddings/christian': 'Christian & Church Wedding Flowers Toronto',
   'weddings/mehndi': 'Mehndi Flowers & Floral Jewellery Toronto',
   'sympathy-funerals': 'Sympathy, Funeral & Condolence Flowers Toronto',
+  sympathy: 'Sympathy Flowers Toronto',
+  funerals: 'Funeral Flowers & Wreaths Toronto',
   'christmas-holidays': 'Christmas Flowers Toronto',
 };
 
@@ -591,7 +606,7 @@ export function categoryMeta(path, live = null, products = []) {
   const slug = pathToSlug(path);
   if (slug === 'occasions') {
     return page({
-      title: 'Shop By Occasion',
+      title: categoryTitle('occasions'),
       description:
         'Flowers for every occasion from our Toronto studio: birthday, anniversary, love and romance, new baby, corporate, funeral and holiday arrangements, delivered across Toronto & the GTA.',
       path: '/occasions',
@@ -654,9 +669,12 @@ export function productMeta(product) {
   const category = product.categories?.[0];
   // Same title the page sets (PageTitle with the product name); description prefers BigCommerce's SEO field.
   const title = product.name;
+  // The product's own first sentence when it fits, else a trimmed start; then where it is delivered.
   // A BigCommerce description shorter than a sentence (e.g. placeholder text) isn't used as the snippet.
-  const summary = cleanDescription(product.description, 140);
-  const usableSummary = summary.length >= 50 ? summary : '';
+  const text = cleanDescription(product.description, 5000);
+  const [sentence = ''] = /^.*?[.!?](?=\s|$)/.exec(text) ?? [];
+  const summary = sentence.length >= 50 && sentence.length <= 120 ? sentence : cleanDescription(text, 120);
+  const usableSummary = summary.length >= 50 ? `${summary} Flower delivery in Toronto & the GTA.` : '';
   const description =
     product.metaDescription?.trim() ||
     usableSummary ||

@@ -18,8 +18,6 @@
 .nym-scene canvas { display: block; width: 100%; height: 100%; }
 
 /* ---------------- words ---------------- */
-.nym-time { position: absolute; left: max(5.5vw, 76px, calc(50vw - 628px)); bottom: 8%; z-index: 2; margin: 0; font-family: var(--ltf-font-serif); font-size: clamp(30px, 3.4vw, 50px); font-weight: 600; line-height: 1; letter-spacing: 0.02em; font-variant-numeric: lining-nums tabular-nums; }
-.nym-time span { background: linear-gradient(100deg, #8f6219 0%, #cb9a3e 45%, #8f6219 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
 .nym-words { position: absolute; left: max(5.5vw, 76px, calc(50vw - 628px)); top: 46%; z-index: 3; width: min(31vw, 440px); transform: translateY(-50%); }
 .nym-words:not(.is-0) { opacity: 0; }
 .nym-kicker { margin: 0 0 14px; font-size: 12px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--nym-gold); }
@@ -52,7 +50,6 @@
   .nym-hint { margin-top: 12px; }
   .nym-actions { justify-content: center; gap: 8px; margin-top: 14px; }
   .nym-btn { min-height: 44px; padding: 0 18px; font-size: 14px; }
-  .nym-time { left: 50%; top: 14px; bottom: auto; font-size: 26px; translate: -50%; }
   .nym-controls { right: auto; left: 50%; bottom: 10px; translate: -50%; }
   /* the last words stand on soft light, in front of the city */
   .nym-words.is-3 { top: 59%; }
@@ -64,7 +61,6 @@
 }
 /* ---------------- a phone on its side ---------------- */
 @media (max-height: 520px) and (min-aspect-ratio: 11/10) {
-  .nym-time { display: none; }
   .nym-words { top: 44%; width: 38vw; }
   .nym-kicker { margin-bottom: 6px; font-size: 10px; }
   .nym-title { font-size: 28px; }

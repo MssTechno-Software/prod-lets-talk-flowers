@@ -9,6 +9,7 @@ import {
   getStoreCategories,
   listProducts,
 } from '../api/catalog.js';
+import { isNewYearPartEnabled } from '../config/websiteConfig.js';
 import { PageTitle } from '../components/Common.jsx';
 import { Seo } from '../seo/Seo.jsx';
 import { HOME_H1, homeMeta } from '../seo/core.js';
@@ -21,6 +22,7 @@ import { NewsletterSection } from '../components/forms/NewsletterSection.jsx';
 import { QuoteForm } from '../components/forms/QuoteForm.jsx';
 import ChristmasWorkshop from '../components/home/ChristmasWorkshop.jsx';
 import { HeroCarousel } from '../components/home/HeroCarousel.jsx';
+import { HomeFaq } from '../components/home/HomeFaq.jsx';
 import { LoveReviewsSection } from '../components/home/LoveReviewsSection.jsx';
 import { DefaultBackdrop, ShopAllFlowersSection } from '../components/home/default/DefaultHome.jsx';
 import { Burst, NewYearBackdrop, NewYearIntro, NewYearSeal } from '../components/home/newyear/NewYearBackdrop.jsx';
@@ -29,18 +31,20 @@ import { AmbientBalloons } from '../components/home/newyear/AmbientBalloons.jsx'
 import { CategoryCard } from '../components/shop/CategoryCard.jsx';
 import { HorizontalProductCarousel } from '../components/shop/HorizontalProductCarousel.jsx';
 import { ProductCard } from '../components/shop/ProductCard.jsx';
-import { isOccasionRedesignEnabled } from '../config/websiteConfig.js';
+import { isWeddingEnabled } from '../config/websiteConfig.js';
 import { MEDIA } from '../data/media.js';
 import { BUSINESS_INFO } from '../data/site.js';
 import { HomeThemeProvider, useHomeTheme } from '../theme/HomeThemeProvider.jsx';
 import { useAsync } from '../utils/useAsync.js';
 
 // New Year 3D sections: downloaded only while the New Year theme is active
+const MidnightDoors = lazy(() => import('../components/home/newyear/MidnightDoors.jsx'));
 const FirstMinute = lazy(() => import('../components/home/newyear/FirstMinute.jsx'));
 const WishForTheYear = lazy(() => import('../components/home/newyear/WishForTheYear.jsx'));
 
-const WEDDINGS_ENABLED = isOccasionRedesignEnabled('wedding');
-const THANK_YOU_CARD = { id: 'thank-you', name: 'Thank You', image: MEDIA.orchids.src, to: '/thank-you' };
+const SHOW_WEDDINGS_CARD = isWeddingEnabled('homeCard');
+// The store has no Thank You category of its own: its flowers are on the Thanksgiving page.
+const THANK_YOU_CARD = { id: 'thank-you', name: 'Thank You', image: MEDIA.orchids.src, to: '/thanksgiving' };
 
 // Homepage occasion cards are navigation cards. They use the existing rectangular
 // CategoryCard design and remain visible independently of the BigCommerce category tree.
@@ -70,8 +74,8 @@ const HOME_OCCASIONS = [
     image: MEDIA.blushBouquet.src,
     to: '/love-and-romance',
   },
-  // With weddings switched on they take this slot, and Thank You follows Sympathy.
-  WEDDINGS_ENABLED
+  // The Weddings card (websiteConfig.weddings.homeCard) takes this slot, and Thank You follows Sympathy.
+  SHOW_WEDDINGS_CARD
     ? { id: 'weddings', name: 'Weddings', image: MEDIA.weddingHinduMandap.src, to: '/weddings' }
     : THANK_YOU_CARD,
   {
@@ -92,7 +96,7 @@ const HOME_OCCASIONS = [
     image: MEDIA.bannerSympathyWhite.src,
     to: '/sympathy-funerals',
   },
-  ...(WEDDINGS_ENABLED ? [THANK_YOU_CARD] : []),
+  ...(SHOW_WEDDINGS_CARD ? [THANK_YOU_CARD] : []),
   {
     id: 'thanksgiving',
     name: 'Thanksgiving',
@@ -573,6 +577,13 @@ function HomePageContent() {
       {/* New Year only: a rare balloon drifting through the page once the hero is out of view */}
       {isNewYearTheme && <AmbientBalloons />}
 
+      {/* New Year only: the countdown, on doors that open when the year begins */}
+      {isNewYearTheme && isNewYearPartEnabled('countdown') && (
+        <Suspense fallback={<div style={{ minHeight: '88vh' }} />}>
+          <MidnightDoors />
+        </Suspense>
+      )}
+
       {/* New Year only: midnight as a 3D story that runs with the scrolling */}
       {isNewYearTheme && (
         <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
@@ -580,9 +591,8 @@ function HomePageContent() {
         </Suspense>
       )}
 
-      {/* CHRISTMAS SANTA FLOWER WORKSHOP · NEW YEAR: THE MIDNIGHT BLOOM ATELIER (same position) */}
+      {/* CHRISTMAS SANTA FLOWER WORKSHOP */}
       {isChristmasTheme && <ChristmasWorkshop />}
-      {isNewYearTheme && <NewYearStudio />}
 
       {/* 2. SHOP BY OCCASION — RECTANGULAR CATEGORY CARD GRID */}
       <SeasonBackdrop>
@@ -669,6 +679,9 @@ function HomePageContent() {
       ) : (
         <ShopAllFlowersSection />
       )}
+
+      {/* New Year only: The Midnight Bloom Atelier, right after the best sellers */}
+      {isNewYearTheme && <NewYearStudio />}
 
       {/* New Year only: choose a wish, and the year blooms in its colour */}
       {isNewYearTheme && (
@@ -1041,6 +1054,9 @@ function HomePageContent() {
           </div>
         </div>
       </section>
+
+      {/* QUESTIONS & ANSWERS (the visible version of the home page's FAQ structured data) */}
+      <HomeFaq />
 
       {/* 10. DELIVERY PARTNERS ANIMATION + SOCIAL — the same shared components as the Contact Us page.
           `.contact-page` supplies their design tokens and reduced-motion handling. */}

@@ -237,9 +237,9 @@
 .wed-section.is-more { padding-top: 0; }
 .wed-more-head { margin-bottom: 24px; text-align: center; }
 .wed-cards { display: grid; gap: 20px; }
-@media (min-width: 700px) { .wed-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 900px) { .wed-cards.is-compact { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (min-width: 1150px) { .wed-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 700px) { .wed-cards { grid-template-columns: repeat(var(--pair, 2), minmax(0, 1fr)); } }
+@media (min-width: 900px) { .wed-cards.is-compact { grid-template-columns: repeat(var(--cards, 3), minmax(0, 1fr)); } }
+@media (min-width: 1150px) { .wed-cards { grid-template-columns: repeat(var(--cards, 4), minmax(0, 1fr)); } }
 .wed-card { position: relative; display: flex; align-items: flex-end; min-height: clamp(440px, 44vw, 620px); overflow: hidden; border-radius: 26px; color: #fffdf8; isolation: isolate; box-shadow: 0 30px 60px -40px rgba(50, 35, 25, 0.6); }
 .is-compact .wed-card { min-height: 340px; }
 .wed-card .wed-visual { position: absolute; inset: 0; z-index: -2; }

@@ -10,8 +10,8 @@ import { OccasionAnimationLayer } from './OccasionAnimationLayer.jsx';
 // =====================================================
 // OCCASION HERO — three compositions chosen per occasion:
 //  banner : full-bleed editorial photograph, copy on its open side (Birthday, Love, Wedding,
-//           Anniversary, New Baby), or an animated dance in a ballroom when `hero.scene` is set
-//           (Anniversary, WaltzScene.jsx)
+//           Anniversary, New Baby), or a live scene when `hero.scene` is set: a dance in a ballroom
+//           (Anniversary, WaltzScene.jsx), a tower of roses (Corporate, TowerScene.jsx)
 //  split  : deep-toned stage with an arched photo collage, or a full-width animated 3D garden when
 //           `hero.scene` is set (Romance, LoveScene.jsx)
 //  welcome: animated scene with theme choices (New Baby, NewBabyHero.jsx)
@@ -208,6 +208,7 @@ function Badges({ badges }) {
 
 // Loaded on demand, with its own styles.
 const WaltzScene = lazy(() => import('./WaltzScene.jsx'));
+const TowerScene = lazy(() => import('./TowerScene.jsx'));
 
 function BannerHero({ config }) {
   const { hero, animation, key } = config;
@@ -216,7 +217,7 @@ function BannerHero({ config }) {
     <section className={`ocx-hero is-banner${scene ? ' has-scene' : ''}`}>
       {scene ? (
         <Suspense fallback={<div className="ocx-waltz-space" />}>
-          <WaltzScene label={hero.scene} />
+          {key === 'corporate' ? <TowerScene label={hero.scene} image={hero.image} imageAlt={hero.imageAlt} /> : <WaltzScene label={hero.scene} />}
         </Suspense>
       ) : (
         <>
@@ -236,6 +237,7 @@ function BannerHero({ config }) {
           <p className="ocx-hero-text">{hero.text}</p>
           <Actions hero={hero} />
           <Badges badges={hero.badges} />
+          {scene && hero.note && <p className="ocx-hero-note">{hero.note}</p>}
         </div>
         {hero.stamp && <BirthdayStamp stamp={hero.stamp} />}
         {hero.keepsake && !scene && <AnniversaryKeepsake keepsake={hero.keepsake} />}

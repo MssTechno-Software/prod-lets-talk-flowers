@@ -1,0 +1,38 @@
+/* "Say It With a Box of Roses" (RoseBox.jsx), Corporate page only. Loaded with that component. */
+
+.rsb { --rsb-glow: #dfe9df; position: relative; overflow: hidden; padding: clamp(52px, 6vw, 92px) 0; background: linear-gradient(#fffdf8, #f7f0e3); }
+.rsb.is-blush { --rsb-glow: #fbdcda; }
+.rsb.is-champagne { --rsb-glow: #fbe2bd; }
+.rsb.is-burgundy { --rsb-glow: #f3cfd0; }
+.rsb-wrap { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: center; gap: clamp(28px, 5vw, 80px); width: min(1256px, 100% - 40px); margin-inline: auto; }
+
+/* ---------------- the box ---------------- */
+.rsb-stage { position: relative; aspect-ratio: 1.06; }
+.rsb-stage::before { content: ''; position: absolute; inset: 1% 3%; border-radius: 50%; background: radial-gradient(closest-side, var(--rsb-glow), color-mix(in srgb, var(--rsb-glow) 38%, transparent) 64%, transparent); }
+.rsb-ring { position: absolute; left: 50%; top: 45%; width: 78%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; border: 2px solid rgba(180, 138, 67, 0.7); box-shadow: 0 0 0 7px rgba(255, 253, 247, 0.75), 0 0 0 8px rgba(180, 138, 67, 0.4); }
+.rsb-scene { position: absolute; inset: 0; opacity: 0; transition: opacity 500ms ease; touch-action: pan-y; }
+.rsb-scene.is-on { opacity: 1; }
+.rsb-scene canvas { display: block; width: 100%; height: 100%; }
+.rsb-label { position: absolute; left: 50%; top: 45%; display: grid; gap: 10px; width: 62%; margin: 0; padding: 34px 20px; translate: -50% -50%; border: 2px solid #b48a43; outline: 1px solid #d9bd84; outline-offset: -10px; text-align: center; background: #fffaf0; box-shadow: 0 24px 40px -24px rgba(60, 50, 25, 0.5); }
+.rsb-label span { font-family: 'Great Vibes', cursive; font-size: 40px; color: #17322a; }
+
+/* ---------------- choosing ---------------- */
+.rsb .ocx-sub { text-wrap: pretty; }
+.rsb-field { display: block; margin: 20px 0 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: #3c5a4e; }
+.rsb-chips, .rsb-swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.rsb :is(.rsb-chips, .rsb-swatches) button { min-height: 44px; padding: 0 16px; border: 1px solid #dccfb2; border-radius: 22px; font-size: 14px; color: #3c5a4e; background: rgba(255, 255, 255, 0.8); cursor: pointer; transition: border-color 200ms ease, background-color 200ms ease, color 200ms ease; }
+.rsb-swatches button { display: inline-flex; align-items: center; gap: 9px; }
+.rsb-swatches i { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #fffdf6, #ecd9b4); box-shadow: inset 0 0 0 1px rgba(90, 70, 30, 0.22); }
+.rsb-swatches .is-blush i { background: radial-gradient(circle at 38% 34%, #ffdcdc, #e58e9c); }
+.rsb-swatches .is-champagne i { background: radial-gradient(circle at 38% 34%, #ffe4c2, #dd9a5a); }
+.rsb-swatches .is-burgundy i { background: radial-gradient(circle at 38% 34%, #c93a5a, #6d0f2a); }
+.rsb :is(.rsb-chips, .rsb-swatches) button:hover { border-color: #b48a43; }
+.rsb :is(.rsb-chips, .rsb-swatches) button[aria-pressed='true'] { border-color: #1f4a3c; color: #fff; background: #1f4a3c; }
+.rsb :is(.rsb-chips, .rsb-swatches) button:focus-visible { outline: 2px solid #1f4a3c; outline-offset: 3px; }
+.rsb-hint { min-height: 48px; margin: 18px 0 0; font-size: 15px; line-height: 1.6; color: #55655c; }
+.rsb-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 0; }
+
+@media (max-width: 899px) {
+  .rsb-wrap { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .rsb-stage { width: min(100%, 540px); margin-inline: auto; }
+}

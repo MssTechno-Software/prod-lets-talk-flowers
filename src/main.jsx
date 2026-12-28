@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App.jsx';
 import { ErrorBoundary, reloadForNewVersion } from './components/common/ErrorBoundary.jsx';
 import { StoreProvider } from './store/StoreContext.jsx';
+import { startAnalytics } from './utils/analytics.js';
 import './index.css';
 import './styles/pages.css';
 import './styles/ltf-base.css';
@@ -20,6 +21,8 @@ import './styles/ltf-pages.css';
 window.addEventListener('vite:preloadError', (event) => {
   if (reloadForNewVersion()) event.preventDefault();
 });
+
+startAnalytics();
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

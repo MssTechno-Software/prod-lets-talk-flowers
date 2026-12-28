@@ -3,7 +3,7 @@ import { ArrowRight, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PageTitle } from '../components/Common.jsx';
 import { Seo } from '../seo/Seo.jsx';
-import { staticPageMeta } from '../seo/core.js';
+import { STATIC_PAGES, staticPageMeta } from '../seo/core.js';
 import { SafeImage } from '../components/common/SafeImage.jsx';
 import {
   Breadcrumbs,
@@ -54,7 +54,7 @@ export default function EventsPage() {
 
   return (
     <div className="ltf pg-white animate-fade-up">
-      <PageTitle title="Weddings & Cultural Events" />
+      <PageTitle title={STATIC_PAGES['/events'].title} />
       <Seo meta={staticPageMeta('/events')} />
 
       {/* WEDDING HERO */}

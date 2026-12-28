@@ -13,7 +13,7 @@ const FOV = 30;
 const HALF = Math.tan((FOV * Math.PI) / 360);
 
 // The story, 0 … 1
-export const COUNT = [0.1, 0.38]; // the last sixty seconds of the year
+const COUNT = [0.1, 0.38]; // the last sixty seconds of the year
 export const STRIKE = 0.385; // midnight
 const CLINK = 0.545;
 const OPENS = [0.65, 0.745]; // the clock face opens
@@ -129,7 +129,7 @@ function bank() {
 }
 
 export async function build(host, phone) {
-  const stage = await Stage.open(host, { sharpest: phone ? 1.75 : 1.5, special: true });
+  const stage = await Stage.open(host, { sharpest: phone ? 1.75 : 1.5, needs: ['special'] });
   const round = (from, to, n, f) => Array.from({ length: n + 1 }, (_, i) => f(from + ((to - from) * i) / n));
   const cup = coupe();
   const plans = [];
@@ -169,7 +169,7 @@ export async function build(host, phone) {
 // ---------------- one moment of the story ----------------
 
 /** The seconds since 11:59:00; the hand moves in small ticks. */
-export const secondsAt = (p) => {
+const secondsAt = (p) => {
   const s = p < COUNT[1] ? clamp((p - COUNT[0]) / (COUNT[1] - COUNT[0])) * 60 : 60 + clamp((p - COUNT[1]) / (PARTS[3] + 0.02 - COUNT[1])) * 60;
   return Math.floor(s) + ease(s % 1, 0.55, 1);
 };

@@ -39,6 +39,7 @@ import {
 import '../../styles/occasion-redesign.css';
 import '../../styles/occasion-decor.css';
 import '../../styles/occasion-celebrations.css';
+import '../../styles/occasion-corporate.css';
 
 // =====================================================
 // REDESIGNED OCCASION PAGE (OccasionPageLayout)
@@ -57,6 +58,10 @@ const ColourStory = lazy(() => import('./ColourStory.jsx'));
 // They dance, and with every number of roses they have grown older; then the visitor's own number (Anniversary).
 const YearsStory = lazy(() => import('./YearsStory.jsx'));
 const YourYears = lazy(() => import('./YourYears.jsx'));
+// A glass lift brings flowers to every floor of an office tower (Corporate).
+const FloorsStory = lazy(() => import('./FloorsStory.jsx'));
+// The visitor's message and flowers on a box of roses (Corporate).
+const RoseBox = lazy(() => import('./RoseBox.jsx'));
 
 /** Fades a section in the first time it is reached (instant with reduced motion). */
 function Reveal({ children }) {
@@ -278,6 +283,12 @@ export function OccasionRedesign({ config }) {
         <Suspense fallback={<div className="ocx-years-space" />}>
           <YearsStory copy={config.years} />
           <YourYears copy={config.yourYears} />
+        </Suspense>
+      )}
+      {config.floors && (
+        <Suspense fallback={<div className="ocx-floors-space" />}>
+          <FloorsStory copy={config.floors} />
+          <RoseBox copy={config.roseBox} />
         </Suspense>
       )}
       {config.intro && (

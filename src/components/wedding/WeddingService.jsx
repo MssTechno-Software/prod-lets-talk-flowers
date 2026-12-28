@@ -6,12 +6,13 @@ import { PageTitle } from '../Common.jsx';
 import { Breadcrumbs } from '../common/StateFeedback.jsx';
 import { OccasionAnimationLayer } from '../occasion/OccasionAnimationLayer.jsx';
 import { ExperienceCards, PlanBand, Reveal, WeddingProducts, WeddingVisual } from './WeddingParts.jsx';
-import { WEDDING_LANDING, WEDDING_SERVICES } from './weddingConfig.js';
+import { WEDDING_LANDING, WEDDING_SERVICES, enabledPages } from './weddingConfig.js';
 
 /** One wedding service (arches, bridesmaids bouquets, ceremony florals) with its live products. */
 export function WeddingService({ service }) {
   const { key, name, tradition, hero, styles, stylesTitle } = service;
   const path = `weddings/${key}`;
+  const others = enabledPages(WEDDING_SERVICES, key);
 
   return (
     <div className={`ltf wed-page wed--service wed--${key}`}>
@@ -64,12 +65,14 @@ export function WeddingService({ service }) {
       <WeddingProducts path={path} />
       <PlanBand />
 
-      <section className="wed-section is-more">
-        <div className="wed-wrap">
-          <p className="wed-kicker wed-more-head">More Wedding Florals</p>
-          <ExperienceCards compact experiences={Object.values(WEDDING_SERVICES).filter((x) => x.key !== key)} />
-        </div>
-      </section>
+      {others.length > 0 && (
+        <section className="wed-section is-more">
+          <div className="wed-wrap">
+            <p className="wed-kicker wed-more-head">More Wedding Florals</p>
+            <ExperienceCards compact experiences={others} />
+          </div>
+        </section>
+      )}
     </div>
   );
 }

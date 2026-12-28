@@ -79,7 +79,7 @@ function cutRoses() {
 }
 
 export async function build(host, year) {
-  const stage = await Stage.open(host, { sharpest: 1.5, special: true });
+  const stage = await Stage.open(host, { sharpest: 1.5, needs: ['special'] });
   const round = (from, to, n, f) => Array.from({ length: n + 1 }, (_, i) => f(from + ((to - from) * i) / n));
   const next = seeded(14);
   // the houses stand in half a circle behind and beside the tower

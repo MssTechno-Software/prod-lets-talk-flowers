@@ -11,6 +11,10 @@ const PROVINCE_BY_PREFIX = {
   R: 'MB', S: 'SK', T: 'AB', V: 'BC', X: 'NT', Y: 'YT',
 };
 
+// Postal areas outside Toronto whose zones are ON in BigCommerce (see DELIVERY_LOCATIONS in data/navigation.js):
+// Pickering and Ajax (L1), Markham (L3, L6), Vaughan (L4, L6), Mississauga (L4, L5).
+const GTA_DELIVERY_REGEX = /^L(?:1[STVWXYZ]|3[PRST]|4[HJKLTVWXYZ]|5|6[ABCEG])/;
+
 /** "m4j1l2" -> "M4J 1L2" */
 export function formatCanadianPostalInput(raw) {
   const cleaned = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
@@ -45,9 +49,9 @@ export function validateCanadianPostalCode(raw) {
     zoneLabel:
       prefix === 'M'
         ? 'Toronto Same-Day Studio Delivery'
-        : prefix === 'L'
+        : GTA_DELIVERY_REGEX.test(formatted)
           ? 'GTA Same-Day Express Delivery'
-          : `${province} Partner Florist Delivery`,
+          : 'Delivery availability checked at checkout',
     error: '',
   };
 }

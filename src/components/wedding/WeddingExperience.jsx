@@ -9,12 +9,13 @@ import { prefersReducedMotion } from '../flower-gallery/useReveal.js';
 import { OccasionAnimationLayer } from '../occasion/OccasionAnimationLayer.jsx';
 import { Mandala, Toran, WeddingDefs } from './WeddingArt.jsx';
 import { ComingSoonCollection, ExperienceCards, PlanBand, Reveal, WeddingVisual } from './WeddingParts.jsx';
-import { WEDDING_EXPERIENCES } from './weddingConfig.js';
+import { WEDDING_EXPERIENCES, enabledPages } from './weddingConfig.js';
 
 /** One wedding tradition. The structure is shared; palette, hero, layout and motion are its own. */
 export function WeddingExperience({ experience }) {
   const { key, name, hero, layout, sections } = experience;
   const { hash } = useLocation();
+  const others = enabledPages(WEDDING_EXPERIENCES, key);
 
   // Menu links point at a section (/weddings/vivaha#mandap-decorations).
   useEffect(() => {
@@ -77,12 +78,14 @@ export function WeddingExperience({ experience }) {
       <ComingSoonCollection items={experience.collection} />
       <PlanBand />
 
-      <section className="wed-section is-more">
-        <div className="wed-wrap">
-          <p className="wed-kicker wed-more-head">Explore the Other Celebrations</p>
-          <ExperienceCards compact experiences={Object.values(WEDDING_EXPERIENCES).filter((x) => x.key !== key)} />
-        </div>
-      </section>
+      {others.length > 0 && (
+        <section className="wed-section is-more">
+          <div className="wed-wrap">
+            <p className="wed-kicker wed-more-head">Explore the Other Celebrations</p>
+            <ExperienceCards compact experiences={others} />
+          </div>
+        </section>
+      )}
     </div>
   );
 }

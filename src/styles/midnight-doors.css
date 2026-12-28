@@ -1,0 +1,79 @@
+/* "Midnight Doors" (MidnightDoors.jsx), the countdown on the New Year homepage. Loaded with that component.
+   The room, the doors and the city are part of the 3D scene. The section has the colour of the wall until that has
+   been drawn; the scene has the sky behind the city. */
+
+.nyd { --nyd-ink: #35301c; --nyd-soft: #5c5840; --nyd-gold: #86600f; --nyd-top: 140px; /* the site header */ position: relative; isolation: isolate; color: var(--nyd-ink); }
+.nyd-pin { position: sticky; top: var(--nyd-top); height: max(540px, calc(100vh - var(--nyd-top))); height: max(540px, calc(100svh - var(--nyd-top))); overflow: hidden; background: linear-gradient(180deg, #dedbc9 0 86%, #e9e0d5 86%); }
+/* once the doors are open there is a way to walk, and the picture stays in view for its length */
+.nyd.is-open:not(.is-bare) .nyd-pin { height: calc(100vh - var(--nyd-top)); height: calc(100svh - var(--nyd-top)); min-height: 0; }
+.nyd.is-open:not(.is-bare):not(.is-still)::after { content: ''; display: block; height: 212vh; height: 212svh; }
+.nyd::before { content: ''; position: absolute; inset: 0 0 auto; z-index: 3; height: 3px; background: linear-gradient(90deg, #c9a04a, #f5dfa4 30%, #c9a04a 60%, #f5dfa4); }
+.nyd-scene { position: absolute; inset: 0; z-index: 0; opacity: 0; transition: opacity 800ms ease; background: radial-gradient(60% 34% at 38% 80%, rgba(255, 240, 214, 0.9), rgba(255, 240, 214, 0)), radial-gradient(34% 5% at 78% 34%, rgba(255, 226, 214, 0.5), rgba(255, 226, 214, 0)), radial-gradient(26% 4% at 14% 47%, rgba(255, 232, 214, 0.55), rgba(255, 232, 214, 0)), linear-gradient(180deg, #7f6cab 0%, #a981b4 20%, #d995ac 42%, #f3b79f 60%, #ffdcb4 74%, #fff0d8 100%); }
+.nyd-scene.is-on { opacity: 1; }
+.nyd-scene canvas { display: block; width: 100%; height: 100%; }
+
+/* ---------------- words: in the panel of the wall beside the doors ---------------- */
+.nyd-words { position: absolute; left: 64.5%; right: max(3.5vw, 28px); top: 45%; z-index: 2; max-width: 480px; transform: translateY(-50%); }
+.nyd-say { animation: nydSay 900ms ease both; }
+@keyframes nydSay { from { opacity: 0; translate: 0 18px; } }
+.nyd-kicker { margin: 0 0 14px; font-size: 12px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--nyd-gold); }
+.nyd-title { margin: 0; font-family: var(--ltf-font-serif); font-size: clamp(32px, 3.7vw, 58px); font-weight: 600; font-variant-numeric: lining-nums; line-height: 1.04; letter-spacing: -0.01em; text-wrap: balance; }
+.nyd-text { margin: 18px 0 0; max-width: 42ch; font-size: clamp(15px, 1.1vw, 17px); line-height: 1.65; color: var(--nyd-soft); text-wrap: pretty; }
+.nyd-left { margin: 18px 0 0; font-size: 15px; color: var(--nyd-soft); }
+.nyd-left b { font-weight: 700; color: var(--nyd-ink); }
+.nyd-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0 0; }
+.nyd-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; color: #fffdf5; background: linear-gradient(135deg, #a07422, #6d5015); box-shadow: 0 12px 26px rgba(92, 70, 20, 0.28); cursor: pointer; transition: transform 220ms ease, box-shadow 220ms ease; }
+.nyd-btn:hover { transform: translateY(-2px); box-shadow: 0 16px 32px rgba(92, 70, 20, 0.34); }
+.nyd-btn.is-ghost { color: #5f4610; background: rgba(255, 253, 246, 0.82); box-shadow: inset 0 0 0 1px rgba(140, 104, 30, 0.5); }
+.nyd :is(a, button):focus-visible { outline: 2px solid #5f4610; outline-offset: 3px; }
+
+/* ---------------- the doors are open; and in the city, nothing but the button ---------------- */
+.nyd-hint { display: inline-flex; align-items: center; gap: 8px; margin: 24px 0 0; font-size: 14px; font-weight: 700; color: var(--nyd-gold); }
+.nyd-hint svg { animation: nydNudge 1.8s ease-in-out infinite; }
+@keyframes nydNudge { 0%, 100% { translate: 0 -2px; } 50% { translate: 0 4px; } }
+.nyd-shop { position: absolute; left: 50%; bottom: clamp(20px, 5vh, 44px); z-index: 2; margin: 0; translate: -50%; }
+.nyd-shop .nyd-btn { min-height: 56px; padding: 0 34px; font-size: 17px; box-shadow: 0 0 0 4px rgba(255, 250, 240, 0.72), 0 14px 34px rgba(70, 40, 40, 0.42); }
+.nyd.is-still.is-open .nyd-hint { display: none; }
+
+/* ---------------- phones and upright screens: the doors above, the words below on the marble ---------------- */
+@media (max-aspect-ratio: 11/10) {
+  .nyd-pin { height: auto; padding-bottom: 44px; background: linear-gradient(180deg, #dedbc9 0 min(100vw, 560px), #ece4da min(110vw, 640px), #f6f0e6); }
+  .nyd-scene { position: relative; inset: auto; height: min(122vw, 860px); }
+  .nyd-words { position: relative; left: auto; right: auto; top: auto; max-width: 560px; margin: 24px auto 0; padding: 0 22px; transform: none; text-align: center; }
+  /* open: the picture fills the screen, the words stand on its floor */
+  .nyd.is-open:not(.is-bare) .nyd-pin { padding: 0; }
+  .nyd.is-open:not(.is-bare) .nyd-scene { position: absolute; inset: 0; height: auto; }
+  .nyd.is-open:not(.is-bare) .nyd-words { position: absolute; inset: auto 0 0; max-width: none; margin: 0; padding: 60px 22px 26px; background: linear-gradient(180deg, rgba(246, 240, 230, 0), rgba(246, 240, 230, 0.94) 56px); }
+  .nyd-kicker { margin-bottom: 10px; font-size: 11px; }
+  .nyd-title { font-size: clamp(32px, 8.6vw, 54px); }
+  .nyd-text { margin: 12px auto 0; font-size: 15px; line-height: 1.55; }
+  .nyd-left { margin-top: 12px; }
+  .nyd-actions { justify-content: center; gap: 10px; margin-top: 20px; }
+}
+/* ---------------- low screens: a small laptop, a phone on its side ---------------- */
+@media (max-height: 620px) and (min-aspect-ratio: 11/10) {
+  .nyd-pin { height: clamp(340px, 100vh, 580px); }
+  .nyd-title { font-size: clamp(25px, 3vw, 40px); }
+  .nyd-text { margin-top: 10px; font-size: 14px; line-height: 1.5; }
+  .nyd-left { margin-top: 10px; font-size: 14px; }
+  .nyd-actions { gap: 8px; margin-top: 14px; }
+  .nyd-btn { min-height: 42px; padding: 0 16px; font-size: 13.5px; }
+  .nyd-shop .nyd-btn { min-height: 46px; padding: 0 22px; font-size: 15px; }
+}
+@media (max-height: 460px) and (min-aspect-ratio: 11/10) {
+  .nyd-kicker { margin-bottom: 6px; font-size: 10px; }
+  .nyd-text { display: none; }
+}
+
+/* ---------------- no WebGL: the numbers on plain cards ---------------- */
+.nyd-plain { position: absolute; left: 31%; top: 50%; display: grid; grid-template-columns: repeat(2, minmax(110px, 170px)); gap: 14px; translate: -50% -50%; }
+.nyd-plain p { margin: 0; padding: 22px 10px 18px; text-align: center; background: #fffaf0; box-shadow: inset 0 0 0 1px #c59a4c, 0 14px 30px rgba(92, 70, 20, 0.16); }
+.nyd-plain b { display: block; font-family: var(--ltf-font-serif); font-size: 62px; font-variant-numeric: lining-nums tabular-nums; line-height: 1; color: #96661a; }
+.nyd-plain span { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #6d4611; }
+@media (max-aspect-ratio: 11/10) {
+  .nyd-plain { position: static; justify-content: center; padding-top: 36px; translate: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nyd-say, .nyd-hint svg { animation: none; }
+  .nyd-btn, .nyd-scene { transition: none; }
+}

@@ -1,3 +1,5 @@
+import { ANALYTICS_ID } from '../utils/analytics.js';
+
 // Store policies from the original site. Delivery fees are not quoted here: BigCommerce calculates
 // them at checkout for the shopper's address. Please review this wording with the business.
 export const POLICIES = {
@@ -70,6 +72,15 @@ export const POLICIES = {
           'We do not have access to your complete card number or PIN.',
         ],
       },
+      // Shown only while Google Analytics is switched on (websiteConfig.googleAnalyticsId).
+      ...(ANALYTICS_ID
+        ? [
+            {
+              heading: 'Website Analytics',
+              body: 'We use Google Analytics to understand how visitors use our website, such as which pages are viewed and how visitors reach us. Google Analytics uses cookies for this. We do not use it for advertising. You can block these cookies in your browser settings or with the Google Analytics opt-out add-on.',
+            },
+          ]
+        : []),
     ],
     closing: {
       lead: 'Your privacy and security matter to us.',

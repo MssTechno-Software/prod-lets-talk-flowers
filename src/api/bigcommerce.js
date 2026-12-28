@@ -3,6 +3,7 @@
 // request to BigCommerce and adds the secret storefront token, so the token never reaches the browser.
 
 import { excerptFromSummary, prepareArticle } from '../blog/content.js';
+import { PRODUCT_COPY } from '../data/productCopy.js';
 
 const ENDPOINT = '/api/graphql';
 const CUSTOMER_TOKEN_KEY = 'ltf-customer-token';
@@ -117,22 +118,37 @@ function mapOption(o) {
   };
 }
 
-/** Converts a BigCommerce product into the shape the pages use. */
+// Text left over from setting the store up ("test", "Test Text", "Flowers") is not a description.
+const MIN_DESCRIPTION = 20;
+const ownText = (text) => ((text ?? '').trim().length >= MIN_DESCRIPTION ? text : '');
+const ownAlt = (alt, name) => (alt && alt !== name && !/^test\b/i.test(alt) ? alt : '');
+
+/**
+ * Converts a BigCommerce product into the shape the pages use. What BigCommerce has always comes
+ * first; a missing description or photo text is filled from src/data/productCopy.js.
+ */
 export function mapProduct(p) {
+  const slug = pathToSlug(p.path);
+  const copy = PRODUCT_COPY[slug];
   const price = p.prices?.price.value ?? 0;
   const was = [p.prices?.basePrice?.value, p.prices?.retailPrice?.value].find((v) => v && v > price);
   const { numberOfReviews = 0, summationOfRatings = 0 } = p.reviewSummary ?? {};
-  const images = edges(p.images).map((i) => ({ url: i.url, alt: i.altText }));
+  const imageAlt = ownAlt(p.defaultImage?.altText, p.name) || copy?.alt || p.name;
+  // The written photo text describes the main photo only; the others are numbered.
+  const images = edges(p.images).map((i, n) => ({
+    url: i.url,
+    alt: ownAlt(i.altText, p.name) || (i.isDefault ? imageAlt : `${p.name}, photo ${n + 1}`),
+  }));
   const options = edges(p.productOptions).map(mapOption);
   return {
     id: p.entityId,
-    slug: pathToSlug(p.path),
+    slug,
     name: p.name,
     price,
     currency: p.prices?.price.currencyCode,
     compareAt: was ?? null,
     image: p.defaultImage?.url ?? images[0]?.url ?? null,
-    imageAlt: p.defaultImage?.altText || p.name,
+    imageAlt,
     images,
     inStock: p.inventory?.isInStock ?? true,
     /** BigCommerce availability status: 'Available' | 'Preorder' | 'Unavailable' (product detail only). */
@@ -140,7 +156,7 @@ export function mapProduct(p) {
     rating: numberOfReviews > 0 ? summationOfRatings / numberOfReviews : null,
     reviews: numberOfReviews,
     sku: p.sku,
-    description: p.fullText ?? p.plainTextDescription ?? '',
+    description: ownText(p.fullText ?? p.plainTextDescription) || copy?.text || '',
     descriptionHtml: p.description ?? '',
     /** Meta description set in BigCommerce Admin (product › SEO); empty when not set. */
     metaDescription: p.seo?.metaDescription ?? '',

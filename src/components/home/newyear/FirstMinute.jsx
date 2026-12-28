@@ -6,7 +6,7 @@ import { useNear } from '../../occasion/tributeKit.jsx';
 import { celebrationYear } from './Fireworks.jsx';
 import { clamp, dye, ease, inTurn } from './bloomStage.js';
 import { restOffScreen } from './offScreenRest.js';
-import { COUNT, PARTS, STILL, STOPS, build, cityAt, middleOf, paint, secondsAt } from './firstMinuteScene.js';
+import { PARTS, STILL, STOPS, build, cityAt, middleOf, paint } from './firstMinuteScene.js';
 import '../../../styles/first-minute.css';
 
 // =====================================================
@@ -71,7 +71,6 @@ export default function FirstMinute() {
   const [bare, setBare] = useState(false); // no WebGL
   const stageBox = useRef(null);
   const host = useRef(null);
-  const clock = useRef(null);
   const city = useRef(null);
   const words = useRef([]);
   const alive = useRef(true);
@@ -91,7 +90,6 @@ export default function FirstMinute() {
     const header = document.querySelector('.ltf-header');
     const texts = [...words.current];
     const pointer = { x: 0, y: 0, toX: 0, toY: 0 };
-    const seen = {};
     let taps = [];
     let phone = window.matchMedia(UPRIGHT).matches;
     let things = null;
@@ -117,17 +115,10 @@ export default function FirstMinute() {
         paint(things, still ? STILL : p, still ? 6 : t, pointer, taps, phone);
         things.stage.show();
       }
-      if (still || !clock.current) return;
-      // the time, the light and the words
-      const s = secondsAt(p);
-      const time = p < COUNT[1] ? `11:59:${String(Math.min(59, Math.floor(s))).padStart(2, '0')}` : s < 120 ? `12:00:${String(Math.floor(s - 60)).padStart(2, '0')}` : '12:01';
-      if (time !== seen.time) {
-        seen.time = time;
-        clock.current.textContent = time;
-      }
+      if (still || !city.current) return;
+      // the city and the words
       const [aside, size] = cityAt(p, phone);
       city.current.style.transform = `translate3d(${aside.toFixed(2)}%,0,0) scale(${size.toFixed(4)})`;
-      clock.current.style.opacity = 1 - ease(p, 0.83, 0.88); // the roses come up here
       PARTS.forEach((from, i) => {
         const [a, b] = [i ? ease(p, from, from + 0.045) : 1, i < 3 ? ease(p, PARTS[i + 1] - 0.045, PARTS[i + 1] - 0.005) : 0];
         const k = a * (1 - b);
@@ -277,11 +268,6 @@ export default function FirstMinute() {
             role="img"
             aria-label="A golden clock in a wreath of rosebuds strikes midnight: the roses open, two champagne glasses touch, and fireworks burst into flower petals"
           />
-        )}
-        {!flat && (
-          <p className="nym-time" aria-hidden="true">
-            <span ref={clock}>11:59:00</span>
-          </p>
         )}
         {parts.map((one, i) => (
           <Words key={one.kicker} words={one} i={i} register={register} as={i ? 'h3' : 'h2'} id={i ? undefined : 'nym-title'}>

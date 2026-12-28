@@ -130,7 +130,7 @@ function ProductDetail({ product }) {
   };
 
   const accordions = [
-    // Only shown when BigCommerce has a description for this product.
+    // Only shown when the product has a description (BigCommerce, else src/data/productCopy.js).
     ...(paragraphs.length ? [{ id: 'details', title: 'Arrangement Details', content: paragraphs }] : []),
     {
       id: 'delivery',
@@ -169,7 +169,7 @@ function ProductDetail({ product }) {
                       aria-pressed={active}
                       className={`pdp-thumb${active ? ' is-active' : ''}`}
                     >
-                      <SafeImage src={img.url} alt={`${product.name} — photo ${idx + 1}`} wrapperClassName="pdp-thumb-img" />
+                      <SafeImage src={img.url} alt={img.alt || `${product.name} — photo ${idx + 1}`} wrapperClassName="pdp-thumb-img" />
                       <span className="pdp-thumb-label">Photo {idx + 1}</span>
                     </button>
                   );

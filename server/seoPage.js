@@ -3,8 +3,8 @@
 // summary already in it — and with the right HTTP status:
 //   200  known pages, live BigCommerce products, categories and published blog posts
 //   404  products / categories / blog posts / paths that don't exist (the app still shows its "not found" page)
-//   301  /path/ → /path (one URL per page) and old BigCommerce product URLs (/orchids-and-pearls/)
-//        → /product/orchids-and-pearls
+//   301  /path/ → /path (one URL per page), old BigCommerce product URLs (/orchids-and-pearls/)
+//        → /product/orchids-and-pearls, and retired pages (MOVED_PATHS)
 //
 // The page itself is unchanged: the same index.html and app load for every visitor, crawler or not.
 // Only tags in <head> and a <noscript> block (shown only when JavaScript is off) differ per URL.
@@ -24,7 +24,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { PRODUCT_DETAIL_FIELDS, loadBlogPost, loadBlogPosts, mapProduct } from '../src/api/bigcommerce.js';
 import { topicLinks } from '../src/blog/content.js';
-import { getCategory } from '../src/data/navigation.js';
+import { MOVED_PATHS, getCategory } from '../src/data/navigation.js';
 import {
   BODY_END,
   HEAD_END,
@@ -131,6 +131,7 @@ export async function resolvePage(rawPath, env, opts = {}) {
 
   const segments = path.split('/').filter(Boolean);
   if (path === '/') return { status: 200, meta: homeMeta() };
+  if (Object.hasOwn(MOVED_PATHS, path)) return { status: 301, location: MOVED_PATHS[path] };
   if (isPrivatePath(path)) return { status: 200, meta: privatePageMeta(path) };
   if (STATIC_PAGES[path]) return { status: 200, meta: staticPageMeta(path) };
   if (segments[0] === 'policies' && segments.length === 2) return { status: 200, meta: policyMeta(segments[1]) };

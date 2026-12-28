@@ -115,7 +115,9 @@ export default function App() {
             <Route path="/love-and-romance" element={<OccasionLandingPage occasion="romance" />} />
             <Route path="/anniversary" element={<OccasionLandingPage occasion="anniversary" />} />
             <Route path="/new-baby" element={<OccasionLandingPage occasion="newBaby" />} />
+            <Route path="/corporate" element={<OccasionLandingPage occasion="corporate" />} />
             {/* Retired pages: old links and bookmarks go to the closest current page. */}
+            <Route path="/thank-you" element={<Navigate to="/thanksgiving" replace />} />
             <Route path="/romance" element={<Navigate to="/love-and-romance" replace />} />
             <Route path="/valentines" element={<Navigate to="/love-and-romance" replace />} />
             <Route path="/congratulations" element={<Navigate to="/occasions" replace />} />

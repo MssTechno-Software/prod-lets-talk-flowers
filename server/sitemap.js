@@ -12,10 +12,10 @@
 //
 // If BigCommerce can't be reached, the sitemap still lists the fixed pages (a valid, shorter file).
 
-import { CATEGORIES, CATEGORY_TABS } from '../src/data/navigation.js';
+import { CATEGORIES, CATEGORY_TABS, MOVED_PATHS } from '../src/data/navigation.js';
 import { POLICIES } from '../src/data/policies.js';
 import { loadBlogPosts } from '../src/api/bigcommerce.js';
-import { BLOG_PAGE, STATIC_PAGES, absoluteUrl, escapeHtml, pathToSlug } from '../src/seo/core.js';
+import { BLOG_PAGE, SITE_URL, STATIC_PAGES, absoluteUrl, escapeHtml, pathToSlug } from '../src/seo/core.js';
 import { storefrontQuery } from './seoPage.js';
 
 const PAGE_SIZE = 50;
@@ -123,7 +123,16 @@ export async function handleSitemap(request, env, options = {}) {
       timer = setTimeout(() => reject(new Error(`catalog took longer than ${CATALOG_DEADLINE_MS} ms`)), options.deadlineMs ?? CATALOG_DEADLINE_MS);
     });
     const { categories, products, posts, empty } = await Promise.race([catalogPaths(env, options), deadline]).finally(() => clearTimeout(timer));
-    paths = [...fixed.filter((p) => !(configured.has(p) && empty.has(p))), ...categories, ...products, ...posts];
+    // Pages made of other categories (Love & Romance), while one of those has products.
+    const combined = Object.keys(CATEGORIES).filter((k) => CATEGORIES[k].sources?.some((s) => categories.includes(`/${s.path}`)));
+    paths = [
+      // The wedding pages are designed pages with content of their own, with or without products.
+      ...fixed.filter((p) => p.startsWith('/weddings/') || !(configured.has(p) && empty.has(p))),
+      ...combined,
+      ...categories,
+      ...products,
+      ...posts,
+    ].filter((p) => !Object.hasOwn(MOVED_PATHS, absoluteUrl(p).slice(SITE_URL.length)));
   } catch (error) {
     complete = false;
     console.error('[sitemap] BigCommerce catalog unavailable; listing fixed pages only:', error?.message);

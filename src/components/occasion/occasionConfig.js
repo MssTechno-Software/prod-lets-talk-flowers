@@ -430,4 +430,66 @@ export const OCCASION_PAGES = {
       { title: 'Plan a Baby Shower', text: 'Centrepieces, dessert-table florals and photo walls by our event team.', to: '/events', cta: 'Explore Event Florals', image: MEDIA.orchids },
     ],
   },
+  corporate: {
+    key: 'corporate',
+    route: 'corporate',
+    sources: sourcesFor('corporate'),
+    title: 'Corporate Flowers',
+    hero: {
+      layout: 'banner',
+      image: MEDIA.aboutAtelierStudio,
+      imageAlt: 'Our florists at work in the Danforth Avenue studio',
+      eyebrow: 'CORPORATE FLOWERS · TORONTO',
+      heading: ['Where Good', 'Business', 'Is in Bloom'],
+      text: 'Flowers for the front desk, the client who said yes and the team that made it happen. Hand-tied at 803 Danforth Ave and delivered to offices across Toronto & the GTA.',
+      cta: 'Shop Corporate Flowers',
+      secondary: { label: 'Talk To A Florist', to: '/contact-us' },
+      badges: ['Hand-Tied In Toronto', 'Same-Day Toronto Delivery', 'Free Gift Message'],
+      note: 'Tap the tower and watch it dance',
+      // the live 3D hero (TowerScene.jsx): without this line the photograph above is shown
+      scene: 'An architect’s model of downtown Toronto in ivory and brass: in the middle a twisting tower builds itself, and roses open on every one of its terraces',
+    },
+    // scroll story under the hero (FloorsStory.jsx)
+    floors: {
+      imageAlt: 'A building in cross-section with a glass lift: roses on the front desk of the lobby, along the boardroom table, on the desks of a team with something to celebrate, and at a party on the roof',
+      parts: [
+        { kicker: 'One working day', title: 'Every Floor in Bloom', text: 'One building, one glass lift, and flowers waiting at every stop. Scroll, and ride along.' },
+        { floor: 'L', kicker: '9:00 · The lobby', title: 'They meet your flowers first.', text: 'Before the handshake, before hello. Fresh roses on the front desk tell every visitor that they were expected.' },
+        { floor: '8', kicker: '11:00 · The boardroom', title: 'The meeting that felt different.', text: 'Low, fragrant and all along the table, so people still see each other. Good news on the wall helps too.' },
+        { floor: '21', kicker: '3:00 · The team', title: 'Somebody did something wonderful.', text: 'A first day, ten years, a deal signed at last. A bouquet on the right desk says it better than an email.' },
+        { floor: 'R', kicker: '6:00 · The rooftop', title: 'And tonight, everyone is invited.', text: 'Launches, galas and holiday parties, with flowers on every table. Tell us the date, and we will plan them with you.', cta: 'Shop Corporate Flowers', secondary: { label: 'Plan An Event', to: '/events' } },
+      ],
+    },
+    // "Say It With a Box of Roses" (RoseBox.jsx)
+    roseBox: {
+      kicker: 'Make It Yours',
+      title: 'Say It With a Box of Roses',
+      text: 'Choose the words and the flowers, and watch your next gift take shape.',
+      messages: ['Thank You', 'Welcome', 'Congratulations', 'Ten Years Together'],
+      flowers: {
+        ivory: { name: 'Ivory', text: 'White and ivory roses: calm, polished and right in every room.', to: '/search?q=white', cta: 'See White & Ivory' },
+        blush: { name: 'Blush', text: 'Soft pinks that feel personal: a welcome, a farewell, a warm thank-you.', to: '/search?q=pink', cta: 'See Blush & Pink' },
+        champagne: { name: 'Champagne', text: 'Golden, generous tones for milestones and good news.', to: '/shop-all?sort=price-desc', cta: 'See Signature Designs' },
+        burgundy: { name: 'Burgundy', text: 'Deep reds with presence, for the client you never want to lose.', to: '/search?q=red', cta: 'See Red Roses' },
+      },
+      secondary: { label: 'Ask For A Quote', to: '/contact-us' },
+    },
+    sections: ['moments', 'inspiration', 'consult', 'collection'],
+    copy: {
+      moments: { kicker: 'From Monday To Friday', title: 'Flowers That Work As Hard As You Do' },
+      inspiration: { kicker: 'More Than A Bouquet', title: 'For Every Kind Of Business', text: 'Three easy ways to begin.' },
+      consult: { kicker: 'Regular Orders & Events', title: 'Let’s Plan It Together', text: 'Tell us about your office, your event or the people you would like to thank. Our florists will suggest flowers that suit your space, your colours and your budget.' },
+      collection: { kicker: 'Ready For Your Office', title: 'The Corporate Collection' },
+    },
+    moments: [
+      { step: '01', title: 'The Front Desk', text: 'Fresh, elegant arrangements that greet everyone who walks in.', to: '/search?q=orchid', cta: 'See Orchids' },
+      { step: '02', title: 'The Client', text: 'A generous bouquet and a handwritten card, after the signature or just because.', to: '/shop-all?sort=price-desc', cta: 'Signature Designs' },
+      { step: '03', title: 'The Team', text: 'Birthdays, new babies, first days and work anniversaries, remembered in flowers.', to: '/birthday', cta: 'Birthday Flowers' },
+    ],
+    inspiration: [
+      { title: 'Floral Gift Cards', text: 'Let clients and colleagues choose for themselves.', to: '/gift-cards', cta: 'Shop Gift Cards', image: MEDIA.blushBouquet },
+      { title: 'Event Florals', text: 'Tables, stages and entrances for launches, galas and holiday parties.', to: '/events', cta: 'Explore Events', image: MEDIA.bridalBouquet },
+      { title: 'Orchids For The Office', text: 'Quiet, sculptural and long-lasting, for desks and reception areas.', to: '/search?q=orchid', cta: 'See Orchids', image: MEDIA.orchids },
+    ],
+  },
 };

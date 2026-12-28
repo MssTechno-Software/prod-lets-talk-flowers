@@ -12,7 +12,7 @@ import { Fireworks, celebrationYear } from './Fireworks.jsx';
 
 // =====================================================
 // THE MIDNIGHT BLOOM ATELIER — New Year concept for the homepage section that holds
-// "Santa's Flower Workshop" in Christmas mode (same position, rendered instead of it).
+// "Santa's Flower Workshop" in Christmas mode (there right below the hero, here after the New Year best sellers).
 //
 //  - A midnight editorial stage: fireworks over a champagne-lit night, three arched floral
 //    portraits, a gilded clock sweeping to midnight and two coupes raised in a toast.

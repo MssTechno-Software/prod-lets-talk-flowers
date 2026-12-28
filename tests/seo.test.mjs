@@ -101,9 +101,9 @@ test('business details are read from src/data/site.js without guessing', () => {
     addressCountry: 'CA',
   });
   assert.deepEqual(parseOpeningHours(), [
-    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '09:30', closes: '19:00' },
-    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Sunday'], opens: '10:00', closes: '17:00' },
-  ]);
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '10:00', closes: '18:00' },
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Saturday'], opens: '12:00', closes: '18:00' },
+  ], 'a closed day has no hours');
   assert.deepEqual(parseOpeningHours([{ days: 'Weekdays', time: 'by appointment' }]), [], 'unreadable rows are skipped');
   assert.equal(parseAddress('somewhere'), null);
 });
@@ -189,7 +189,8 @@ test('JSON-LD text cannot close its script element', () => {
 
 test('titles match the pages’ own PageTitle; unknown policy slugs point at the page they show', () => {
   assert.equal(categoryMeta('birthday', { name: 'Birthday' }).title, "Birthday Flowers Toronto | Let's Talk Flowers");
-  assert.equal(categoryMeta('new-baby', { name: 'New Baby' }).title, "New Baby | Let's Talk Flowers", 'pages without a local title keep their name');
+  assert.equal(categoryMeta('new-baby', { name: 'New Baby' }).title, "New Baby Flowers Toronto | Let's Talk Flowers");
+  assert.equal(categoryMeta('funerals/baskets', { name: 'Baskets' }).title, "Baskets | Let's Talk Flowers", 'pages without a local title keep their name');
   assert.equal(policyMeta('faqs').path, '/policies/faqs');
   assert.equal(policyMeta('nope').path, '/policies/delivery-information');
   const meta = productMeta({ name: 'MI AMOR', slug: 'mi-amor', price: 80, currency: 'CAD', inStock: true, image: null, images: [], description: '', categories: [] });
@@ -497,7 +498,7 @@ test('local category titles: one place name each, same text for the server and t
     assert.equal(categoryMeta(slug, { name: 'Anything' }).title, `${title} | Let's Talk Flowers`, slug);
     assert.equal(categoryTitle(`/${slug}/`, 'x'), title, 'slashes are ignored');
   }
-  assert.equal(categoryTitle('easter', 'Easter'), 'Easter');
+  assert.equal(categoryTitle('funerals/baskets', 'Baskets'), 'Baskets');
 });
 
 test('info pages link to the delivery and location pages for crawlers without JavaScript', () => {
@@ -512,4 +513,25 @@ test('info pages link to the delivery and location pages for crawlers without Ja
 test('no static sitemap.xml shadows the live one (canonical www URLs with products and posts)', async () => {
   const { existsSync } = await import('node:fs');
   assert.equal(existsSync('public/sitemap.xml'), false);
+});
+
+test('the same delivery areas are named everywhere (navigation.js, delivery page, llms.txt)', async () => {
+  const { DELIVERY_LOCATIONS } = await import('../src/data/navigation.js');
+  const cities = [...new Set(DELIVERY_LOCATIONS.map((l) => l.city.replace(/\s*\(.*\)$/, '')))];
+  const llms = readFileSync('public/llms.txt', 'utf8').match(/^Delivery areas: (.*?)\./m)[1];
+  assert.deepEqual(llms.split(/, | and /), cities);
+  const page = STATIC_PAGES['/delivery-areas'].description;
+  for (const city of cities) assert.ok(page.includes(city), city);
+  assert.equal(new Set(DELIVERY_LOCATIONS.map((l) => l.postalCode)).size, DELIVERY_LOCATIONS.length, 'the picker tells areas apart by postal code');
+});
+
+test('a typed postal code is only promised delivery where it is switched on', async () => {
+  const { DELIVERY_LOCATIONS } = await import('../src/data/navigation.js');
+  const { validateCanadianPostalCode } = await import('../src/utils/postal.js');
+  const label = (code) => validateCanadianPostalCode(code).zoneLabel;
+  for (const l of DELIVERY_LOCATIONS) assert.match(label(l.postalCode), /^(Toronto|GTA) Same-Day/, l.city);
+  // Richmond Hill, Oakville, Brampton, Aurora, Whitby, Montreal: switched off in BigCommerce.
+  for (const code of ['L4C 3B5', 'L6H 1A1', 'L6T 4E5', 'L4G 1A1', 'L1N 1A1', 'H2X 1Y4']) {
+    assert.equal(label(code), 'Delivery availability checked at checkout', code);
+  }
 });

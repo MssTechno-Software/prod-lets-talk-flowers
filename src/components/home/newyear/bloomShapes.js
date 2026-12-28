@@ -1,7 +1,7 @@
 // =====================================================
 // BLOOM SHAPES — the 3D models of the New Year homepage, made by calculation (no model files).
 //
-// Foil number balloons, a clock with its hands, champagne coupes, a small Toronto, and the plans that tell
+// Foil number balloons, letters in solid gold, a clock with its hands, champagne coupes, a small Toronto, and the plans that tell
 // bloomStage.js where every petal, piece of confetti and spark belongs.
 // A mesh is { data: Float32Array of x y z · nx ny nz · u v, faces: Uint32Array }.
 // =====================================================
@@ -19,7 +19,7 @@ export function seeded(seed) {
 }
 
 /** Packs a mesh and turns every triangle so that its front is where its normals point. */
-function pack(points, faces) {
+export function pack(points, faces) {
   const data = new Float32Array(points.length * 8);
   points.forEach((p, i) => data.set(p, i * 8));
   for (let i = 0; i < faces.length; i += 3) {
@@ -162,6 +162,169 @@ export function balloonDigit(digit) {
     }
   }
   return pack(points, faces);
+}
+
+// ---------------- letters and figures in solid gold ----------------
+
+const FINE = 4; // pixels in a cell, across and up
+const NEAR = 11; // cells: about half the width of the widest strokes
+
+/**
+ * A word or a figure as a solid block with rounded edges, standing on y = 0 with its middle at x = 0.
+ * Nobody sees its back, so it has none.
+ * @param {string} text
+ * @param {object} type
+ * @param {(size: number) => string} type.face  its typeface, for canvas
+ * @param {string} [type.unit]  the sign that is 1 high
+ * @param {number} [type.bold]  how much its strokes are widened
+ * @param {number} [type.grain]  it is read from the typeface in cells of this size
+ * @param {number} [type.edge]  how far its edge is rounded
+ */
+export function solidText(text, { face, unit = '0', bold = 0, grain: GRAIN = 1 / 104, edge: EDGE = 0.05, thick = 0.36 }) {
+  const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  pen.font = face(200);
+  const size = (200 * FINE) / GRAIN / pen.measureText(unit).actualBoundingBoxAscent;
+  pen.font = face(size);
+  const box = pen.measureText(text);
+  const more = (bold * FINE) / GRAIN; // pixels
+  const left = box.actualBoundingBoxLeft + more / 2;
+  const wide = ((left + box.actualBoundingBoxRight + more / 2) * GRAIN) / FINE;
+  const under = 3 + Math.ceil((Math.max(0, box.actualBoundingBoxDescent) + more / 2) / FINE); // cells below y = 0
+  const across = Math.ceil(wide / GRAIN) + 6;
+  const rows = Math.ceil((box.actualBoundingBoxAscent + more / 2) / FINE) + under + 3;
+  Object.assign(pen.canvas, { width: across * FINE, height: rows * FINE });
+  Object.assign(pen, { font: face(size), lineWidth: more, lineJoin: 'round' });
+  pen.fillText(text, 3 * FINE + left, (rows - under) * FINE);
+  if (more) pen.strokeText(text, 3 * FINE + left, (rows - under) * FINE);
+  const pixels = pen.getImageData(0, 0, across * FINE, rows * FINE).data;
+
+  const total = across * rows;
+  let ink = new Float32Array(total); // > 0 inside the letters
+  for (let y = 0; y < rows * FINE; y += 1) {
+    const row = (rows - 1 - Math.floor(y / FINE)) * across;
+    for (let x = 0; x < across * FINE; x += 1) ink[row + Math.floor(x / FINE)] += pixels[(y * across * FINE + x) * 4 + 3] / (255 * FINE * FINE);
+  }
+  const softer = (field, where) => {
+    const next = field.slice();
+    for (let i = across + 1; i < total - across - 1; i += 1) if (where(i)) next[i] = (field[i] * 4 + field[i - 1] + field[i + 1] + field[i - across] + field[i + across]) / 8;
+    return next;
+  };
+  ink = softer(ink, () => true).map((v) => v - 0.5);
+  const xOf = (c) => (c - 2.5) * GRAIN - wide / 2;
+  const yOf = (r) => (r - under + 0.5) * GRAIN;
+
+  // its outline: where the ink ends between two cells, and the pieces of line from one such place to the next
+  const rim = []; // x, y, and which way is out
+  const known = new Map();
+  const cut = (i, j) => {
+    const key = Math.min(i, j) * 2 + (Math.abs(i - j) === 1 ? 0 : 1);
+    if (!known.has(key)) {
+      const k = ink[i] / (ink[i] - ink[j]);
+      const [ci, cj] = [i % across, j % across];
+      rim.push([xOf(ci + (cj - ci) * k), yOf((i - ci) / across + ((j - cj - i + ci) / across) * k), 0, 0]);
+      known.set(key, rim.length - 1);
+    }
+    return known.get(key);
+  };
+  const lines = [];
+  const shapes = []; // the pieces of its face: cells, or places on the outline after all cells
+  for (let i = 0; i < total - across; i += 1) {
+    if (i % across === across - 1) continue;
+    const corners = [i, i + 1, i + across + 1, i + across];
+    if (!corners.some((corner) => ink[corner] > 0)) continue;
+    const shape = [];
+    let [first, last] = [-1, -1];
+    corners.forEach((corner, k) => {
+      const next = corners[(k + 1) % 4];
+      if (ink[corner] > 0) shape.push(corner);
+      if (ink[corner] > 0 === ink[next] > 0) return;
+      const at = ink[corner] > 0 ? cut(corner, next) : cut(next, corner);
+      shape.push(total + at);
+      if (ink[corner] > 0) last = at;
+      else if (last < 0) first = at;
+      else {
+        lines.push([last, at]);
+        last = -1;
+      }
+    });
+    if (last >= 0) lines.push([last, first]);
+    shapes.push(shape);
+  }
+  // an even line, without the steps of the cells
+  const beside = rim.map(() => []);
+  for (const [a, b] of lines) {
+    beside[a].push(b);
+    beside[b].push(a);
+  }
+  for (let n = 0; n < 3; n += 1) {
+    const was = rim.map(([x, y]) => [x, y]);
+    beside.forEach(([a, b], i) => {
+      for (const k of [0, 1]) rim[i][k] = (was[i][k] * 2 + was[a][k] + was[b][k]) / 4;
+    });
+  }
+
+  // how deep the cells lie inside, and which way is out from there: every piece of the outline tells those around it
+  const deep = new Float32Array(total).fill(9);
+  const out = new Float32Array(total * 2);
+  for (const [a, b] of lines) {
+    const [ax, ay] = rim[a];
+    const [dx, dy] = [rim[b][0] - ax, rim[b][1] - ay];
+    for (const end of [a, b]) {
+      rim[end][2] += dy;
+      rim[end][3] -= dx;
+    }
+    const long = dx * dx + dy * dy || 1;
+    const c = Math.round((ax + wide / 2) / GRAIN + 2.5);
+    const r = Math.round(ay / GRAIN + under - 0.5);
+    for (let y = Math.max(0, r - NEAR); y <= Math.min(rows - 1, r + NEAR); y += 1) {
+      for (let x = Math.max(0, c - NEAR); x <= Math.min(across - 1, c + NEAR); x += 1) {
+        const at = y * across + x;
+        if (ink[at] <= 0) continue;
+        const px = xOf(x) - ax;
+        const py = yOf(y) - ay;
+        const k = Math.min(1, Math.max(0, (px * dx + py * dy) / long));
+        const ox = dx * k - px;
+        const oy = dy * k - py;
+        const d = Math.sqrt(ox * ox + oy * oy);
+        if (d >= deep[at]) continue;
+        deep[at] = d;
+        out[at * 2] = ox / (d || 1);
+        out[at * 2 + 1] = oy / (d || 1);
+      }
+    }
+  }
+  for (let i = 0; i < total; i += 1) deep[i] = ink[i] > 0 ? Math.min(deep[i], NEAR * GRAIN) : 0;
+  let swell = deep.slice(); // the face is a little fuller in the middle
+  for (let n = 0; n < 14; n += 1) swell = softer(swell, (i) => ink[i] > 0);
+
+  const points = [];
+  const faces = [];
+  const place = new Map();
+  for (let i = 0; i < total; i += 1) {
+    if (ink[i] <= 0) continue;
+    const k = Math.min(1, deep[i] / EDGE);
+    const [side, up] = [Math.cos((k * Math.PI) / 2), Math.sin((k * Math.PI) / 2)]; // turns evenly, for a smooth shine
+    const [ox, oy] = [out[i * 2], out[i * 2 + 1]];
+    const tilt = (0.32 * k) / (2 * GRAIN);
+    const n = [ox * side - (swell[i + 1] - swell[i - 1]) * tilt, oy * side - (swell[i + across] - swell[i - across]) * tilt, up];
+    const long = Math.hypot(...n) || 1;
+    place.set(i, points.length);
+    points.push([xOf(i % across), yOf(Math.floor(i / across)), thick / 2 - EDGE * (1 - Math.sqrt(1 - (1 - k) ** 2)) + swell[i] * 0.2, ...n.map((v) => v / long), 0, 0]);
+  }
+  rim.forEach(([x, y, ox, oy], i) => {
+    const long = Math.hypot(ox, oy) || 1;
+    place.set(total + i, points.length);
+    for (const z of [thick / 2 - EDGE, -thick / 2]) points.push([x, y, z, ox / long, oy / long, 0, 0, 0]);
+  });
+  for (const shape of shapes) {
+    const at = shape.map((one) => place.get(one));
+    for (let k = 2; k < at.length; k += 1) faces.push(at[0], at[k - 1], at[k]);
+  }
+  for (const [a, b] of lines) {
+    const [p, q] = [place.get(total + a), place.get(total + b)];
+    faces.push(p, q, q + 1, p, q + 1, p + 1); // its side
+  }
+  return { mesh: pack(points, faces), wide };
 }
 
 // ---------------- turned and flat parts ----------------

@@ -1,0 +1,96 @@
+/* "Every Floor in Bloom" (FloorsStory.jsx), Corporate page only. Loaded with that component.
+   The section is tall; its stage stays in view under the site header while the visitor scrolls. */
+
+.fls { --fls-top: 0px; position: relative; height: 620vh; height: 620svh; background: #fdf6ea; }
+.fls-stage { --fls-above: rgb(221 233 236); --fls-below: rgb(253 246 234); position: sticky; top: var(--fls-top); height: calc(100vh - var(--fls-top)); height: calc(100svh - var(--fls-top)); overflow: hidden; isolation: isolate; color: #17322a; background: linear-gradient(180deg, var(--fls-above), var(--fls-below) 78%); }
+.fls-scene { position: absolute; inset: 0; z-index: 1; opacity: 0; transition: opacity 700ms ease; touch-action: pan-y; }
+.fls-scene.is-on { opacity: 1; }
+.fls-scene canvas { display: block; width: 100%; height: 100%; }
+
+/* light behind the words */
+.fls-stage::before { content: ''; position: absolute; inset: 0; z-index: 2; background: linear-gradient(90deg, rgba(255, 251, 243, 0.94) 0%, rgba(255, 251, 243, 0.88) 22%, rgba(255, 251, 243, 0.6) 33%, rgba(255, 251, 243, 0.2) 43%, rgba(255, 251, 243, 0.05) 50%, rgba(255, 251, 243, 0) 56%); pointer-events: none; }
+
+/* ---------------- the dial of the lift ---------------- */
+.fls-dial { position: absolute; left: max(5.5vw, 48px, calc(50vw - 780px)); top: clamp(20px, 6.5vh, 72px); z-index: 4; display: flex; align-items: flex-end; gap: 18px; }
+.fls-dial svg { width: clamp(132px, 13vw, 190px); overflow: visible; filter: drop-shadow(0 8px 12px rgba(92, 66, 20, 0.22)); }
+.fls-dial-face { fill: #fffdf7; stroke: #b48a43; stroke-width: 4; }
+.fls-dial-line { fill: none; stroke: #d9bd84; stroke-width: 1.5; }
+.fls-dial text { font-family: var(--ltf-font-serif); font-size: 21px; font-weight: 700; font-variant-numeric: lining-nums; text-anchor: middle; fill: #17322a; }
+.fls-needle { fill: #a8323f; transform-origin: 100px 96px; transform: rotate(-56deg); }
+.fls-dial-knob { fill: #b48a43; stroke: #fff6dd; stroke-width: 2; }
+.fls-dial span { margin-bottom: 2px; font-family: var(--ltf-font-serif); font-size: clamp(22px, 2.1vw, 30px); font-weight: 600; line-height: 1; font-variant-numeric: lining-nums tabular-nums; color: #8a6526; }
+
+/* ---------------- words ---------------- */
+.fls-words { position: absolute; left: max(5.5vw, 48px, calc(50vw - 780px)); top: 57%; z-index: 3; width: min(29vw, 420px); transform: translateY(-50%); }
+.fls-words:not(.is-0) { opacity: 0; }
+.fls-kicker { margin: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #8a6526; }
+.fls-title { margin: 0; font-family: var(--ltf-font-serif); font-size: clamp(34px, 3.9vw, 60px); font-weight: 600; line-height: 1.03; letter-spacing: -0.01em; text-wrap: balance; }
+.fls-text { margin: 16px 0 0; max-width: 40ch; font-size: clamp(15px, 1.15vw, 17px); line-height: 1.62; color: #46584f; text-wrap: pretty; }
+.fls-hint { display: inline-flex; align-items: center; gap: 8px; margin: 22px 0 0; font-size: 13px; font-weight: 600; color: #8a6526; }
+.fls-hint svg { animation: flsNudge 1.8s ease-in-out infinite; }
+@keyframes flsNudge { 0%, 100% { translate: 0 -2px; } 50% { translate: 0 4px; } }
+.fls-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px -40px 0 0; }
+
+/* ---------------- controls ---------------- */
+.fls-controls { position: absolute; right: 24px; bottom: 20px; z-index: 6; display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 253, 247, 0.94); box-shadow: 0 6px 20px rgba(60, 50, 25, 0.16); }
+.fls-steps { display: flex; gap: 2px; }
+.fls-controls button { display: inline-grid; place-items: center; min-width: 38px; height: 38px; padding: 0 11px; border: 0; border-radius: 999px; background: none; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: #3c5a4e; cursor: pointer; transition: background-color 200ms ease, color 200ms ease; }
+.fls-steps button { padding: 0; box-shadow: inset 0 0 0 1px rgba(180, 138, 67, 0.55); }
+.fls-controls button:hover { background: rgba(180, 138, 67, 0.18); }
+.fls-steps button[aria-current] { color: #fffdf5; background: #1f4a3c; box-shadow: none; }
+.fls-controls .fls-toggle { padding: 0; }
+.fls-controls button:focus-visible { outline: 2px solid #1f4a3c; outline-offset: 2px; }
+
+/* ---------------- phones and upright screens: the scene above, the words below ---------------- */
+@media (max-aspect-ratio: 11/10) {
+  .fls { height: 540vh; height: 540svh; }
+  .fls-stage::before { inset: 54% 0 0; background: linear-gradient(180deg, rgba(255, 251, 243, 0), rgba(255, 251, 243, 0.96) 52px); }
+  .fls-words { inset: 65% 22px auto; width: auto; transform: none; text-align: center; }
+  .fls-kicker { margin-bottom: 8px; font-size: 11px; }
+  .fls-title { font-size: clamp(27px, 7.4vw, 52px); }
+  .fls-text { margin: 10px auto 0; font-size: 15px; line-height: 1.5; }
+  .fls-hint { margin-top: 12px; }
+  .fls-actions { justify-content: center; gap: 8px; margin: 14px 0 0; }
+  .fls-dial { left: 16px; top: 12px; gap: 10px; }
+  .fls-dial svg { width: 104px; }
+  .fls-dial span { margin-bottom: 0; padding: 6px 12px; border-radius: 20px; font-size: 19px; background: rgba(255, 253, 247, 0.88); }
+  .fls-words.is-4 { top: 60%; } /* these have buttons */
+  .fls-controls { right: auto; left: 50%; bottom: 10px; translate: -50%; }
+}
+@media (max-width: 479px) {
+  .fls-actions { flex-wrap: nowrap; }
+  .fls-actions .ocx-btn { gap: 4px; min-height: 44px; padding: 0 14px; font-size: 13px; white-space: nowrap; }
+}
+/* ---------------- short phones ---------------- */
+@media (max-aspect-ratio: 11/10) and (max-height: 720px) {
+  .fls-stage::before { inset: 47% 0 0; }
+  .fls-words, .fls-words.is-0 { top: 61%; }
+  .fls-words.is-4 { top: 57%; }
+  .fls-kicker { margin-bottom: 5px; }
+  .fls-title { font-size: 26px; }
+  .fls-text { margin-top: 7px; font-size: 14px; line-height: 1.45; }
+  .fls-hint, .fls-actions { margin-top: 9px; }
+}
+/* ---------------- a phone on its side ---------------- */
+@media (max-height: 520px) and (min-aspect-ratio: 11/10) {
+  .fls-dial { display: none; }
+  .fls-words { top: 44%; width: 36vw; }
+  .fls-kicker { margin-bottom: 6px; font-size: 10px; }
+  .fls-title { font-size: 26px; }
+  .fls-text { margin-top: 8px; font-size: 13.5px; line-height: 1.45; }
+  .fls-hint, .fls-actions { margin-top: 10px; }
+  .fls-controls { bottom: 10px; }
+}
+
+/* ---------------- one still picture (reduced motion, saving data) and no WebGL ---------------- */
+.fls.is-still { height: auto; }
+.is-still .fls-stage { position: static; height: auto; padding: 0 0 64px; overflow: visible; }
+.is-bare .fls-stage { padding-top: 20px; }
+.is-still .fls-stage::before { display: none; }
+.is-still .fls-scene { position: relative; inset: auto; height: min(72vw, 640px); }
+.is-still .fls-words { position: static; width: auto; max-width: 640px; margin: 40px auto 0; padding: 0 20px; opacity: 1; transform: none; text-align: center; }
+.is-still .fls-text { margin-inline: auto; }
+.is-still .fls-actions { justify-content: center; margin-right: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .fls-hint svg { animation: none; }
+}

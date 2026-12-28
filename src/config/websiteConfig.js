@@ -1,5 +1,9 @@
 export const websiteConfig = {
-  activeTheme: 'christmas', // 'christmas' | 'newyear' | 'default'
+  activeTheme: 'newyear', // 'christmas' | 'newyear' | 'default'
+  
+  // Google Analytics 4 measurement ID ('G-XXXXXXXXXX', Google Analytics › Admin › Data streams).
+  // Empty: no analytics at all. Filled in: visits to letstalkflowers.ca are counted and the Privacy Policy says so.
+  googleAnalyticsId: '',
 
   useAutomaticTheme: false,
   automaticThemeSchedule: [
@@ -9,11 +13,33 @@ export const websiteConfig = {
   ],
   occasions: {
     birthday: true,
-    wedding: false, // true: wedding experiences (Vivaha, Nikah, Christian, Mehndi) · false: the original Weddings menu and listing
     sympathy: true, // Sympathy, Funerals & Condolence page (/sympathy-funerals)
     romance: true, // the whole Love & Romance page (/love-and-romance), with "Love in Every Colour"
     anniversary: true, // the whole Anniversary page (/anniversary), with the animated hero, "Every Turn, Another Year" and "Your Years, in Flowers"
     newBaby: true,
+    corporate: true, // the whole Corporate page (/corporate), with the tower in bloom, "Every Floor in Bloom" and "Say It With a Box of Roses"
+  },
+  // Weddings: every page, the menu and the card have a switch of their own. Changing one never
+  // changes the others. true = the new design · false = as it was before.
+  weddings: {
+    megaMenu: false, // the Weddings menu in the header · false: the original menu
+    homeCard: false, // the Weddings card in "Shop By Occasion" (home page and /occasions) · false: no card
+    mainPage: false, // /weddings · false: the original product listing
+
+    // Wedding traditions · false: the page is closed and every link to it disappears
+    vivaha: false, // /weddings/vivaha (Hindu)
+    nikah: false, // /weddings/nikah (Muslim)
+    christian: false, // /weddings/christian
+    mehndi: false, // /weddings/mehndi
+
+    // Wedding services · false: the original product listing, and the menu link opens the Events page
+    arches: false, // /weddings/arches
+    bridesmaidsBouquets: false, // /weddings/bridesmaids-bouquets
+    ceremonyFlorals: false, // /weddings/ceremony-florals
+  },
+  // New Year homepage (activeTheme: 'newyear'): a switch for each new part.
+  newYearHome: {
+    countdown: true, // the countdown below the hero: doors that open when the new year begins in Toronto · false: no countdown section
   },
   // Background music of the occasion pages, page by page.
   // true: the music plays by default and the small player is shown · false: no music and no player on that page.
@@ -24,6 +50,7 @@ export const websiteConfig = {
     sympathy: true,
     romance: true,
     anniversary: true,
+    corporate: true,
   },
 };
 
@@ -42,4 +69,10 @@ export function getActiveTheme(today = new Date()) {
 
 export const ACTIVE_HOME_THEME = getActiveTheme();
 export const isOccasionRedesignEnabled = (occasion) => Boolean(websiteConfig.occasions[occasion]);
+/** One switch of `websiteConfig.weddings`: 'megaMenu', 'homeCard', 'mainPage', 'vivaha' … */
+export const isWeddingEnabled = (name) => Boolean(websiteConfig.weddings[name]);
+/** The same for a page's address: 'bridesmaids-bouquets' (/weddings/bridesmaids-bouquets) → bridesmaidsBouquets. */
+export const isWeddingPageEnabled = (slug) => isWeddingEnabled(slug.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()));
+/** One switch of `websiteConfig.newYearHome`: 'countdown'. */
+export const isNewYearPartEnabled = (name) => Boolean(websiteConfig.newYearHome[name]);
 export const isOccasionMusicEnabled = (occasion) => isOccasionRedesignEnabled(occasion) && Boolean(websiteConfig.occasionMusic[occasion]);

@@ -9,6 +9,7 @@ export const OCCASION_MUSIC = {
   sympathy: { src: '/audio/sympathy-bgm.mp3', title: 'Still Near' },
   romance: { src: '/audio/romance-bgm.mp3', title: 'Two Chairs in the Garden' },
   anniversary: { src: '/audio/anniversary-bgm.mp3', title: 'One Song, All Our Years' },
+  corporate: { src: '/audio/corporate-bgm.mp3', title: 'First Light on Bay Street' },
 };
 
 const STORE_KEY = 'ltf-music';
