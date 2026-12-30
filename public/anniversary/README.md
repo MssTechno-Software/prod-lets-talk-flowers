@@ -29,4 +29,13 @@ ones where WebGL is missing), so keep them even when the Anniversary page is off
 | blush-0 … 9, red-0 … 9, silver-0 … 9, gold-0 … 9 | one digit each, transparent, 640 x 832; every colour has its roses in the same places |
 | roses.json | where every rose of a digit is (x, y, radius, as shares of the picture) and how wide the digit is, so the roses can fly in one by one (`roseNumber.js`) |
 
+"Every Year, in Every Colour", the LGBTQ+ section (`src/components/occasion/GarlandStory.jsx`):
+
+| File | Notes |
+| --- | --- |
+| garland-garden | the white colonnade in the garden, 2:1, 8.6 m wide where the couples stand; the floor is 83 % from the top there. It ends in the middle of a column on both sides, so the page can continue it with a mirrored strip |
+| garland-roses | 7 x 7 pictures of 160 px, transparent: a column for each colour (red, orange, yellow, green, blue, violet) and one of leaves; the rows show the open rose turned away by 0, 28, 52, 74 and 96 degrees, then a half-open one twice. The page builds the whole garland from them (`garlandShape.js`) |
+| garland-her.mp4, garland-him.mp4 | each couple dancing one whole turn, 12 seconds, 1.5 m wide, repeats without a seam; the colours are in the upper half, the transparency (grey) in the lower half |
+| garland-her, garland-him | the first moment of each film, for visitors who prefer reduced motion and wherever the film cannot play |
+
 The falling petals are those of the Love & Romance page (`public/romance`).

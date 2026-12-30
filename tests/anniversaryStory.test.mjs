@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { websiteConfig } from '../src/config/websiteConfig.js';
 import { splitPack } from '../src/components/occasion/framePack.js';
 import { COLOURS, colourOf, layoutOf } from '../src/components/occasion/roseNumber.js';
+import { orderSections } from '../src/components/occasion/sectionOrder.js';
 import { cardLine, giftOf, ordinal } from '../src/components/occasion/yearsInFlowers.js';
 
 const art = (name) => new URL(`../public/anniversary/${name}`, import.meta.url);
@@ -17,10 +18,17 @@ const page = new Function('HERO_IMAGES', 'MEDIA', 'sourcesFor', `return ${block}
 test('one switch, `occasions.anniversary`, for the whole page, and the photograph stays as the other hero', () => {
   assert.equal(typeof websiteConfig.occasions.anniversary, 'boolean');
   assert.ok(!('anniversaryStory' in websiteConfig));
-  assert.match(source('OccasionRedesign.jsx'), /\{config\.years && \(/);
   assert.equal(page.hero.layout, 'banner');
   assert.ok(page.hero.image && page.hero.keepsake && page.hero.scene);
-  assert.deepEqual(page.sections, ['favourites', 'moments', 'popular', 'inspiration', 'collection'], 'no section was removed');
+});
+
+test('the sections follow the hero in the order the shop asked for, and each one has its words', () => {
+  assert.deepEqual(orderSections(page.sections), ['collection', 'garlandStory', 'favourites', 'years', 'moments', 'yourYears', 'popular', 'inspiration']);
+  const layout = source('OccasionRedesign.jsx');
+  for (const id of page.sections) {
+    assert.match(layout, new RegExp(`\\n    ${id}: \\(\\) =>`), `${id}: the page can draw it`);
+    assert.ok(page.copy[id] ?? page[id], `${id}: words`);
+  }
 });
 
 test('all pictures and films are there, and small enough for a page', () => {

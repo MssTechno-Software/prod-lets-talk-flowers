@@ -58,6 +58,8 @@ const ColourStory = lazy(() => import('./ColourStory.jsx'));
 // They dance, and with every number of roses they have grown older; then the visitor's own number (Anniversary).
 const YearsStory = lazy(() => import('./YearsStory.jsx'));
 const YourYears = lazy(() => import('./YourYears.jsx'));
+// "Every Year, in Every Colour", the LGBTQ+ story: a garland in the Pride colours round two couples (Anniversary).
+const GarlandStory = lazy(() => import('./GarlandStory.jsx'));
 // A glass lift brings flowers to every floor of an office tower (Corporate).
 const FloorsStory = lazy(() => import('./FloorsStory.jsx'));
 // The visitor's message and flowers on a box of roses (Corporate).
@@ -215,6 +217,21 @@ export function OccasionRedesign({ config }) {
         <ProposalScene copy={config.copy.proposal} />
       </Suspense>
     ),
+    garlandStory: () => (
+      <Suspense key="garlandStory" fallback={<div className="ocx-garland-space" />}>
+        <GarlandStory copy={config.garlandStory} />
+      </Suspense>
+    ),
+    years: () => (
+      <Suspense key="years" fallback={<div className="ocx-years-space" />}>
+        <YearsStory copy={config.years} />
+      </Suspense>
+    ),
+    yourYears: () => (
+      <Suspense key="yourYears" fallback={<div className="ocx-your-years-space" />}>
+        <YourYears copy={config.yourYears} />
+      </Suspense>
+    ),
     reveal: () => <BabyReveal key="reveal" copy={config.copy.reveal} />,
     services: () => (
       <section key="services" className="ocx-section is-services">
@@ -277,12 +294,6 @@ export function OccasionRedesign({ config }) {
       {config.colourStory && (
         <Suspense fallback={<div className="ocx-colour-space" />}>
           <ColourStory copy={config.colourStory} />
-        </Suspense>
-      )}
-      {config.years && (
-        <Suspense fallback={<div className="ocx-years-space" />}>
-          <YearsStory copy={config.years} />
-          <YourYears copy={config.yourYears} />
         </Suspense>
       )}
       {config.floors && (

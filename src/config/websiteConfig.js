@@ -1,5 +1,5 @@
 export const websiteConfig = {
-  activeTheme: 'newyear', // 'christmas' | 'newyear' | 'default'
+  activeTheme: 'newyear', // 'christmas' | 'newyear' (with the countdown to midnight in Toronto) | 'default'
   
   // Google Analytics 4 measurement ID ('G-XXXXXXXXXX', Google Analytics › Admin › Data streams).
   // Empty: no analytics at all. Filled in: visits to letstalkflowers.ca are counted and the Privacy Policy says so.
@@ -15,7 +15,7 @@ export const websiteConfig = {
     birthday: true,
     sympathy: true, // Sympathy, Funerals & Condolence page (/sympathy-funerals)
     romance: true, // the whole Love & Romance page (/love-and-romance), with "Love in Every Colour"
-    anniversary: true, // the whole Anniversary page (/anniversary), with the animated hero, "Every Turn, Another Year" and "Your Years, in Flowers"
+    anniversary: true, // the whole Anniversary page (/anniversary), with the animated hero, "Every Turn, Another Year", "Your Years, in Flowers" and the LGBTQ+ section "Every Year, in Every Colour"
     newBaby: true,
     corporate: true, // the whole Corporate page (/corporate), with the tower in bloom, "Every Floor in Bloom" and "Say It With a Box of Roses"
   },
@@ -37,9 +37,9 @@ export const websiteConfig = {
     bridesmaidsBouquets: false, // /weddings/bridesmaids-bouquets
     ceremonyFlorals: false, // /weddings/ceremony-florals
   },
-  // New Year homepage (activeTheme: 'newyear'): a switch for each new part.
-  newYearHome: {
-    countdown: true, // the countdown below the hero: doors that open when the new year begins in Toronto · false: no countdown section
+  // Homepage, in every theme: a switch for each new section.
+  homePage: {
+    flowerStudio: false, // the flower studio, "A Private Studio for Custom Flowers", above the quote form · false: no such section
   },
   // Background music of the occasion pages, page by page.
   // true: the music plays by default and the small player is shown · false: no music and no player on that page.
@@ -73,6 +73,6 @@ export const isOccasionRedesignEnabled = (occasion) => Boolean(websiteConfig.occ
 export const isWeddingEnabled = (name) => Boolean(websiteConfig.weddings[name]);
 /** The same for a page's address: 'bridesmaids-bouquets' (/weddings/bridesmaids-bouquets) → bridesmaidsBouquets. */
 export const isWeddingPageEnabled = (slug) => isWeddingEnabled(slug.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()));
-/** One switch of `websiteConfig.newYearHome`: 'countdown'. */
-export const isNewYearPartEnabled = (name) => Boolean(websiteConfig.newYearHome[name]);
+/** One switch of `websiteConfig.homePage`: 'flowerStudio'. */
+export const isHomeSectionEnabled = (name) => Boolean(websiteConfig.homePage[name]);
 export const isOccasionMusicEnabled = (occasion) => isOccasionRedesignEnabled(occasion) && Boolean(websiteConfig.occasionMusic[occasion]);

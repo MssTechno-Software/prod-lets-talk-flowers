@@ -309,7 +309,7 @@ export const OCCASION_PAGES = {
       // the animated hero (WaltzScene.jsx): without this line the photograph above is shown
       scene: 'Two people walk towards each other, embrace and dance under a crystal chandelier, in a bright ballroom with ivory walls, tall arched windows on a garden, and urns of ivory and blush roses',
     },
-    // scroll story under the hero (YearsStory.jsx)
+    // "Every Turn, Another Year" (YearsStory.jsx), a scroll story; its place on the page is in `sections` below
     years: {
       imageAlt: 'A couple dancing in front of numbers made of roses: 1, 10, 25 and 50. With every number they have grown older together.',
       parts: [
@@ -335,6 +335,21 @@ export const OCCASION_PAGES = {
       },
       secondary: { label: 'Recreate Your Wedding Bouquet', to: '/contact-us' },
     },
+    // "Every Year, in Every Colour" (GarlandStory.jsx), the LGBTQ+ section
+    garlandStory: {
+      imageAlt: 'Animated scene in a white garden colonnade: a garland of roses in the six Pride colours winds round two women dancing in long gowns, flows on to two men dancing in suits, and opens into an infinity sign with a couple in each half',
+      parts: [
+        { kicker: 'For the LGBTQ+ Community', title: 'Every Year, in Every Colour', text: 'One garland, six colours, and all the years you have chosen each other.' },
+        { kicker: 'Ten years together', title: 'She still asks her to dance', text: 'Ten years of shared playlists and stolen blankets, and the answer is always yes.' },
+        { kicker: 'Twenty-five years together', title: 'Every year counts', text: 'Even the ones before the law caught up with love. He was sure from the very first song.' },
+        {
+          title: 'Love without end',
+          text: 'Wives, husbands, partners: your years are celebrated here.',
+          cta: 'Shop Anniversary Flowers',
+          secondary: { label: 'Ask for a Rainbow Bouquet', to: '/contact-us' },
+        },
+      ],
+    },
     animation: {
       // drifting rose petals in blush · rose · champagne, with soft candle-light and gold glints
       petals: 16,
@@ -345,7 +360,8 @@ export const OCCASION_PAGES = {
       glowHues: ['250, 214, 222', '245, 225, 190'],
       interactive: 'toss', // tap the photo for a shower of rose petals
     },
-    sections: ['favourites', 'moments', 'popular', 'inspiration', 'collection'],
+    // the order on the page; the collection always comes first, right after the hero (sectionOrder.js)
+    sections: ['collection', 'garlandStory', 'favourites', 'years', 'moments', 'yourYears', 'popular', 'inspiration'],
     copy: {
       favourites: { kicker: 'Most Loved For Anniversaries', title: 'Anniversary Favourites', text: 'Romantic arrangements Toronto sends most to say “I would choose you all over again”.' },
       moments: { kicker: 'A Bouquet For Every Chapter', title: 'Milestones Worth Celebrating' },

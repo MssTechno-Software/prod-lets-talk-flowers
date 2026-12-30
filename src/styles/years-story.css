@@ -49,7 +49,7 @@
 .yr-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
 .yr-actions .ocx-btn.is-ghost { background: rgba(255, 252, 246, 0.78); }
 
-/* ---------------- controls: at the left edge; below the words on phones ---------------- */
+/* ---------------- controls: at the left edge; above the scene on phones ---------------- */
 .yr-controls { position: absolute; left: 16px; top: 50%; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 3px 3px; border-radius: 24px; background: rgba(255, 248, 243, 0.86); transform: translateY(-50%); }
 .yr-steps { display: flex; flex-direction: column; }
 .yr-steps button { position: relative; width: 32px; height: 36px; padding: 0; border: 0; background: none; cursor: pointer; }
@@ -74,12 +74,20 @@
   .yr .ocx-h2 { font-size: clamp(30px, 8.4vw, 52px); }
   .yr-words.is-0 .ocx-h2 { font-size: clamp(48px, 14vw, 92px); }
   .yr-actions { justify-content: center; margin-top: 16px; }
-  .yr-controls { left: 50%; top: auto; bottom: 14px; flex-direction: row; gap: 6px; padding: 3px 4px 3px 12px; transform: translateX(-50%); }
+  .yr-controls { left: 50%; top: 12px; flex-direction: row; gap: 6px; padding: 3px 4px 3px 12px; transform: translateX(-50%); }
   .yr-steps { flex-direction: row; }
   .yr-steps button { width: 40px; height: 32px; }
   .yr-steps button::before { inset: 14px 4px; }
   .yr-steps button[aria-current]::before { scale: 1 1.5; }
 }
+
+/* low phones (the address bar takes its share): both buttons of the last part side by side */
+@media (max-aspect-ratio: 11/10) and (max-width: 599px) and (max-height: 760px) {
+  .yr:not(.is-still) .yr-actions { flex-wrap: nowrap; gap: 8px; margin-top: 12px; }
+  .yr:not(.is-still) .yr-actions .ocx-btn { min-height: 44px; padding: 8px 12px; font-size: 12.5px; white-space: nowrap; }
+  .yr:not(.is-still) .yr-actions .ocx-btn svg { display: none; }
+}
+@media (max-aspect-ratio: 11/10) and (max-height: 620px) { .yr:not(.is-still) .yr-words.is-4 .ocx-kicker { display: none; } } /* the picture above already says Year 50 */
 
 /* ---------------- one still picture (reduced motion, saving data) ---------------- */
 .yr.is-still { height: auto; background: #f8dfa8; }

@@ -8,7 +8,7 @@ import { clamp, during, span, useNear } from './tributeKit.jsx';
 import '../../styles/years-story.css';
 
 // =====================================================
-// YEARS STORY — "Every Turn, Another Year", first section of the Anniversary page (`years` in
+// YEARS STORY — "Every Turn, Another Year", a section of the Anniversary page (`years` in
 // occasionConfig).
 //
 // One stage that stays in view while the visitor scrolls. A couple keeps dancing; behind them roses

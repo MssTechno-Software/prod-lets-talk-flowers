@@ -12,7 +12,7 @@ import '../../../styles/midnight-doors.css';
 
 // =====================================================
 // MIDNIGHT DOORS — the countdown to the new year, on the New Year homepage right below the hero.
-// Its own switch: websiteConfig.newYearHome.countdown.
+// Shown whenever the New Year theme is on (activeTheme: 'newyear' in websiteConfig.js).
 //
 // Two doors under an arch of roses; their panels turn over with the days, hours, minutes and seconds left until
 // midnight in Toronto. At midnight the doors open by themselves; who cannot wait opens them at once with the button.

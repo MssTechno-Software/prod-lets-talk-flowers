@@ -1,0 +1,86 @@
+/* The flower studio on the homepage (FlowerStudio.jsx). Loaded with that component. */
+
+.fst { --fst-ink: #2c2b20; --fst-soft: #5d5a4c; --fst-olive: #5a6216; --fst-line: rgba(90, 80, 50, 0.22); position: relative; overflow: hidden; padding: 64px 0 56px; color: var(--fst-ink); background: linear-gradient(180deg, #efe6d8, #e9dfcf 55%, #efe7da); }
+/* daylight from a tall window falls across the worktable */
+.fst::before { content: ''; position: absolute; inset: -20% -10% auto 30%; height: 130%; background: repeating-linear-gradient(90deg, rgba(255, 253, 246, 0.62) 0 15%, transparent 16.5% 18.5%, rgba(255, 253, 246, 0.62) 20%); transform: skewX(-24deg); filter: blur(14px); mask-image: linear-gradient(200deg, #000 10%, transparent 72%); pointer-events: none; }
+.fst-wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px; max-width: 1400px; margin: 0 auto; padding: 0 16px; }
+
+.fst-kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--fst-olive); }
+.fst h2 { margin-top: 10px; font-family: var(--ltf-font-serif); font-size: clamp(40px, 4.5vw, 66px); font-weight: 600; line-height: 1.02; letter-spacing: -0.01em; text-wrap: balance; }
+.fst h2 em { font-weight: 500; font-style: italic; color: var(--fst-olive); }
+.fst-lead { max-width: 54ch; margin-top: 16px; font-size: 16px; line-height: 1.65; color: var(--fst-soft); }
+
+/* ---------------- the table: four photo prints, petals ---------------- */
+.fst-table { position: relative; align-self: center; aspect-ratio: 1.36; margin: 26px 8px 22px; perspective: 1400px; }
+.fst-print { --x: 0%; --y: 0%; --r: -0.7deg; position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; padding: 2.2% 2.2% 0; border-radius: 3px; background: #fffdf8; box-shadow: 0 1px 1px rgba(70, 50, 25, 0.16), 0 20px 36px -16px rgba(70, 50, 25, 0.48); transform: translate3d(var(--x), var(--y), 0) rotate(var(--r)); transition: transform 0.8s cubic-bezier(0.25, 0.75, 0.25, 1); }
+.fst-print.is-1 { --x: 2.6%; --y: -2.6%; --r: 2.6deg; z-index: 3; }
+.fst-print.is-2 { --x: -2.4%; --y: -2%; --r: -3.2deg; z-index: 2; }
+.fst-print.is-3 { --x: 1%; --y: 1.6%; --r: 1.4deg; z-index: 1; }
+/* the print that was in front is taken off to the side and laid under the others */
+.fst-print.is-leaving { animation: fstLeave 0.95s cubic-bezier(0.45, 0.05, 0.35, 1); }
+.fst-print img { flex: 1; min-height: 0; width: 100%; object-fit: cover; border-radius: 1px; }
+.fst-print figcaption { flex: none; padding: 10px 4px 12px; font-family: var(--ltf-font-serif); font-size: 24px; font-weight: 600; font-style: italic; line-height: 1.15; }
+
+.fst-petal { position: absolute; z-index: 6; width: 62px; aspect-ratio: 1; background: url('/romance/petal-blush.webp') 0 0 / 800% 300%; filter: drop-shadow(2px 5px 3px rgba(70, 45, 25, 0.35)); pointer-events: none; }
+.fst-petal.is-a { right: -14px; top: -22px; rotate: 24deg; background-position: 57.14% 0; }
+.fst-petal.is-b { left: -34px; bottom: 34%; rotate: -38deg; background-position: 0 50%; }
+.fst-petal.is-c { right: 5%; bottom: -36px; width: 50px; rotate: 74deg; background-position: 28.57% 100%; }
+
+/* ---------------- what is being designed ---------------- */
+.fst-projects { border-top: 1px solid var(--fst-line); }
+.fst-projects li { border-bottom: 1px solid var(--fst-line); }
+.fst-projects button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 54px; padding: 10px 0; font-family: var(--ltf-font-serif); font-size: 25px; font-weight: 600; line-height: 1.15; text-align: left; color: var(--fst-soft); cursor: pointer; transition: color 0.2s; }
+.fst-projects button::after { content: ''; flex: none; width: 9px; height: 9px; margin-right: 4px; border: 1.5px solid var(--fst-olive); border-radius: 50%; transition: background-color 0.25s, scale 0.25s; }
+.fst-projects button:hover, .fst-projects .is-open button { color: var(--fst-ink); }
+.fst-projects .is-open button::after { scale: 1.25; background: var(--fst-olive); }
+.fst-more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.4s ease; }
+.is-open > .fst-more { grid-template-rows: 1fr; }
+.fst-more > div { overflow: hidden; }
+.fst-more p { max-width: 46ch; padding-bottom: 18px; font-size: 15px; line-height: 1.6; color: var(--fst-soft); }
+.fst-shop a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.fst-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; margin-top: 26px; padding: 12px 28px; border-radius: 999px; font-size: 15px; font-weight: 700; color: #fff; background: var(--fst-olive); box-shadow: 0 14px 26px -14px rgba(60, 66, 14, 0.8); transition: background-color 0.2s; }
+.fst-btn:hover { background: #454b0f; }
+
+/* ---------------- how the studio works, and the flower shop next to it ---------------- */
+.fst-differs { padding-bottom: 20px; }
+.fst-differs h3 { font-family: var(--ltf-font-serif); font-size: clamp(28px, 2.6vw, 36px); font-weight: 600; line-height: 1.12; }
+.fst-differs p { margin-top: 6px; font-size: 16px; line-height: 1.6; color: var(--fst-soft); }
+.fst-ways { display: grid; gap: 18px; padding: 24px 0; border-block: 1px solid var(--fst-line); }
+.fst-ways li { display: flex; gap: 14px; }
+.fst-ways svg { flex: none; margin-top: 2px; color: var(--fst-olive); }
+.fst-ways p { font-size: 14px; line-height: 1.55; color: var(--fst-soft); }
+.fst-ways b { display: block; font-size: 15px; color: var(--fst-ink); }
+.fst-shop { margin-top: 18px; font-size: 14px; line-height: 1.6; color: var(--fst-soft); }
+.fst-shop a { display: inline-block; padding: 4px 0; font-weight: 700; color: var(--fst-olive); white-space: nowrap; }
+
+@media (min-width: 700px) {
+  .fst-wrap { padding: 0 24px; }
+  .fst-ways { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+  .fst-shop, .fst-differs { text-align: center; }
+  .fst-print figcaption { padding: 13px 6px 15px; font-size: 28px; }
+}
+@media (min-width: 1000px) {
+  .fst { padding: 92px 0 60px; }
+  .fst-wrap { grid-template: 'head table' auto 'side table' 1fr 'foot foot' auto / minmax(0, 0.76fr) minmax(0, 1.24fr); gap: 26px clamp(40px, 5vw, 84px); padding: 0 40px; }
+  .fst-head { grid-area: head; }
+  .fst-table { grid-area: table; margin: 14px 14px 20px 0; }
+  .fst-side { grid-area: side; }
+  .fst-foot { grid-area: foot; margin-top: 18px; }
+}
+@media (max-width: 699px) {
+  .fst-btn { width: 100%; }
+  .fst-petal { width: 44px; }
+  .fst-petal.is-b { left: -22px; }
+  .fst-petal.is-c { width: 36px; bottom: -30px; }
+}
+
+@keyframes fstLeave {
+  0% { z-index: 5; transform: rotate(-0.7deg); }
+  48% { z-index: 5; transform: translate3d(46%, -3%, 60px) rotateY(-16deg) rotate(8deg); }
+  49% { z-index: 0; }
+  100% { z-index: 0; transform: translate3d(var(--x), var(--y), 0) rotate(var(--r)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fst-print, .fst-more { transition: none; }
+  .fst-print.is-leaving { animation: none; }
+}

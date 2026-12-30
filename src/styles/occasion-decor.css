@@ -187,9 +187,16 @@
 @media (prefers-reduced-motion: reduce) { .ocx-colour-space { min-height: 1100px; } }
 
 /* room for the two animated Anniversary sections while they load (YearsStory.jsx, YourYears.jsx) */
-.ocx-years-space { min-height: 720vh; background: #fbe9e5; }
-@media (max-aspect-ratio: 11/10) { .ocx-years-space { min-height: 700vh; } }
-@media (prefers-reduced-motion: reduce) { .ocx-years-space { min-height: 2200px; } }
+.ocx-years-space { min-height: 640vh; background: #fbe9e5; }
+@media (max-aspect-ratio: 11/10) { .ocx-years-space { min-height: 560vh; } }
+@media (prefers-reduced-motion: reduce) { .ocx-years-space { min-height: 1760px; } }
+.ocx-your-years-space { min-height: 760px; background: #fdf1ee; }
+@media (max-width: 900px) { .ocx-your-years-space { min-height: 1100px; } }
+
+/* room for "Every Year, in Every Colour" while it loads (GarlandStory.jsx) */
+.ocx-garland-space { min-height: 600vh; background: #f6efe6; }
+@media (max-aspect-ratio: 11/10) { .ocx-garland-space { min-height: 540vh; } }
+@media (prefers-reduced-motion: reduce) { .ocx-garland-space { min-height: 1100px; } }
 
 /* room for the proposal scene while it loads (ProposalScene.jsx) */
 .ocx-propose-space { min-height: 820px; }

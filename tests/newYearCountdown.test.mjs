@@ -1,10 +1,10 @@
-// The countdown of the New Year homepage: midnight in Toronto for every visitor, with a switch of its own.
+// The countdown of the New Year homepage: midnight in Toronto for every visitor, part of the New Year theme.
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { inWords, midnightOf, timeLeft } from '../src/components/home/newyear/countdown.js';
-import { isNewYearPartEnabled, websiteConfig } from '../src/config/websiteConfig.js';
+import { websiteConfig } from '../src/config/websiteConfig.js';
 
 const source = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
@@ -36,8 +36,7 @@ test('the time left is said in plain words', () => {
   assert.equal(at(1), '1 second');
 });
 
-test('the countdown has a switch of its own', () => {
-  assert.equal(typeof websiteConfig.newYearHome.countdown, 'boolean');
-  assert.equal(isNewYearPartEnabled('something else'), false);
-  assert.match(source('src/pages/HomePage.jsx'), /isNewYearPartEnabled\('countdown'\) && \(\s*<Suspense.*\s*<MidnightDoors \/>/);
+test('the countdown comes with the New Year theme, without a switch of its own', () => {
+  assert.ok(!('newYearHome' in websiteConfig));
+  assert.match(source('src/pages/HomePage.jsx'), /\{isNewYearTheme && \(\s*<Suspense.*\s*<MidnightDoors \/>/);
 });

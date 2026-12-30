@@ -8,7 +8,7 @@ import { useNear } from './tributeKit.jsx';
 import '../../styles/your-years.css';
 
 // =====================================================
-// YOUR YEARS — "Your Years, in Flowers", second section of the Anniversary page (`yourYears` in
+// YOUR YEARS — "Your Years, in Flowers", a section of the Anniversary page (`yourYears` in
 // occasionConfig).
 //
 // Visitors choose how many years they are celebrating: the old number lets go of its roses, and new

@@ -86,6 +86,9 @@
   .ocx-waltz-space { display: none; }
 }
 
+/* the shop buttons lead to the collection: its title stops below the header, not behind it */
+.ocx--anniversary #ocx-shop { scroll-margin-top: 100px; }
+@media (max-width: 1023px) { .ocx--anniversary #ocx-shop { scroll-margin-top: 48px; } } /* the header is lower there */
 .ocx--anniversary .ocx-btn.is-primary { background: linear-gradient(135deg, #bd5b76, var(--ocx-accent) 55%, #9c3f5a); }
 .ocx--anniversary .ocx-btn.is-primary:hover { background: var(--ocx-accent-deep); }
 .ocx--anniversary .ocx-btn.is-ghost:hover { border-color: var(--ocx-gold); color: var(--ocx-accent-deep); }

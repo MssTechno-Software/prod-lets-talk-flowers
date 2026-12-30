@@ -9,7 +9,7 @@ import {
   getStoreCategories,
   listProducts,
 } from '../api/catalog.js';
-import { isNewYearPartEnabled } from '../config/websiteConfig.js';
+import { isHomeSectionEnabled } from '../config/websiteConfig.js';
 import { PageTitle } from '../components/Common.jsx';
 import { Seo } from '../seo/Seo.jsx';
 import { HOME_H1, homeMeta } from '../seo/core.js';
@@ -41,6 +41,9 @@ import { useAsync } from '../utils/useAsync.js';
 const MidnightDoors = lazy(() => import('../components/home/newyear/MidnightDoors.jsx'));
 const FirstMinute = lazy(() => import('../components/home/newyear/FirstMinute.jsx'));
 const WishForTheYear = lazy(() => import('../components/home/newyear/WishForTheYear.jsx'));
+
+// The flower studio: weddings, large events, brand activations and appointments (every theme)
+const FlowerStudio = lazy(() => import('../components/home/FlowerStudio.jsx'));
 
 const SHOW_WEDDINGS_CARD = isWeddingEnabled('homeCard');
 // The store has no Thank You category of its own: its flowers are on the Thanksgiving page.
@@ -578,7 +581,7 @@ function HomePageContent() {
       {isNewYearTheme && <AmbientBalloons />}
 
       {/* New Year only: the countdown, on doors that open when the year begins */}
-      {isNewYearTheme && isNewYearPartEnabled('countdown') && (
+      {isNewYearTheme && (
         <Suspense fallback={<div style={{ minHeight: '88vh' }} />}>
           <MidnightDoors />
         </Suspense>
@@ -968,6 +971,13 @@ function HomePageContent() {
           </div>
         </div>
       </section>
+      {/* 7. THE FLOWER STUDIO, above the form that asks for a design */}
+      {isHomeSectionEnabled('flowerStudio') && (
+        <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
+          <FlowerStudio />
+        </Suspense>
+      )}
+
       {/* 8. CHRISTMAS PERSONALIZED FLORAL QUOTE SECTION */}
       <section className="home-quote">
         <style>{QUOTE_CSS}</style>
