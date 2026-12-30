@@ -235,3 +235,19 @@ body {
 @media (min-width: 1024px) {
   .ltf-logo .ltf-logo-img:not(.is-compact) { height: 82px; width: 245px; }
 }
+
+/* ---------------- Page text before the app starts (renderFallbackHtml in src/seo/core.js) ---------------- */
+.page-text { padding-bottom: 72px; font-size: 15px; line-height: 1.7; color: #55594f; }
+.page-text-wrap { max-width: 880px; margin: 0 auto; padding: 0 16px; }
+.page-text img { display: block; max-width: 320px; height: auto; margin-top: 14px; border-radius: 12px; }
+.page-text h1, .page-text h2 { font-family: var(--ltf-font-serif); line-height: 1.15; font-weight: 600; color: #292b23; }
+.page-text h1 { font-size: 34px; }
+.page-text h2 { margin-top: 36px; font-size: 28px; }
+.page-text h3 { margin-top: 22px; font-size: 16px; font-weight: 600; color: #292b23; }
+.page-text p, .page-text ul, .page-text ol, .page-text table { margin-top: 10px; }
+.page-text ul, .page-text ol { padding-left: 20px; list-style: disc; }
+.page-text ol { list-style: decimal; }
+.page-text table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.page-text caption, .page-text th { text-align: left; font-weight: 700; color: #292b23; }
+.page-text th, .page-text td { padding: 7px 12px 7px 0; border-bottom: 1px solid #e6dfd0; }
+.page-text a { color: #5a6216; text-decoration: underline; text-underline-offset: 3px; }

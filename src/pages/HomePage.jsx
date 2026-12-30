@@ -467,8 +467,8 @@ function SectionUnavailable({ what }) {
   );
 }
 
-function HomeHeading({ title = HOME_H1 }) {
-  return <h1 className="ltf-sr-only">{title}</h1>;
+function HomeHeading() {
+  return <h1 className="ltf-sr-only">{HOME_H1}</h1>;
 }
 
 function HomePageContent() {
@@ -562,19 +562,10 @@ function HomePageContent() {
       }}
     >
       <Seo meta={homeMeta()} />
-      <PageTitle
-        title={
-          isChristmasTheme
-            ? "Let's Talk Flowers | Christmas Flowers in Toronto, Canada"
-            : isNewYearTheme
-              ? "Let's Talk Flowers | New Year Flowers in Toronto, Canada"
-              : homeMeta().title
-        }
-      />
+      {/* The same title and h1 in every theme, and the same as in the served HTML: this is the page that ranks for "florist Toronto". */}
+      <PageTitle title={homeMeta().title} />
       {/* The page's single h1 for search engines and screen readers (visually hidden; the hero slides use h2). */}
-      <HomeHeading
-        title={isChristmasTheme ? 'Christmas Flowers in Toronto' : isNewYearTheme ? 'New Year Flowers in Toronto' : HOME_H1}
-      />
+      <HomeHeading />
       {/* 1. HERO */}
       <HeroCarousel />
       {/* New Year only: a rare balloon drifting through the page once the hero is out of view */}

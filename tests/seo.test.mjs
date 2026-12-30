@@ -29,6 +29,7 @@ import {
   policyMeta,
   productJsonLd,
   productMeta,
+  productTitle,
 } from '../src/seo/core.js';
 import { handleSeoPage, resetTemplateCache, resolvePage } from '../server/seoPage.js';
 import { handleSitemap } from '../server/sitemap.js';
@@ -171,7 +172,7 @@ test('noindex pages have no canonical; indexable pages have exactly one absolute
   const home = headTags(homeMeta());
   assert.equal(home.filter((t) => t.key === 'canonical').length, 1);
   assert.equal(home.find((t) => t.key === 'canonical').attrs.href, `${SITE_URL}/`);
-  assert.ok(!home.some((t) => t.key === 'robots'));
+  assert.match(home.find((t) => t.key === 'robots').attrs.content, /^index, follow, max-image-preview:large/);
 });
 
 test('descriptions are trimmed to snippet length at a word boundary', () => {
@@ -194,7 +195,12 @@ test('titles match the pages’ own PageTitle; unknown policy slugs point at the
   assert.equal(policyMeta('faqs').path, '/policies/faqs');
   assert.equal(policyMeta('nope').path, '/policies/delivery-information');
   const meta = productMeta({ name: 'MI AMOR', slug: 'mi-amor', price: 80, currency: 'CAD', inStock: true, image: null, images: [], description: '', categories: [] });
-  assert.equal(meta.title, "MI AMOR | Let's Talk Flowers");
+  assert.equal(meta.title, "MI AMOR – Flower Delivery Toronto | Let's Talk Flowers");
+  const inCategory = (slug, name = 'MI AMOR') => productTitle({ name, categories: [{ name: 'x', slug }] });
+  assert.equal(inCategory('birthday'), 'MI AMOR – Birthday Flowers Toronto');
+  assert.equal(inCategory('valentines'), 'MI AMOR – Flower Delivery Toronto', 'a retired category is read as the page that replaced it');
+  const long = 'A Very Long Arrangement Name That Fills The Title By Itself';
+  assert.equal(inCategory('birthday', long), long);
   assert.match(meta.description, /MI AMOR/);
   const placeholder = productMeta({ name: 'WEEKEND TREAT', slug: 'w', price: 80, currency: 'CAD', inStock: true, image: null, images: [], description: 'test', categories: [] });
   assert.match(placeholder.description, /WEEKEND TREAT, handcrafted by/, 'placeholder descriptions are not used as the snippet');
@@ -205,12 +211,25 @@ test('the template injection replaces only the marked blocks, and does so repeat
   const twice = injectIntoTemplate(once, categoryMeta('birthday', { name: 'Birthday' }));
   assert.equal((twice.match(/<title>/g) ?? []).length, 1);
   assert.equal((twice.match(/rel="canonical"/g) ?? []).length, 1);
-  assert.equal((twice.match(/<noscript>/g) ?? []).length, 1);
+  assert.equal((twice.match(/class="ltf page-text"/g) ?? []).length, 1);
   assert.equal(canonicalOf(twice), `${SITE_URL}/birthday`);
   // Everything outside the markers is untouched.
   const strip = (html) => html.replace(/<!-- seo:head:start -->[\s\S]*?<!-- seo:head:end -->/, '').replace(/<!-- seo:body:start -->[\s\S]*?<!-- seo:body:end -->/, '');
   assert.equal(strip(twice), strip(TEMPLATE));
   assert.equal(injectIntoTemplate('<html></html>', homeMeta()), null);
+});
+
+test('the home page has 600+ words of text for crawlers that skip scripts and <noscript>', () => {
+  const html = injectIntoTemplate(TEMPLATE, homeMeta());
+  const root = /<div id="root">([^]*)<\/div>\s*<script/.exec(html)[1];
+  const text = root
+    .replace(/<(script|style|noscript)\b[^]*?<\/\1>/g, ' ')
+    .replace(/<!--[^]*?-->|<[^>]+>/g, ' ')
+    .trim();
+  assert.ok(text.split(/\s+/).length >= 600, `${text.split(/\s+/).length} words`);
+  assert.equal((root.match(/<h1>/g) ?? []).length, 1);
+  // The first screen stays as it was while the app loads; the text starts below it.
+  assert.match(root, /class="ltf page-text" style="padding-top:100vh"/);
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -221,7 +240,7 @@ test('product URLs get the product’s own tags, JSON-LD and a 200', async () =>
   const res = await page('/product/orchids-and-pearls', bigcommerce({ '/orchids-and-pearls/': PRODUCT_NODE }, calls));
   assert.equal(res.status, 200);
   const html = await res.text();
-  assert.equal(titleOf(html), 'ORCHIDS AND PEARLS | Let&#39;s Talk Flowers');
+  assert.equal(titleOf(html), 'ORCHIDS AND PEARLS – Anniversary Flowers Toronto | Let&#39;s Talk Flowers');
   assert.equal(canonicalOf(html), `${SITE_URL}/product/orchids-and-pearls`);
   const graph = jsonLdOf(html)['@graph'];
   const product = graph.find((n) => n['@type'] === 'Product');
@@ -229,8 +248,12 @@ test('product URLs get the product’s own tags, JSON-LD and a 200', async () =>
   assert.equal(product.offers.priceCurrency, 'CAD');
   assert.ok(graph.some((n) => n['@type'] === 'Florist'));
   assert.deepEqual(graph.find((n) => n['@type'] === 'BreadcrumbList').itemListElement.map((i) => i.name), ['Home', 'Anniversary', 'ORCHIDS AND PEARLS']);
-  assert.match(html, /<noscript><h1>ORCHIDS AND PEARLS<\/h1>/);
-  assert.ok(html.includes('<div id="root"></div>'), 'the app shell is unchanged');
+  assert.equal(product.brand.name, "Let's Talk Flowers");
+  assert.equal(product.offers.itemCondition, 'https://schema.org/NewCondition');
+  assert.match(html, /<div id="root"><!-- seo:body:start --><div class="ltf page-text"[^>]*>[^]*<!-- seo:body:end --><\/div>/, 'only the summary is inside #root');
+  assert.match(html, /<h1>ORCHIDS AND PEARLS<\/h1>/);
+  assert.match(html, /<img src="https:\/\/cdn11\.bigcommerce\.com\/x\/1200w\/122\.png" alt="[^"]+"/);
+  assert.ok(!html.includes('Frequently asked questions'), 'the home page text is on the home page only');
   // Token stays server-side, sent only to BigCommerce.
   assert.equal(calls[0].url, 'https://store-abc123-1.mybigcommerce.com/graphql');
   assert.equal(calls[0].init.headers.Authorization, 'Bearer test-token');
@@ -267,7 +290,7 @@ test('BigCommerce errors never turn a real page into a 404', async () => {
   assert.equal(timeout.status, 200);
 });
 
-test('categories: live BigCommerce categories, app group pages, and product links in noscript', async () => {
+test('categories: live BigCommerce categories, app group pages, and product links in the served HTML', async () => {
   const birthday = { __typename: 'Category', entityId: 5, name: 'Birthday', path: '/birthday/', description: '', products: { edges: [{ node: { name: 'MI AMOR', path: '/mi-amor/' } }] } };
   const res = await page('/birthday', bigcommerce({ '/birthday/': birthday }));
   assert.equal(res.status, 200);
@@ -279,6 +302,81 @@ test('categories: live BigCommerce categories, app group pages, and product link
   }
   const sub = await page('/funerals/baskets', bigcommerce({ '/funerals/baskets/': { ...birthday, name: 'Baskets', path: '/funerals/baskets/' } }));
   assert.equal(sub.status, 200);
+});
+
+test('Shop All and pages made of other categories link to and list their products', async () => {
+  const product = (slug) => ({ node: { name: slug.toUpperCase(), path: `/${slug}/`, prices: { price: { value: 80, currencyCode: 'CAD' } } } });
+  const category = (path, ...slugs) => ({ __typename: 'Category', entityId: 1, name: path, path, description: '', products: { edges: slugs.map(product) } });
+  const routes = { '/valentines/': category('/valentines/', 'mi-amor', 'passion'), '/anniversary/': category('/anniversary/', 'passion', 'forever') };
+  const store = async (url, init) => {
+    const { query, variables } = JSON.parse(init.body);
+    if (!query.includes('SeoAllProducts')) return bigcommerce(routes)(url, init);
+    const products = variables.after
+      ? { pageInfo: { hasNextPage: false, endCursor: null }, edges: [product('holly')] }
+      : { pageInfo: { hasNextPage: true, endCursor: 'c1' }, edges: [product('mi-amor')] };
+    return new Response(JSON.stringify({ data: { site: { products } } }), { status: 200 });
+  };
+  for (const [path, slugs] of [['/shop-all', ['mi-amor', 'holly']], ['/love-and-romance', ['mi-amor', 'passion', 'forever']]]) {
+    const html = await (await page(path, store)).text();
+    for (const slug of slugs) assert.ok(html.includes(`<li><a href="/product/${slug}">${slug.toUpperCase()}</a> – 80.00 CAD</li>`), `${path} ${slug}`);
+    const listing = jsonLdOf(html)['@graph'].find((n) => n['@type'] === 'CollectionPage');
+    assert.deepEqual(listing.mainEntity.itemListElement.map((i) => i.url), slugs.map((s) => `${SITE_URL}/product/${s}`), path);
+  }
+});
+
+test('no page links to a retired address, in its text or its breadcrumbs', () => {
+  const product = { name: 'MI AMOR', slug: 'mi-amor', price: 80, currency: 'CAD', inStock: true, image: null, images: [], description: '', categories: [{ name: 'Valentines', slug: 'valentines' }] };
+  const html = injectIntoTemplate(TEMPLATE, productMeta(product));
+  assert.ok(!html.includes('/valentines'));
+  assert.match(html, /<a href="\/love-and-romance">Valentines<\/a>/);
+});
+
+test('every page can be reached from any page without JavaScript', () => {
+  const linksOf = (meta) => [...injectIntoTemplate(TEMPLATE, meta).matchAll(/<a href="(\/[^"]*)"/g)].map((m) => m[1]);
+  const everywhere = linksOf(staticPageMeta('/about-us'));
+  for (const path of ['/shop-all', '/occasions', '/blog', '/gift-cards', '/flower-gallery', '/contact-us', '/policies/faqs', '/policies/returns-policy', '/policies/privacy-policy', '/weddings', '/events']) {
+    assert.ok(everywhere.includes(path), path);
+  }
+  assert.ok(linksOf(categoryMeta('thanksgiving')).includes('/holidays'), 'a page links up to its group');
+  assert.ok(linksOf(policyMeta('faqs')).includes('/policies/delivery-information'));
+});
+
+test('information pages are served with the text they show', async () => {
+  const { FLOWERS } = await import('../src/data/flower-gallery/flowers.js');
+  const text = async (path) => (await (await page(path, bigcommerce({}))).text()).split('seo:body:start')[1];
+  assert.match(await text('/contact-us'), /Monday – Friday: 10:00 AM – 6:00 PM/);
+  assert.match(await text('/delivery-areas'), /Scarborough, ON/);
+  assert.match(await text('/events'), /Hindu Wedding Decorations/);
+  assert.match(await text('/about-us'), /Where Every Stem Tells a Personal Story/);
+  const gallery = await text('/flower-gallery');
+  assert.equal((gallery.match(/<h2>/g) ?? []).length, FLOWERS.length);
+  assert.ok(!/undefined|\[object/.test(gallery));
+});
+
+test('the FAQs page says in structured data what it shows', async () => {
+  const { POLICIES } = await import('../src/data/policies.js');
+  const faq = policyMeta('faqs').jsonLd['@graph'].find((n) => n['@type'] === 'FAQPage');
+  assert.deepEqual(faq.mainEntity.map((q) => [q.name, q.acceptedAnswer.text]), POLICIES.faqs.sections.map((s) => [s.heading, s.body]));
+  assert.ok(!policyMeta('returns-policy').jsonLd['@graph'].some((n) => n['@type'] === 'FAQPage'));
+});
+
+test('snippets are whole sentences, never cut off, on every page written here', async () => {
+  const { CATEGORIES } = await import('../src/data/navigation.js');
+  const { POLICIES } = await import('../src/data/policies.js');
+  const metas = [homeMeta(), ...Object.keys(STATIC_PAGES).map(staticPageMeta), ...Object.keys(POLICIES).map(policyMeta),
+    ...[...Object.keys(CATEGORIES), 'occasions', 'holidays', 'sympathy-funerals'].map((slug) => categoryMeta(slug))];
+  for (const m of metas) assert.ok(m.description.length >= 70 && m.description.length <= 160 && /[.!?]$/.test(m.description), `${m.path}: ${m.description}`);
+  assert.equal(new Set(metas.map((m) => m.description)).size, metas.length, 'no two pages share one');
+});
+
+test('llms.txt links only to pages that exist', async () => {
+  const { getCategory } = await import('../src/data/navigation.js');
+  const { POLICIES } = await import('../src/data/policies.js');
+  const paths = [...readFileSync('public/llms.txt', 'utf8').matchAll(/https:\/\/www\.letstalkflowers\.ca(\/[^)\s]*)/g)].map((m) => m[1]);
+  assert.ok(paths.length > 10);
+  for (const p of paths) {
+    assert.ok(['/blog', '/sitemap.xml'].includes(p) || STATIC_PAGES[p] || POLICIES[p.replace('/policies/', '')] || getCategory(p.slice(1)), p);
+  }
 });
 
 test('redirects: trailing slashes and old BigCommerce product URLs (query kept, no open redirect)', async () => {
@@ -417,17 +515,10 @@ test('robots.txt allows crawlers, blocks only private pages, and names the www s
     assert.ok(all.includes('disallow: ' + path), path);
   }
   assert.match(robots, /^Sitemap: https:\/\/www\.letstalkflowers\.ca\/sitemap\.xml$/m);
-  // Search and user-triggered crawlers fall under the * group (no group of their own).
-  for (const bot of ['oai-searchbot', 'chatgpt-user', 'googlebot', 'bingbot']) {
+  // Search engines and AI crawlers all fall under the * group (no group of their own, so none is blocked).
+  for (const bot of ['gptbot', 'oai-searchbot', 'chatgpt-user', 'claudebot', 'perplexitybot', 'google-extended', 'googlebot', 'bingbot']) {
     assert.ok(!groups.has(bot), bot + ' has no separate group');
   }
-});
-
-test('robots.txt blocks GPTBot (AI training) from the whole site but keeps OAI-SearchBot allowed', () => {
-  const groups = robotsGroups(readFileSync('public/robots.txt', 'utf8'));
-  assert.deepEqual(groups.get('gptbot'), ['disallow: /']);
-  assert.ok(!groups.has('oai-searchbot'));
-  assert.ok(groups.get('*').includes('allow: /'));
 });
 
 // ---------------------------------------------------------------------------------------------

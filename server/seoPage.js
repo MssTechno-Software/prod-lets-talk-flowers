@@ -7,7 +7,7 @@
 //        → /product/orchids-and-pearls, and retired pages (MOVED_PATHS)
 //
 // The page itself is unchanged: the same index.html and app load for every visitor, crawler or not.
-// Only tags in <head> and a <noscript> block (shown only when JavaScript is off) differ per URL.
+// Only tags in <head> and the page summary inside #root (replaced when the app starts) differ per URL.
 // Crawlers that don't run JavaScript, link previews and AI assistants therefore see the right page
 // details instead of the home page's.
 //
@@ -25,6 +25,7 @@ import { join } from 'node:path';
 import { PRODUCT_DETAIL_FIELDS, loadBlogPost, loadBlogPosts, mapProduct } from '../src/api/bigcommerce.js';
 import { topicLinks } from '../src/blog/content.js';
 import { MOVED_PATHS, getCategory } from '../src/data/navigation.js';
+import { pageText } from './pageText.js';
 import {
   BODY_END,
   HEAD_END,
@@ -83,13 +84,15 @@ export async function storefrontQuery(env, query, variables = {}, { fetchImpl = 
   }
 }
 
+const LISTED_PRODUCT_FIELDS = 'name path prices { price { value currencyCode } }';
+
 const ROUTE_QUERY = `query SeoRoute($path: String!) {
   site { route(path: $path) { node {
     __typename
     ... on Product { ${PRODUCT_DETAIL_FIELDS} }
     ... on Category {
       entityId name path description
-      products(first: 50) { edges { node { name path } } }
+      products(first: 50) { edges { node { ${LISTED_PRODUCT_FIELDS} } } }
     }
   } } }
 }`;
@@ -100,8 +103,42 @@ async function lookupRoute(env, slug, opts) {
   return data?.site?.route?.node ?? null;
 }
 
-const categoryProducts = (node) =>
-  (node?.products?.edges ?? []).map(({ node: p }) => ({ name: p.name, slug: pathToSlug(p.path) }));
+const listedProduct = ({ node: p }) => ({
+  name: p.name,
+  slug: pathToSlug(p.path),
+  price: p.prices?.price?.value ?? 0,
+  currency: p.prices?.price?.currencyCode ?? '',
+});
+const categoryProducts = (node) => (node?.products?.edges ?? []).map(listedProduct);
+
+const ALL_PRODUCTS_QUERY = `query SeoAllProducts($after: String) {
+  site { products(first: 50, after: $after) { pageInfo { hasNextPage endCursor } edges { node { ${LISTED_PRODUCT_FIELDS} } } } }
+}`;
+
+/** Every product on the channel ("Shop All"), 50 at a time as BigCommerce allows; 500 is plenty for one page. */
+async function allProducts(env, opts) {
+  const products = [];
+  let after = null;
+  for (let page = 0; page < 10; page += 1) {
+    // eslint-disable-next-line no-await-in-loop
+    const conn = (await storefrontQuery(env, ALL_PRODUCTS_QUERY, { after }, opts))?.site?.products;
+    products.push(...(conn?.edges ?? []).map(listedProduct));
+    if (!conn?.pageInfo?.hasNextPage) break;
+    after = conn.pageInfo.endCursor;
+  }
+  return products;
+}
+
+/**
+ * The products of a page that isn't one BigCommerce category itself: "Shop All", and pages made of other
+ * categories (Love & Romance, Holidays …). The same `sources` the page lists (getCategory). [] for the rest.
+ */
+async function sourceProducts(env, known, slug, opts) {
+  const sources = (known?.sources ?? []).filter((s) => s.allProducts || s.path !== slug);
+  if (sources.some((s) => s.allProducts)) return allProducts(env, opts);
+  const nodes = await Promise.all(sources.map((s) => lookupRoute(env, s.path, opts)));
+  return [...new Map(nodes.flatMap(categoryProducts).map((p) => [p.slug, p])).values()];
+}
 
 // ---------------------------------------------------------------------------------------------
 // Route → page
@@ -133,7 +170,10 @@ export async function resolvePage(rawPath, env, opts = {}) {
   if (path === '/') return { status: 200, meta: homeMeta() };
   if (Object.hasOwn(MOVED_PATHS, path)) return { status: 301, location: MOVED_PATHS[path] };
   if (isPrivatePath(path)) return { status: 200, meta: privatePageMeta(path) };
-  if (STATIC_PAGES[path]) return { status: 200, meta: staticPageMeta(path) };
+  if (STATIC_PAGES[path]) {
+    const meta = staticPageMeta(path);
+    return { status: 200, meta: { ...meta, fallback: { ...meta.fallback, html: pageText(path) } } };
+  }
   if (segments[0] === 'policies' && segments.length === 2) return { status: 200, meta: policyMeta(segments[1]) };
   // A missing file (old script chunk, image …) is a 404, not a page.
   if (hasFileExtension(path) || segments.length > 2) return { status: 404, meta: notFoundMeta(path) };
@@ -157,8 +197,10 @@ export async function resolvePage(rawPath, env, opts = {}) {
   if (slug === 'occasions') return { status: 200, meta: categoryMeta('occasions') };
   const known = getCategory(slug);
   let node = null;
+  let products = [];
   try {
-    node = await lookupRoute(env, slug, opts);
+    [node, products] = await Promise.all([lookupRoute(env, slug, opts), sourceProducts(env, known, slug, opts)]);
+    if (!products.length) products = categoryProducts(node);
   } catch (error) {
     console.error('[seo page] category lookup failed:', error?.message);
     // A page the app knows still gets its own tags; an unknown one is served generically.
@@ -166,8 +208,8 @@ export async function resolvePage(rawPath, env, opts = {}) {
       ? { status: 200, meta: categoryMeta(slug), degraded: true }
       : { status: 200, meta: unverifiedMeta(path), degraded: true };
   }
-  if (node?.__typename === 'Category') return { status: 200, meta: categoryMeta(slug, node, categoryProducts(node)) };
-  if (known) return { status: 200, meta: categoryMeta(slug) }; // group pages (occasions, holidays, sympathy-funerals) and "Shop All"
+  if (node?.__typename === 'Category') return { status: 200, meta: categoryMeta(slug, node, products) };
+  if (known) return { status: 200, meta: categoryMeta(slug, null, products) }; // group pages (occasions, holidays, sympathy-funerals) and "Shop All"
   // An old BigCommerce storefront product URL: send it to the product page.
   if (node?.__typename === 'Product' && segments.length === 1) return { status: 301, location: `/product/${slug}` };
   return { status: 404, meta: notFoundMeta(path) };
@@ -181,8 +223,8 @@ async function resolveBlog(path, segments, env, opts) {
   const run = (query, variables) => storefrontQuery(env, query, variables, opts);
   if (segments.length === 1) {
     try {
-      const { posts } = await loadBlogPosts(run, { first: BLOG_PAGE.firstPageSize });
-      return { status: 200, meta: blogIndexMeta(posts) };
+      const { posts } = await loadBlogPosts(run, { first: 50 });
+      return { status: 200, meta: blogIndexMeta(posts.slice(0, BLOG_PAGE.firstPageSize), posts.slice(BLOG_PAGE.firstPageSize)) };
     } catch (error) {
       console.error('[seo page] blog lookup failed:', error?.message);
       return { status: 200, meta: blogIndexMeta(), degraded: true };

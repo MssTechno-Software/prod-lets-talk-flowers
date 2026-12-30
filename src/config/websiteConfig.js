@@ -39,7 +39,7 @@ export const websiteConfig = {
   },
   // Homepage, in every theme: a switch for each new section.
   homePage: {
-    flowerStudio: false, // the flower studio, "A Private Studio for Custom Flowers", above the quote form · false: no such section
+    flowerStudio: true, // the flower studio, "A Private Studio for Custom Flowers", above the quote form · false: no such section
   },
   // Background music of the occasion pages, page by page.
   // true: the music plays by default and the small player is shown · false: no music and no player on that page.

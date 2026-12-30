@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-CA">
 
 <head>
   <meta charset="UTF-8" />
@@ -34,8 +34,9 @@
 </head>
 
 <body>
-  <!-- seo:body:start --><!-- seo:body:end -->
-  <div id="root"></div>
+  <!-- The page's text for crawlers that don't run JavaScript (renderFallbackHtml in src/seo/core.js).
+       React replaces everything inside #root when the app starts. -->
+  <div id="root"><!-- seo:body:start --><!-- seo:body:end --></div>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 

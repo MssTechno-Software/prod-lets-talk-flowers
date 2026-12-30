@@ -74,7 +74,8 @@ const page = (path, fetchImpl) =>
   });
 const canonicalOf = (html) => /<link data-seo="canonical" rel="canonical" href="([^"]+)"/.exec(html)?.[1] ?? null;
 const jsonLdOf = (html) => JSON.parse(/<script data-seo="jsonld" type="application\/ld\+json">([^]*?)<\/script>/.exec(html)[1]);
-const noscriptOf = (html) => /<noscript>([^]*?)<\/noscript>/.exec(html)?.[1] ?? '';
+/** The page's text in the served HTML, for crawlers that don't run JavaScript. */
+const textOf = (html) => /<!-- seo:body:start -->([^]*?)<!-- seo:body:end -->/.exec(html)?.[1] ?? '';
 const types = (ld) => ld['@graph'].map((n) => n['@type']);
 
 // ---------------------------------------------------------------------------------------------
@@ -165,15 +166,16 @@ test('each article has its own title, description, canonical, article tags and B
   assert.match(tag('og:image').content, /original\/uploaded_images\/botanical-architecture\.jpg$/);
   assert.equal(tag('twitter:card').content, 'summary_large_image');
   const graph = meta.jsonLd['@graph'];
-  assert.deepEqual(graph.map((n) => n['@type']), ['Florist', 'WebSite', 'BreadcrumbList', 'BlogPosting']);
-  const article = graph[3];
+  assert.deepEqual(graph.map((n) => n['@type']), ['Florist', 'WebSite', 'WebPage', 'BreadcrumbList', 'BlogPosting']);
+  const byType = (nodes, type) => nodes.find((n) => n['@type'] === type);
+  const article = byType(graph, 'BlogPosting');
   assert.equal(article.headline, 'BOTANICAL ARCHITECTURE');
   assert.equal(article.alternativeHeadline, 'The Architecture of the Spiral Hand-Tied Bouquet');
   assert.equal(article.author['@id'], `${SITE_URL}/#business`, 'no author in BigCommerce: the studio, as the page says');
   assert.equal(article.datePublished, '2026-11-12T18:00:00Z');
   assert.ok(!('dateModified' in article), 'BigCommerce gives no modified date, so none is claimed');
-  assert.deepEqual(graph[2].itemListElement.map((i) => i.name), ['Home', 'Blogs', 'BOTANICAL ARCHITECTURE']);
-  const withAuthor = blogPostMeta(mapBlogPost({ ...POSTS[0], author: 'Jane Florist' })).jsonLd['@graph'][3];
+  assert.deepEqual(byType(graph, 'BreadcrumbList').itemListElement.map((i) => i.name), ['Home', 'Blogs', 'BOTANICAL ARCHITECTURE']);
+  const withAuthor = byType(blogPostMeta(mapBlogPost({ ...POSTS[0], author: 'Jane Florist' })).jsonLd['@graph'], 'BlogPosting');
   assert.deepEqual(withAuthor.author, { '@type': 'Person', name: 'Jane Florist' });
   assert.ok(!headTags(blogIndexMeta()).some((t) => t.key === 'article:published_time'));
 });
@@ -201,7 +203,7 @@ test('/blog is served with its own tags, Blog data and links to every listed pos
   const html = await res.text();
   assert.equal(canonicalOf(html), `${SITE_URL}/blog`);
   assert.ok(types(jsonLdOf(html)).includes('Blog'));
-  for (const n of POSTS) assert.ok(noscriptOf(html).includes(`href="/blog/${n.path.split('/')[2]}"`), n.path);
+  for (const n of POSTS) assert.ok(textOf(html).includes(`href="/blog/${n.path.split('/')[2]}"`), n.path);
 });
 
 test('an article is served with its own tags and the full sanitized article for non-JavaScript readers', async () => {
@@ -210,7 +212,7 @@ test('an article is served with its own tags and the full sanitized article for 
   const html = await res.text();
   assert.equal(canonicalOf(html), `${SITE_URL}/blog/botanical-architecture`);
   assert.ok(types(jsonLdOf(html)).includes('BlogPosting'));
-  const fallback = noscriptOf(html);
+  const fallback = textOf(html);
   assert.equal((fallback.match(/<h1[ >]/g) ?? []).length, 1);
   assert.match(fallback, /<h2 id="choose-the-right-vase">Choose the Right Vase<\/h2>/);
   assert.ok(!/<span/.test(fallback));

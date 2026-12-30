@@ -25,6 +25,7 @@ import { QuoteForm } from '../components/forms/QuoteForm.jsx';
 import { DELIVERY_LOCATIONS } from '../data/navigation.js';
 import { BUSINESS_INFO } from '../data/site.js';
 import { MEDIA } from '../data/media.js';
+import { ABOUT_CARDS, ABOUT_STORY, DELIVERY_INTRO } from '../data/pageCopy.js';
 
 // ------------------------------------------------------
 // Studio Hero
@@ -137,6 +138,8 @@ function ContactShowcase() {
 // About / Contact Layout
 // ------------------------------------------------------
 
+const CARD_ICONS = [Flower2, Heart, Award]; // one per ABOUT_CARDS entry
+
 function AboutLayout({ section }) {
   const isContact = section === 'contact';
 
@@ -157,24 +160,8 @@ function AboutLayout({ section }) {
         <Breadcrumbs items={[{ label: heading }]} />
 
         <div className="ab-cards">
-          {[
-            {
-              icon: Flower2,
-              title: 'Fresh Morning Blooms',
-              body: 'Every rose, lily, amaryllis, and orchid is hand-selected at dawn for maximum vase longevity and fragrance.',
-            },
-            {
-              icon: Heart,
-              title: 'Artisan Danforth Florists',
-              body: 'Designed by hand in our studio — never shipped in cardboard boxes, always delivered chilled in water.',
-            },
-            {
-              icon: Award,
-              title: 'Toronto & GTA Same-Day',
-              body: 'Reliable white-glove hand delivery across Toronto, North York, Scarborough, Mississauga, Markham & Vaughan.',
-            },
-          ].map((card) => {
-            const Icon = card.icon;
+          {ABOUT_CARDS.map((card, i) => {
+            const Icon = CARD_ICONS[i];
 
             return (
               <div key={card.title} className="ab-card">
@@ -208,24 +195,16 @@ function AboutLayout({ section }) {
               </p>
 
               <h2 className="ab-story-h2">
-                Where Every Stem Tells a Personal Story
+                {ABOUT_STORY.title}
               </h2>
 
-              <p>
-                At <strong>Let&rsquo;s Talk Flowers</strong>, we believe
-                flowers carry emotion long after they arrive. Whether it&rsquo;s
-                a blushing pastel birthday bouquet, a candlelit Christmas
-                centerpiece for family dinner, a vibrant Hindu Mandap, or a
-                peaceful white sympathy spray, our florists design every stem
-                with genuine care.
-              </p>
-
-              <p>
-                Step inside our sunlit corner studio at{' '}
-                <strong>803 Danforth Ave</strong> to smell fresh eucalyptus
-                and Ecuadorian roses, pick your custom ribbon, or chat
-                directly with our designers about your next celebration.
-              </p>
+              {ABOUT_STORY.paragraphs.map((p) => (
+                <p key={p.strong}>
+                  {p.before}
+                  <strong>{p.strong}</strong>
+                  {p.after}
+                </p>
+              ))}
 
               <div className="ab-story-ctas">
                 <Link
@@ -303,7 +282,7 @@ export function DeliveryPage() {
       <SectionHeading
         eyebrow="Toronto & GTA"
         title="Delivery Areas & Times"
-        subtitle="Order before 2:00 PM for hand delivery the same day. The delivery fee for your address is calculated at checkout."
+        subtitle={DELIVERY_INTRO}
       />
 
       <div className="dl-grid">

@@ -340,7 +340,7 @@ export default function CategoryPage({ path: fixedPath } = {}) {
   return (
     <div className={`ltf pg-white animate-fade-up${isSympathyPage ? ' sympathy-category-page' : ''}`}>
       <PageTitle title={categoryTitle(path, title)} />
-      <Seo meta={categoryMeta(path, live)} />
+      <Seo meta={categoryMeta(path, live, products)} />
       <div className="pg-wrap is-catalog">
         <Breadcrumbs
           items={

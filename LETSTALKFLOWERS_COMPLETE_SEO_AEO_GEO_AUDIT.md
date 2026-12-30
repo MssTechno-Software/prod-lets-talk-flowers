@@ -5,6 +5,36 @@
 
 ---
 
+## Update — December 30, 2026
+
+The report below is from December 9, 2026. The work it calls "local" has since been deployed: all 108 pages in the live sitemap were checked on December 30, and each has its own title, description and canonical URL, valid structured data and the right status code. The items below are what was still missing.
+
+**Fixed in the code on December 30 (live after the next deployment)**
+
+| Gap | Fix |
+|---|---|
+| Page text was only in `<noscript>`, which many crawlers and SEO tools skip | It is ordinary HTML on every indexable page, replaced when the app starts (`renderFallbackHtml()` in `src/seo/core.js`) |
+| Contact, delivery, about, events and flower gallery pages were served with only a summary | Served with the text they show (`server/pageText.js`, `src/data/pageCopy.js`) |
+| `/shop-all` had no crawlable links; 17 pages had no crawlable link to them | Shop All and Love & Romance list their products; every page links to the header and footer pages; the blog links its older posts |
+| The home page title changed to "New Year Flowers in Toronto, Canada" after loading | One title and h1 in every theme (section 17, item 10) |
+| Product titles were only a name ("Blossom"); 8 blog titles were too long | Product titles name their occasion; the brand is dropped from titles over 70 characters |
+| 29 meta descriptions were cut off | Written, or shortened, to whole sentences where the text allows it |
+| Product breadcrumbs pointed to the retired `/valentines` | They point to `/love-and-romance` |
+| `llms.txt` linked to four wedding pages that are switched off (404) | Links removed, common questions added |
+| Structured data | Added: page type and product list on listings, FAQPage on `/policies/faqs`, brand and condition on products |
+| Image previews in search and AI results were limited to Google's default size | `max-image-preview:large` |
+
+**Still open — BigCommerce Admin, Vercel or other accounts**
+
+| Item | Where |
+|---|---|
+| 56 of 61 products have no description, 60 no meta description, and 89 of 97 photos no alt text (the site fills the gaps from `src/data/productCopy.js` or the product name) | BigCommerce › Products |
+| Category URL misspelled: `/weddings/cermony-florals` | BigCommerce › Categories |
+| 13 empty categories; store name "Lets Talk Flowers"; store phone empty | BigCommerce |
+| `http://letstalkflowers.ca` redirects twice | Vercel › Domains |
+| `/policies/faqs` shows only 2 questions | Text to be written and approved |
+| Google Analytics is ready but has no ID | `googleAnalyticsId` in `src/config/websiteConfig.js` |
+
 ## How to read this report
 
 Every finding is labelled with how it was established:
@@ -101,9 +131,9 @@ Much of the SEO, GEO and AEO work **already exists in code but is not live**. Un
 | Real HTTP statuses: 404 for missing products/categories/blog posts, 301 for trailing slashes and old BigCommerce URLs | ✅ | Local preview: `/blog/no-such-post` → 404, `/product/no-such` → 404, `/totally-fake-page` → 404, `/blog/x/` → 301 |
 | noindex on private pages (cart, checkout, account, wishlist, order tracking, search) | ✅ | `isPrivatePath()` in `src/seo/core.js` |
 | Dynamic sitemap from BigCommerce | ✅ | `server/sitemap.js`; local result: **98 URLs**, all www (60 products, 8 blog, 30 pages/categories); empty categories excluded |
-| robots.txt (www sitemap, private paths, GPTBot blocked) | ✅ | `public/robots.txt` |
+| robots.txt (www sitemap, private paths, AI crawlers allowed) | ✅ | `public/robots.txt` |
 | Single H1 on homepage and Delivery Areas page | ✅ | `src/pages/HomePage.jsx`, `src/pages/InfoPages.jsx` |
-| `<noscript>` page summary (incl. full article text on blog posts) for non-JS crawlers | ✅ | `renderFallbackHtml()` in `src/seo/core.js` |
+| Page summary for non-JS crawlers: page text in `#root` on the home page, `<noscript>` elsewhere (incl. full article text on blog posts) | ✅ | `renderFallbackHtml()` in `src/seo/core.js` |
 | llms.txt | ✅ | `public/llms.txt` |
 | Blog (listing + articles) with BlogPosting schema | ✅ | `src/pages/BlogPage.jsx`, `src/pages/BlogPostPage.jsx`, `src/blog/content.js` |
 | Automated tests | ✅ 76/76 pass | `tests/seo.test.mjs`, `tests/blog.test.mjs`, `tests/graphqlProxy.test.mjs`, `tests/checkout.test.mjs` |
@@ -217,7 +247,7 @@ Much of the SEO, GEO and AEO work **already exists in code but is not live**. Un
 | Bingbot | Bing, Microsoft Copilot, DuckDuckGo | Allowed | Allowed | Needed for Copilot. |
 | OAI-SearchBot | ChatGPT Search results | Allowed | Allowed | Keep allowed for ChatGPT Search visibility. |
 | ChatGPT-User | Fetches a page when a ChatGPT user asks | Allowed | Allowed | Keep allowed. |
-| GPTBot | OpenAI **model training** | Allowed | **Blocked** (owner-approved) | Blocking does not affect ChatGPT Search; content is not used to train future models. |
+| GPTBot | OpenAI **model training** | **Blocked** | Allowed (changed 2026-12-30) | Was blocked earlier. Allowed, OpenAI may use the public pages to train future models; ChatGPT Search is not affected either way. |
 | PerplexityBot / Perplexity-User | Perplexity answers | Allowed | Allowed | Keep allowed for Perplexity visibility. |
 | ClaudeBot, CCBot, Applebot-Extended, Bytespider | Mostly training | Allowed | Allowed | Owner decision; blocking training crawlers has no search-visibility cost. |
 
@@ -445,7 +475,7 @@ Status labels: **COMPLETED** (implemented and verified) · **PARTIALLY COMPLETED
 | 28 | Local | Citations (Apple, Bing Places, YP, Canada411) | NOT CONFIGURED EXTERNALLY | Not found | Yelp, MapQuest, delivery apps | Others | Create listings | Medium |
 | 29 | Local | Area landing pages | PARTIALLY COMPLETED | `/delivery-areas` | One page | Per-area content | Add only with genuine content | Low |
 | 30 | GEO | llms.txt | PARTIALLY COMPLETED (local) | `public/llms.txt` | Written | Live | Deploy | Low |
-| 31 | GEO | AI crawler policy | COMPLETED (local) | robots.txt | Search bots allowed, GPTBot blocked | Live | Deploy | Medium |
+| 31 | GEO | AI crawler policy | COMPLETED (local) | robots.txt | Search and AI bots allowed (GPTBot since 2026-12-30) | Live | Deploy | Medium |
 | 32 | GEO | Entity disambiguation | NEEDS IMPROVEMENT | Name variants, AU namesake | Schema | Consistent name everywhere | Fix listings, `sameAs` | Medium |
 | 33 | AEO | FAQ content | NEEDS IMPROVEMENT | `/policies/faqs` (2 Q&As) | 2 answers | 15–25 real questions | Write FAQ | High |
 | 34 | AEO | Care guides / how-to | NOT IMPLEMENTED | — | 1 related blog post | Step-by-step guides | Publish guides | Medium |

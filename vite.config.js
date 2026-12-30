@@ -59,7 +59,7 @@ function seoServer(env) {
 /**
  * Writes the home page's search / social metadata and JSON-LD (src/seo/core.js) between the
  * seo:* markers in index.html. Other URLs get their own tags from server/seoPage.js in production.
- * Adds tags to <head> and a <noscript> block only; nothing visible changes.
+ * Also writes the page's text into #root, which the app replaces when it starts (renderFallbackHtml).
  */
 function seoHomeHead() {
   return {

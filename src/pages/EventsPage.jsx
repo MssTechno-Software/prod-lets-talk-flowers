@@ -11,38 +11,15 @@ import {
 } from '../components/common/StateFeedback.jsx';
 import { QuoteForm } from '../components/forms/QuoteForm.jsx';
 import { MEDIA } from '../data/media.js';
+import { WEDDING_SERVICES } from '../data/pageCopy.js';
 
-// Wedding services
-const WEDDING_SERVICES = [
-  {
-    slug: 'bridesmaids-bouquets',
-    name: 'Bridal & Bridesmaid Bouquets',
-    subtitle:
-      'Hand-tied garden roses, peonies, orchids & silk ribbon tailored to your gown.',
-    image: MEDIA.bridalBouquet,
-  },
-  {
-    slug: 'hindu-wedding-decorations',
-    name: 'Hindu Wedding Decorations',
-    subtitle:
-      'Lush marigold, crimson rose & cascading white jasmine floral Mandaps & varmalas.',
-    image: MEDIA.weddingHinduMandap,
-  },
-  {
-    slug: 'muslim-wedding-decorations',
-    name: 'Muslim Wedding Decorations',
-    subtitle:
-      'Opulent white orchid, blush rose & candlelit gold lantern Nikah & Walima stages.',
-    image: MEDIA.weddingMuslimNikah,
-  },
-  {
-    slug: 'ceremony-and-reception',
-    name: 'Ceremony Arches & Reception',
-    subtitle:
-      'Statement floral arches, aisle meadows & head table runners across Toronto.',
-    image: MEDIA.weddingEditorial,
-  },
-];
+// Photo of each wedding service (names and texts: src/data/pageCopy.js)
+const SERVICE_IMAGES = {
+  'bridesmaids-bouquets': MEDIA.bridalBouquet,
+  'hindu-wedding-decorations': MEDIA.weddingHinduMandap,
+  'muslim-wedding-decorations': MEDIA.weddingMuslimNikah,
+  'ceremony-and-reception': MEDIA.weddingEditorial,
+};
 
 export default function EventsPage() {
   const scrollToQuote = () => {
@@ -136,8 +113,8 @@ export default function EventsPage() {
                 className="group ev-card"
               >
                 <SafeImage
-                  src={svc.image.src}
-                  webp={svc.image.webp}
+                  src={SERVICE_IMAGES[svc.slug].src}
+                  webp={SERVICE_IMAGES[svc.slug].webp}
                   alt={svc.name}
                   wrapperClassName="ev-card-img"
                   className="ev-card-img-el"

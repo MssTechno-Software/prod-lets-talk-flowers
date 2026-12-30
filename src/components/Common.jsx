@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { formatTitle } from '../seo/core.js';
 import { MinusIcon, PlusIcon } from './Icons.jsx';
 
 export function Breadcrumbs({ items }) {
@@ -54,13 +55,7 @@ export function ScrollToTop() {
 
 export function PageTitle({ title }) {
   useEffect(() => {
-    const brand = "Let's Talk Flowers";
-
-    document.title = title
-      ? title.includes(brand)
-        ? title
-        : `${title} | ${brand}`
-      : brand;
+    document.title = formatTitle(title);
   }, [title]);
 
   return null;
