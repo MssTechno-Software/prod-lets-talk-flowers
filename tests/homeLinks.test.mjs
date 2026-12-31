@@ -13,13 +13,13 @@ const known = (to) => {
 };
 
 test('the homepage cards and the header menus lead to pages that exist', () => {
-  const home = [...source('pages/HomePage.jsx').matchAll(/\bto(?:: '|=")(\/[^'"]*)/g)].map((m) => m[1]);
+  const home = [...(source('pages/HomePage.jsx') + source('data/homeOccasions.js')).matchAll(/\bto(?:: '|=")(\/[^'"]*)/g)].map((m) => m[1]);
   const menus = [...JSON.stringify(MAIN_NAV_ITEMS).matchAll(/"to":"(\/[^"]*)"/g)].map((m) => m[1]);
   assert.ok(home.length > 10 && menus.length > 20);
   assert.deepEqual([...new Set([...home, ...menus])].filter((to) => !known(to)), []);
 });
 
 test('Thank You opens the Thanksgiving flowers, from the homepage and from its old address', () => {
-  assert.match(source('pages/HomePage.jsx'), /name: 'Thank You',[^}]*to: '\/thanksgiving'/);
+  assert.match(source('data/homeOccasions.js'), /name: 'Thank You',[^}]*to: '\/thanksgiving'/);
   assert.match(source('App.jsx'), /path="\/thank-you" element=\{<Navigate to="\/thanksgiving" replace \/>\}/);
 });

@@ -1,0 +1,24 @@
+# Let's Talk Flowers — https://www.letstalkflowers.ca
+#
+# How AI systems may use this site. The rules are the same as in robots.txt, which is the
+# authoritative file: if the two ever differ, robots.txt applies. Change them together.
+#
+# Public shop, product, category, information and blog pages may be read, quoted and linked.
+# Private shopping pages and internal search results may not be crawled.
+# Prices and availability change: please check the product page before quoting them.
+
+User-agent: *
+Allow: /
+Disallow: /cart
+Disallow: /checkout
+Disallow: /account
+Disallow: /wishlist
+Disallow: /order-tracking
+Disallow: /search
+Disallow: /api/
+
+Contact: info@letstalkflowers.ca
+Robots: https://www.letstalkflowers.ca/robots.txt
+Sitemap: https://www.letstalkflowers.ca/sitemap.xml
+Summary: https://www.letstalkflowers.ca/llms.txt
+Full-text: https://www.letstalkflowers.ca/llms-full.txt

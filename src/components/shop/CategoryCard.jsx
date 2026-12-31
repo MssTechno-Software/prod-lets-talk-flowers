@@ -166,7 +166,7 @@ export function CategoryCard({ item, to, festive }) {
         <div className="cc-box-inner">
           {!isNewYear && !isPlain && <SnowCap />}
           {item.badge && <TagBadge>{item.badge}</TagBadge>}
-          <SafeImage src={item.image} alt={item.imageAlt || item.name} wrapperClassName="cc-img-wrap" className="cc-img" />
+          <SafeImage src={item.image} webp={item.webp} alt={item.imageAlt || item.name} wrapperClassName="cc-img-wrap" className="cc-img" />
           <Sparkles />
         </div>
       </div>

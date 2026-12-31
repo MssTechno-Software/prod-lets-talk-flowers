@@ -219,14 +219,14 @@ test('the template injection replaces only the marked blocks, and does so repeat
   assert.equal(injectIntoTemplate('<html></html>', homeMeta()), null);
 });
 
-test('the home page has 600+ words of text for crawlers that skip scripts and <noscript>', () => {
+test('the home page has 800+ words of text for crawlers that skip scripts and <noscript>', () => {
   const html = injectIntoTemplate(TEMPLATE, homeMeta());
   const root = /<div id="root">([^]*)<\/div>\s*<script/.exec(html)[1];
   const text = root
     .replace(/<(script|style|noscript)\b[^]*?<\/\1>/g, ' ')
     .replace(/<!--[^]*?-->|<[^>]+>/g, ' ')
     .trim();
-  assert.ok(text.split(/\s+/).length >= 600, `${text.split(/\s+/).length} words`);
+  assert.ok(text.split(/\s+/).length >= 800, `${text.split(/\s+/).length} words`);
   assert.equal((root.match(/<h1>/g) ?? []).length, 1);
   // The first screen stays as it was while the app loads; the text starts below it.
   assert.match(root, /class="ltf page-text" style="padding-top:100vh"/);
@@ -375,7 +375,7 @@ test('llms.txt links only to pages that exist', async () => {
   const paths = [...readFileSync('public/llms.txt', 'utf8').matchAll(/https:\/\/www\.letstalkflowers\.ca(\/[^)\s]*)/g)].map((m) => m[1]);
   assert.ok(paths.length > 10);
   for (const p of paths) {
-    assert.ok(['/blog', '/sitemap.xml'].includes(p) || STATIC_PAGES[p] || POLICIES[p.replace('/policies/', '')] || getCategory(p.slice(1)), p);
+    assert.ok(['/blog', '/sitemap.xml', '/llms-full.txt'].includes(p) || STATIC_PAGES[p] || POLICIES[p.replace('/policies/', '')] || getCategory(p.slice(1)), p);
   }
 });
 

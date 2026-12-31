@@ -25,6 +25,8 @@ Products, prices and availability change; the product pages and the sitemap are 
 - Damaged flowers: contact the studio within 24 hours of delivery with a photo and the damaged stems are replaced.
 - Substitutions: a stem may be replaced with one of equal or higher value in the same colour palette and style.
 - Weddings and events: by custom quote, including Hindu mandaps and Muslim nikah stages.
+- Flower care: change the water every two days, trim the stems at an angle, and keep the vase away from sun, heat and ripening fruit.
+- Homes with cats: true lilies and daylilies are toxic to cats; choose an arrangement without lilies.
 
 ## Services and information
 
@@ -39,4 +41,5 @@ Products, prices and availability change; the product pages and the sitemap are 
 
 ## Optional
 
+- [Full text](https://www.letstalkflowers.ca/llms-full.txt): this site's information pages, FAQs, policies and flower guide in one file
 - [Sitemap](https://www.letstalkflowers.ca/sitemap.xml): every product and category page

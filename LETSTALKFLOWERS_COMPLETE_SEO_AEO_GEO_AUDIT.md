@@ -5,6 +5,21 @@
 
 ---
 
+## Update — December 31, 2026
+
+The home page scored 69/100 on websiteaeogeochecker.com (AEO 58, GEO 65, content 73; AI crawlers and technical SEO 100). Fixed in the code, live after the next deployment:
+
+| Finding | Fix |
+|---|---|
+| Opening paragraph of 24 words | 62 words with address, same-day cut-off and number of delivery areas (`HOME_SUMMARY` in `src/seo/core.js`) |
+| No facts, research or external sources | Four questions added to the home page FAQ (flower care, lilies and cats, flowers and mood, flowers grown in Ontario). Each names its source in the text; source links are left out by choice, so the "External Source Citations" check stays open |
+| 624 words, 19-word sentences | About 1,060 words, about 15-word sentences |
+| No HowTo data | HowTo for ordering and for flower care, the same steps as on the page |
+| No images in the served HTML | The eight occasion cards with described photos (`src/data/homeOccasions.js`) |
+| No `llms-full.txt`, no `.well-known/ai.txt` | `server/llmsFull.js` (written at build time) and `public/.well-known/ai.txt` (same rules as `robots.txt`) |
+
+The figures in the FAQ were read on their source pages on December 31, 2026. Check them once a year: Statistics Canada publishes new greenhouse figures each April.
+
 ## Update — December 30, 2026
 
 The report below is from December 9, 2026. The work it calls "local" has since been deployed: all 108 pages in the live sitemap were checked on December 30, and each has its own title, description and canonical URL, valid structured data and the right status code. The items below are what was still missing.

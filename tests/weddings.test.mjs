@@ -77,7 +77,7 @@ test('pages and cards read their own switch', () => {
   const page = read('pages/WeddingsPage.jsx');
   assert.match(page, /!experience && isWeddingEnabled\('mainPage'\)/);
   assert.match(page, /experience && isWeddingPageEnabled\(experience\)/);
-  for (const file of ['pages/HomePage.jsx', 'pages/CategoryPage.jsx']) assert.match(read(file), /isWeddingEnabled\('homeCard'\)/, file);
+  for (const file of ['data/homeOccasions.js', 'pages/CategoryPage.jsx']) assert.match(read(file), /isWeddingEnabled\('homeCard'\)/, file);
   for (const file of ['pages/WeddingsPage.jsx', 'components/wedding/WeddingExperience.jsx', 'components/wedding/WeddingService.jsx']) {
     assert.doesNotMatch(read(file), /Object\.values\(WEDDING_/, `${file} links only to pages that are on`);
   }

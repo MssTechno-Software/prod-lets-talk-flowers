@@ -15,6 +15,8 @@
 // structured data: Product, LocalBusiness, Organization, BreadcrumbList) and https://schema.org.
 
 import { BUSINESS_INFO } from '../data/site.js';
+import { getActiveTheme } from '../config/websiteConfig.js';
+import { OCCASION_PHOTOS, homeOccasionCards } from '../data/homeOccasions.js';
 import { CATEGORIES, DELIVERY_LOCATIONS, FOOTER_COLUMNS, MAIN_NAV_ITEMS, MOVED_PATHS, getCategory } from '../data/navigation.js';
 import { POLICIES } from '../data/policies.js';
 
@@ -356,10 +358,13 @@ const page = ({ title, description, path, noindex = false, type = 'website', ima
 // ---------------------------------------------------------------------------------------------
 // Home page answers (AEO): a short summary, who the site is for, and FAQs with direct answers.
 // The summary and the FAQs are shown on the home page (components/home/HomeFaq.jsx) and repeated in
-// the HTML it is first served with (renderFallbackHtml) and its FAQPage JSON-LD. Every fact comes from
-// src/data (site.js, policies.js, navigation.js).
+// the HTML it is first served with (renderFallbackHtml) and its FAQPage / HowTo JSON-LD. Every fact about
+// the shop comes from src/data (site.js, policies.js, navigation.js, pageCopy.js). Every other fact names
+// who says it in the answer itself; the "Source" comments are where it can be checked (31 December 2026).
+// They are not shown on the page. Never add a figure here without a source that says it.
 
 const DELIVERY_ZONES = DELIVERY_LOCATIONS.map((l) => ({ city: l.city, zone: l.zoneLabel }));
+/** Every delivery area except "Toronto" itself. */
 const OUTSIDE_TORONTO = DELIVERY_LOCATIONS.map((l) => l.city.replace(/\s*\(.*\)$/, '')).filter((city) => city !== 'Toronto');
 const CLOSED_DAYS = BUSINESS_INFO.hours.filter((h) => h.time === 'Closed').map((h) => h.days);
 const HOURS_TEXT =
@@ -367,16 +372,16 @@ const HOURS_TEXT =
   (CLOSED_DAYS.length ? `, and closed on ${CLOSED_DAYS.join(' and ')}` : '');
 
 export const HOME_SUMMARY =
-  `Let's Talk Flowers is a Toronto florist at ${BUSINESS_INFO.street} that hand-designs fresh bouquets and floral gifts and delivers them across Toronto and the GTA — the same day when you order before 2:00 PM EST.`;
+  `Let's Talk Flowers is a florist and flower shop at ${BUSINESS_INFO.street}, Toronto. The studio designs fresh bouquets, roses and floral gifts by hand and delivers them across Toronto and the GTA. Orders placed before 2:00 PM EST qualify for same-day delivery. The shop delivers to ${OUTSIDE_TORONTO.length + 1} areas, from ${OUTSIDE_TORONTO[0]} to ${OUTSIDE_TORONTO.at(-1)}. Every floral order includes a complimentary handwritten card.`;
 
 export const HOME_FAQ = [
   {
     question: "What is Let's Talk Flowers?",
-    answer: `Let's Talk Flowers is a local flower shop and florist studio at ${BUSINESS_INFO.address}. We hand-select fresh blooms, design every arrangement in the studio and deliver it chilled in water, never shipped in a cardboard box.`,
+    answer: `Let's Talk Flowers is a local flower shop and florist studio at ${BUSINESS_INFO.address}. We hand-select fresh blooms and design every arrangement in the studio. We deliver it chilled in water, never shipped in a cardboard box.`,
   },
   {
     question: 'Where is your flower shop in Toronto?',
-    answer: `Our flower shop is at ${BUSINESS_INFO.address}, on Danforth Avenue in Toronto's east end, close to East York. You can visit the studio during opening hours, call ${BUSINESS_INFO.phone}, or order online for delivery across Toronto and the GTA.`,
+    answer: `Our flower shop is at ${BUSINESS_INFO.address}, on Danforth Avenue in Toronto's east end, close to East York. You can visit the studio during opening hours. You can also call ${BUSINESS_INFO.phone} or order online for delivery.`,
   },
   {
     question: 'Do you offer same-day flower delivery in Toronto?',
@@ -397,7 +402,8 @@ export const HOME_FAQ = [
   },
   {
     question: 'How do I order flowers online for delivery?',
-    answer: 'Choose a bouquet, set your delivery area, add it to your cart and check out securely — order before 2:00 PM EST for same-day delivery.',
+    howTo: 'How to order flowers online for delivery',
+    answer: 'Choose a bouquet, set your delivery area, add it to your cart and check out securely. Order before 2:00 PM EST for same-day delivery.',
     steps: [
       'Browse Shop All or shop by occasion and pick a bouquet.',
       'Choose your delivery area so the right delivery zone is applied.',
@@ -416,7 +422,7 @@ export const HOME_FAQ = [
   {
     question: 'Should I choose a bouquet online or request a custom quote?',
     answer:
-      'Choose a bouquet online for birthdays, anniversaries, love, sympathy and everyday gifts. Request a custom quote for weddings and events — bridal and bridesmaids bouquets, ceremony and reception styling, Hindu mandaps and Muslim nikah stages.',
+      'Choose a bouquet online for birthdays, anniversaries, love, sympathy and everyday gifts. Request a custom quote for weddings and events. That covers bridal and bridesmaids bouquets, ceremony and reception styling, Hindu mandaps and Muslim nikah stages.',
   },
   {
     question: 'Do you offer Christmas holiday pre-orders?',
@@ -431,6 +437,41 @@ export const HOME_FAQ = [
       rows: BUSINESS_INFO.hours.map((h) => [h.days, h.time]),
     },
   },
+  {
+    question: 'How do I make cut flowers last longer?',
+    howTo: 'How to make cut flowers last longer',
+    answer:
+      "Change the water every two days, trim the stems and keep the vase in a cool spot. According to the University of Illinois Extension, the right care can extend a bouquet's vase life by days or weeks.",
+    steps: [
+      'Wash the vase with hot, soapy water.',
+      'Trim the stems at an angle with clean, sharp scissors.',
+      'Remove any leaves that would sit below the water line.',
+      'Fill the vase with clean water and mix in the flower food as the packet says.',
+      'Change the water every two days and trim the stems again each time.',
+      'Keep the flowers away from direct sunlight, heat and ripening fruit.',
+    ],
+    // Source: https://extension.illinois.edu/blogs/good-growing/2026-02-13-bright-blooms-how-care-flower-bouquets
+    // Source: https://extension.psu.edu/give-your-fresh-flowers-some-love
+  },
+  {
+    question: 'Are lilies safe for homes with cats?',
+    answer: `No. True lilies and daylilies can cause severe kidney injury in cats, and every part of the plant is toxic, even the pollen. In one study cited by ASPCApro, 73% of owners whose cats were exposed to a lily did not realize it was toxic. For a home with a cat, choose an arrangement without lilies. Call ${BUSINESS_INFO.phone} if you are not sure what is in a bouquet.`,
+    // Source: https://www.aspcapro.org/resource/how-spot-which-lilies-are-dangerous-cats-plan-treatment
+  },
+  {
+    question: 'Do flowers really make people happier?',
+    answer:
+      'Research suggests they do. In a 2005 Rutgers University study, 147 women were given flowers, a candle or a basket of fruit and sweets. Everyone who received flowers smiled. By comparison, 23% of those given a candle and 10% of those given fruit did not.',
+    // Source: https://doi.org/10.1177/147470490500300109
+    // Source: https://www.sciencedaily.com/releases/2005/05/050525160735.htm
+  },
+  {
+    question: 'Are fresh flowers grown in Ontario?',
+    answer:
+      "Yes. Ontario accounted for 50.7% of Canada's floriculture production in 2022, according to Agriculture and Agri-Food Canada. Statistics Canada reports that cut flower sales by Canadian growers rose 9.8% in 2025, to $252.7 million. Many flowers also come from abroad: you will find Ecuadorian roses in our studio.",
+    // Source: https://agriculture.canada.ca/en/sector/horticulture/reports/statistical-overview-canadian-ornamental-industry-2024
+    // Source: https://www150.statcan.gc.ca/n1/daily-quotidien/260422/dq260422c-eng.htm
+  },
 ];
 
 const HOME_AUDIENCE = {
@@ -444,8 +485,12 @@ const HOME_AUDIENCE = {
   ],
 };
 
-/** The home page's answer-first summary for the HTML it is first served with. All text is escaped here. */
-function homeAnswersHtml() {
+/**
+ * The home page's text for the HTML it is first served with. All text is escaped here.
+ * @param {(file:string) => string} [photoUrl]  address of a photo in src/assets/images/brand (its built name is
+ *   known only to the build, vite.config.js); without it the occasions are listed without photos
+ */
+function homeAnswersHtml(photoUrl) {
   const e = escapeHtml;
   const table = (t) =>
     `<table><caption>${e(t.caption)}</caption><thead><tr>${t.head.map((h) => `<th scope="col">${e(h)}</th>`).join('')}</tr></thead>` +
@@ -456,10 +501,20 @@ function homeAnswersHtml() {
       (f.steps ? `<ol>${f.steps.map((s) => `<li>${e(s)}</li>`).join('')}</ol>` : '') +
       (f.table ? table(f.table) : ''),
   ).join('');
+  // The cards of the page, with the same photos. Last, so a browser doesn't load them before the app replaces this text.
+  const occasions = homeOccasionCards(getActiveTheme() === 'christmas')
+    .map((o) => {
+      const { file, width, height, alt } = OCCASION_PHOTOS[o.photo];
+      const photo = photoUrl
+        ? `<img src="${e(photoUrl(file))}" alt="${e(alt)}" width="${width}" height="${height}" loading="lazy" decoding="async">`
+        : '';
+      return `<li>${photo}<a href="${e(o.to)}">${e(o.name)}</a></li>`;
+    })
+    .join('');
   return [
-    `<section><h2>Key takeaway</h2><p><strong>In short:</strong> ${e(HOME_SUMMARY)}</p></section>`,
     `<section><h2>Who is Let's Talk Flowers for?</h2><p>${e(HOME_AUDIENCE.intro)}</p><ul>${HOME_AUDIENCE.uses.map((u) => `<li>${e(u)}</li>`).join('')}</ul></section>`,
     `<section id="faq"><h2>Frequently asked questions</h2>${faq}</section>`,
+    `<section><h2>Shop by occasion</h2><ul>${occasions}</ul></section>`,
   ].join('');
 }
 
@@ -469,17 +524,29 @@ const homeFaqJsonLd = () =>
     `${SITE_URL}/`,
   );
 
-export const homeMeta = () =>
+/** The FAQs with numbered steps, as schema.org HowTo: the same steps, in the same order, as on the page. */
+const homeHowToJsonLd = () =>
+  HOME_FAQ.filter((f) => f.howTo).map((f) => ({
+    '@type': 'HowTo',
+    '@id': `${SITE_URL}/#${f.howTo.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+    name: f.howTo,
+    description: f.answer,
+    inLanguage: 'en-CA',
+    step: f.steps.map((text, i) => ({ '@type': 'HowToStep', position: i + 1, text })),
+  }));
+
+/** @param {{ photoUrl?: (file:string) => string }} [options]  see homeAnswersHtml() */
+export const homeMeta = ({ photoUrl } = {}) =>
   page({
     title: HOME_TITLE,
     description: HOME_DESCRIPTION,
     path: '/',
     mainEntityId: BUSINESS_ID,
-    extra: [homeFaqJsonLd()],
+    extra: [homeFaqJsonLd(), ...homeHowToJsonLd()],
     fallback: {
       title: HOME_H1,
-      text: HOME_DESCRIPTION,
-      html: homeAnswersHtml(),
+      text: HOME_SUMMARY,
+      html: homeAnswersHtml(photoUrl),
       links: [
         { label: 'Shop all flowers', path: '/shop-all' },
         { label: 'Shop by occasion', path: '/occasions' },

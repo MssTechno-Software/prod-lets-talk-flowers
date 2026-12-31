@@ -5,6 +5,7 @@ import { handleGraphqlProxy } from './server/graphqlProxy.js';
 import { readFile } from 'node:fs/promises';
 import { handleSeoPage } from './server/seoPage.js';
 import { handleSitemap } from './server/sitemap.js';
+import { renderLlmsFull } from './server/llmsFull.js';
 import { homeMeta, injectIntoTemplate } from './src/seo/core.js';
 
 /** Runs a standard Request → Response handler as Connect middleware (dev / preview server). */
@@ -59,18 +60,29 @@ function seoServer(env) {
 /**
  * Writes the home page's search / social metadata and JSON-LD (src/seo/core.js) between the
  * seo:* markers in index.html. Other URLs get their own tags from server/seoPage.js in production.
- * Also writes the page's text into #root, which the app replaces when it starts (renderFallbackHtml).
+ * Also writes the page's text into #root, which the app replaces when it starts (renderFallbackHtml),
+ * with the addresses the build gave the occasion photos, and adds /llms-full.txt to the build.
  */
 function seoHomeHead() {
   return {
     name: 'ltf-seo-home-head',
     transformIndexHtml: {
       order: 'post',
-      handler(html) {
-        const out = injectIntoTemplate(html, homeMeta());
+      handler(html, { bundle }) {
+        const photoUrl = (file) => {
+          const source = `src/assets/images/brand/${file}`;
+          if (!bundle) return `/${source}`; // `vite` (dev) serves the source file
+          const asset = Object.values(bundle).find((a) => a.originalFileNames?.includes(source));
+          if (!asset) throw new Error(`[seo] ${source} is not part of the build (src/data/homeOccasions.js).`);
+          return `/${asset.fileName}`;
+        };
+        const out = injectIntoTemplate(html, homeMeta({ photoUrl }));
         if (!out) throw new Error('[seo] index.html is missing the <!-- seo:head:start/end --> markers.');
         return out;
       },
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'llms-full.txt', source: renderLlmsFull() });
     },
   };
 }
